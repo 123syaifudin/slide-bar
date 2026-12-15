@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/icon.png" width="112" alt="Logo Slide Bar" />
+<img src="Glossy Blue UI App Icon.png" width="112" alt="Logo Slide Bar" />
 
 # Slide Bar
 
