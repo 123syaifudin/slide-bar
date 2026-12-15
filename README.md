@@ -66,7 +66,7 @@ Pengolahan PDF, gambar, dan file berjalan **offline**. Tidak ada pelacakan. Sink
 
 **Alat yang muncul melayang** — PDF, Perawatan laptop, Kuitansi, dan Berbagi di jaringan
 
-<img src="docs/alat.png" alt="Panel alat Slide Bar" width="100%" />
+<img src="Desain UI.png" alt="Panel alat Slide Bar" width="100%" />
 
 <br/><br/>
 
