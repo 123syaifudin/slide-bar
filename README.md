@@ -21,7 +21,7 @@ sampai berbagi file antar komputer — langsung tampil begitu laptop menyala.
 
 <br/>
 
-<img src="docs/bar-taskbar.png" alt="Slide Bar dalam mode taskbar" width="100%" />
+<img src="Tampilan Utama.png" alt="Slide Bar dalam mode taskbar" width="100%" />
 
 </div>
 
