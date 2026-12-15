@@ -72,7 +72,7 @@ Pengolahan PDF, gambar, dan file berjalan **offline**. Tidak ada pelacakan. Sink
 
 **Perawatan laptop & pembaruan** — bersihkan disk, atur aplikasi startup, lihat catatan rilis
 
-<img src="docs/perawatan.png" alt="Perawatan laptop dan pembaruan" width="100%" />
+<img src="Display Perfoma.png" alt="Perawatan laptop dan pembaruan" width="100%" />
 
 </div>
 
