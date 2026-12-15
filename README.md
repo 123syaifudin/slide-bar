@@ -60,7 +60,7 @@ Pengolahan PDF, gambar, dan file berjalan **offline**. Tidak ada pelacakan. Sink
 
 **Dock melayang ala Mac** — ikon membesar saat disentuh mouse, aplikasi yang terbuka diberi titik, selalu di belakang jendela lain
 
-<img src="docs/dock.png" alt="Dock melayang ala Mac" width="760" />
+<img src="iNBv9dc8zU.png" alt="Dock melayang ala Mac" width="760" />
 
 <br/><br/>
 
