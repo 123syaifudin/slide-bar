@@ -80,7 +80,7 @@ Pengolahan PDF, gambar, dan file berjalan **offline**. Tidak ada pelacakan. Sink
 <summary><b>Lihat mode bilah samping & contoh kuitansi PDF</b></summary>
 <br/>
 <div align="center">
-<img src="docs/bar-samping.png" alt="Bilah samping" height="560" />
+<img src="Aset Gambar/Samping Ki.png" alt="Bilah samping" height="560" />
 &nbsp;&nbsp;
 <img src="docs/kuitansi.png" alt="Contoh kuitansi PDF" width="520" />
 </div>
