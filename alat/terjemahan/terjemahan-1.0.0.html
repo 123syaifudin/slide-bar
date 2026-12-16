@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terjemahan</title>
+<style>
+/* ================================================================
+   TEMPLATE UI ALAT SLIDE BAR — JANGAN ubah bagian "DASAR" ini.
+   Ubah/ tambah gaya khusus alat Anda di bagian "KHUSUS ALAT" di bawah.
+   ================================================================ */
+/* ---------- DASAR: warna (otomatis terang/gelap) ---------- */
+:root{--tx:#1d1d1f;--sub:#6e6e73;--mute:#8e8e93;--card:#fff;--fill:rgba(118,118,128,.1);--fill2:rgba(118,118,128,.16);--line:rgba(0,0,0,.07);--accent:#0a84ff;--ok:#34c759;--warn:#ff9500;--bad:#ff3b30;--res:#f2f7f2;--res-b:rgba(52,140,70,.14);--res-t:#2f6b3a;--sh:0 1px 2px rgba(0,0,0,.04);color-scheme:light}
+html[data-mode="dark"]{--tx:#f5f5f7;--sub:#a1a1a6;--mute:#8e8e93;--card:#2c2c2e;--fill:rgba(118,118,128,.2);--fill2:rgba(118,118,128,.28);--line:rgba(255,255,255,.08);--res:rgba(52,199,89,.1);--res-b:rgba(52,199,89,.22);--res-t:#7fd18f;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:transparent;color:var(--tx);font:13px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:0 14px 18px;overflow-x:hidden}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.28);border-radius:8px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+/* ---------- DASAR: judul atas (menempel saat digulir) ---------- */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;margin:0 -14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+html[data-mode="light"] .top{background:rgba(246,246,248,.82)}html[data-mode="dark"] .top{background:rgba(38,38,40,.86)}
+.top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back,.ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+.back{background:var(--fill)}.ib{color:var(--sub)}.ib:hover{background:var(--fill)}
+.back svg,.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- DASAR: kartu, judul kelompok, deskripsi ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.pad{padding:12px}
+.grp{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;margin:14px 4px 6px}
+.desc{color:var(--sub);font-size:12px;margin:0 2px 10px;line-height:1.45}
+.hint{font-size:11px;color:var(--mute);margin-top:2px}
+/* ---------- DASAR: tombol ---------- */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;border-radius:999px;font-weight:600;font-size:12.5px;background:var(--fill);color:var(--accent);white-space:nowrap;transition:transform .15s,background .15s}
+.pill:hover{background:var(--fill2)}.pill:active{transform:scale(.96)}
+.pill.pri{background:var(--accent);color:#fff}.pill.danger{background:var(--bad);color:#fff}
+.pill:disabled{opacity:.45;pointer-events:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.acts .pill{flex:1}
+/* ---------- DASAR: menu pilihan (kotak 2 kolom) ---------- */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cat{display:flex;align-items:center;gap:9px;padding:8px 8px 8px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;min-width:0;transition:transform .15s,border-color .15s}
+.cat:hover{border-color:rgba(10,132,255,.35)}.cat:active{transform:scale(.98)}
+.cat .ce{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--fill);font-size:15px;flex:none}
+.cat b{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat .chev{color:var(--mute);font-size:15px}
+/* ---------- DASAR: isian ---------- */
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}.f.wide{grid-column:1/-1}
+.f label{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inp{display:flex;align-items:center;background:var(--fill);border-radius:9px;border:1px solid transparent;transition:border-color .15s,background .15s}
+.inp:focus-within{border-color:var(--accent);background:transparent}
+.inp input{flex:1;min-width:0;width:100%;border:0;background:transparent;padding:7px 4px 7px 9px;outline:0;font-variant-numeric:tabular-nums}
+.inp span{padding-right:9px;color:var(--mute);font-size:11.5px;white-space:nowrap}
+.f select,.txt{width:100%;border:1px solid transparent;background:var(--fill);border-radius:9px;padding:7px 9px;outline:0;font-size:12.5px}
+textarea.txt{min-height:70px;resize:vertical}
+.f select:focus,.txt:focus{border-color:var(--accent);background:transparent}
+.f select option{background:var(--card);color:var(--tx)}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{flex:1;min-width:max-content;padding:5px 8px;border-radius:7px;font-size:12px;font-weight:550;color:var(--sub);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:12.5px;cursor:pointer;user-select:none;grid-column:1/-1}
+.chk input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+/* ---------- DASAR: kotak hasil ---------- */
+.res{margin-top:12px;border-radius:14px;background:var(--res);border:1px solid var(--res-b);padding:12px}
+.res h3{margin:0 0 8px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--res-t);display:flex;justify-content:space-between;gap:8px}
+.big{font-size:26px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.big small{font-size:13px;font-weight:600;color:var(--sub);margin-left:3px}
+.r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--res-b)}.r:first-child{border-top:0;padding-top:2px}
+.r .rn{flex:1;min-width:0}.r .rn b{display:block;font-size:12.5px;font-weight:600;word-break:break-word}.r .rn small{display:block;font-size:11px;color:var(--sub)}
+.r .rq{text-align:right;flex:none;font-variant-numeric:tabular-nums}.r .rq b{font-size:17px;font-weight:700}.r .rq span{font-size:11.5px;color:var(--sub);margin-left:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{font-size:11px;padding:4px 8px;border-radius:999px;background:var(--fill);color:var(--sub)}.chip b{color:var(--tx);font-weight:600}
+.warn{margin-top:8px;font-size:11.5px;color:var(--warn)}
+.empty{color:var(--sub);font-size:12px;padding:6px 0}
+/* ---------- DASAR: daftar item ---------- */
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}.list .it:first-child{border-top:0}
+.it .itx{flex:1;min-width:0}.it .itx b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .itx small{display:block;font-size:11px;color:var(--mute)}
+/* ---------- DASAR: lembar konfirmasi (pengganti confirm/prompt) ---------- */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .2s}
+.sheet .box{width:100%;max-width:420px;margin:10px;border-radius:16px;background:var(--card);padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.sheet h4{margin:0 0 10px;font-size:14px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(20px);opacity:0}}
+.view{animation:vin .28s cubic-bezier(.2,.8,.2,1)}@keyframes vin{from{opacity:0;transform:translateX(10px)}}
+.foot{margin-top:16px;text-align:center;color:var(--mute);font-size:10.5px;line-height:1.5}
+/* ---------- DASAR: responsif (ikuti lebar panel) ---------- */
+@media (max-width:340px){body{padding:0 10px 14px}.top{margin:0 -10px;padding-left:10px;padding-right:10px}.cats{grid-template-columns:1fr}.big{font-size:22px}}
+@media (min-width:560px){.cats{grid-template-columns:repeat(3,1fr)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.layout .res{margin-top:0;position:sticky;top:56px}}
+@media (min-width:860px){.cats{grid-template-columns:repeat(4,1fr)}}
+
+/* ================================================================
+   KHUSUS ALAT — Terjemahan
+   ================================================================ */
+.top{gap:10px;padding-top:16px;padding-bottom:12px}
+body{padding-top:4px}
+.langbar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;margin:4px 0 10px}
+.lsel{position:relative;display:flex;align-items:center}
+.lsel select{appearance:none;-webkit-appearance:none;width:100%;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:9px 30px 9px 12px;font-size:13.5px;font-weight:600;outline:0;cursor:pointer;box-shadow:var(--sh)}
+.lsel select:focus{border-color:var(--accent)}
+.lsel::after{content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.lsel select option{background:var(--card);color:var(--tx)}
+.swap{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--accent);transition:transform .3s cubic-bezier(.2,.8,.2,1),background .15s}
+.swap:hover{background:var(--fill2)}
+.swap.spin{transform:rotate(180deg)}
+.swap svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.swap:disabled{opacity:.35}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.qchip{font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--fill);color:var(--sub);transition:background .15s,color .15s}
+.qchip:hover{background:var(--fill2);color:var(--tx)}
+.qchip.on{background:var(--accent);color:#fff}
+.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pane{display:flex;flex-direction:column;min-height:240px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);overflow:hidden}
+.pane.out{background:var(--res);border-color:var(--res-b)}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 0 14px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mute)}
+.pane.out .ph{color:var(--res-t)}
+.ph em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:600;color:var(--accent);font-size:11.5px}
+textarea.src{flex:1;width:100%;border:0;outline:0;resize:none;background:transparent;padding:8px 14px;font:inherit;font-size:16px;line-height:1.5;color:var(--tx);min-height:150px}
+textarea.src::placeholder{color:var(--mute)}
+.result{flex:1;padding:8px 14px;font-size:16px;line-height:1.5;white-space:pre-wrap;word-break:break-word;user-select:text;min-height:150px}
+.result.ph0{color:var(--mute)}
+.result.err{color:var(--bad);font-size:13px}
+.pf{display:flex;align-items:center;gap:4px;padding:6px 8px 8px 12px}
+.pf .cnt{flex:1;font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.pf .ib{width:32px;height:32px}
+.go{margin-left:4px}
+.dots{display:inline-flex;gap:4px;padding:6px 0}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--res-t);opacity:.3;animation:dot 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{40%{opacity:1;transform:translateY(-2px)}}
+.quota{display:flex;align-items:center;gap:10px;margin:14px 2px 0;font-size:11.5px;color:var(--sub)}
+.quota .bar{flex:1;max-width:220px;height:5px;border-radius:3px;background:var(--fill2);overflow:hidden}
+.quota .bar i{display:block;height:100%;border-radius:3px;background:var(--ok);transition:width .3s}
+.quota .bar i.mid{background:var(--warn)}.quota .bar i.hi{background:var(--bad)}
+.hist .it{cursor:pointer}
+.hist .it:hover{background:var(--fill)}
+.hist .it .itx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist .lp{flex:none;font-size:10px;font-weight:700;letter-spacing:.3px;color:var(--sub);background:var(--fill);padding:3px 7px;border-radius:6px;text-transform:uppercase}
+.privacy{margin-top:12px;font-size:10.5px;color:var(--mute);text-align:center;line-height:1.5}
+@media (max-width:620px){.panes{grid-template-columns:1fr}.pane{min-height:170px}textarea.src,.result{min-height:100px;font-size:15px}}
+@media (max-width:380px){.langbar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}.lsel select{font-size:12.5px;padding:8px 24px 8px 9px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+  /* ---------- DASAR: jembatan ke Slide Bar ---------- */
+  const api = window.SBX || {
+    get: async (k) => { try { return JSON.parse(localStorage.getItem("dev:" + k)); } catch (_) { return null; } },
+    set: async (k, v) => localStorage.setItem("dev:" + k, JSON.stringify(v)),
+    toast: async (t) => console.log("[toast]", t), copy: async (t) => navigator.clipboard && navigator.clipboard.writeText(t), onTheme: () => {},
+    translate: async (text, from, to) => ({ text: "[" + to + "] " + text, detected: from === "auto" ? "id" : null }),
+  };
+  if (!window.SBX && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.mode = "dark";
+  if (!document.documentElement.dataset.mode) document.documentElement.dataset.mode = "light";
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const fmt = (n) => Number(n || 0).toLocaleString("id-ID");
+  function sheet(title, body, okLabel, onOk) {
+    const s = document.createElement("div");
+    s.className = "sheet";
+    s.innerHTML = `<div class="box"><h4>${esc(title)}</h4>${body}<div class="acts" style="margin-bottom:0"><button class="pill" data-x="no">Batal</button><button class="pill pri" data-x="ok">${esc(okLabel)}</button></div></div>`;
+    document.body.append(s);
+    s.addEventListener("click", (e) => {
+      if (e.target === s || e.target.dataset.x === "no") s.remove();
+      if (e.target.dataset.x === "ok") (onOk(), s.remove());
+    });
+  }
+
+  /* ================= ISI ALAT: Terjemahan ================= */
+  const VERSION = "1.0.0";
+  const LANGS = [
+    ["id", "Indonesia", "id-ID"], ["en", "Inggris", "en-US"], ["ar", "Arab", "ar-SA"], ["ja", "Jepang", "ja-JP"], ["zh-CN", "Mandarin", "zh-CN"],
+    ["ko", "Korea", "ko-KR"], ["ms", "Melayu", "ms-MY"], ["jv", "Jawa", "jv-ID"], ["su", "Sunda", "su-ID"], ["de", "Jerman", "de-DE"],
+    ["fr", "Prancis", "fr-FR"], ["es", "Spanyol", "es-ES"], ["nl", "Belanda", "nl-NL"], ["ru", "Rusia", "ru-RU"], ["hi", "Hindi", "hi-IN"],
+    ["th", "Thai", "th-TH"], ["vi", "Vietnam", "vi-VN"], ["tr", "Turki", "tr-TR"], ["it", "Italia", "it-IT"], ["pt", "Portugis", "pt-PT"],
+  ];
+  const nameOf = (c) => (LANGS.find((l) => l[0] === c || l[0] === String(c || "").split("-")[0]) || [c, String(c || "").toUpperCase()])[1];
+  const QUOTA = 5000, QUOTA_MAIL = 50000;
+  let st = { from: "auto", to: "en", text: "", out: "", detected: null, err: "", busy: false };
+  let hist = [], usage = { day: "", chars: 0 }, email = "";
+  let timer = 0, seq = 0;
+  const today = () => new Date().toISOString().slice(0, 10);
+  const decode = (s) => { const t = document.createElement("textarea"); t.innerHTML = s; return t.value; };
+
+  async function load() {
+    const p = (await api.get("prefs")) || {};
+    if (p.from) st.from = p.from;
+    if (p.to) st.to = p.to;
+    hist = (await api.get("history")) || [];
+    usage = (await api.get("usage")) || usage;
+    email = (await api.get("email")) || "";
+    if (usage.day !== today()) usage = { day: today(), chars: 0 };
+  }
+  const savePrefs = () => api.set("prefs", { from: st.from, to: st.to });
+
+  function opts(sel, withAuto) {
+    return (withAuto ? `<option value="auto"${sel === "auto" ? " selected" : ""}>Deteksi otomatis</option>` : "") + LANGS.map(([c, n]) => `<option value="${c}"${c === sel ? " selected" : ""}>${n}</option>`).join("");
+  }
+
+  function render() {
+    const lim = email ? QUOTA_MAIL : QUOTA;
+    const pct = Math.min(100, (100 * usage.chars) / lim);
+    app.innerHTML = `<div class="top"><h1>Terjemahan</h1><button class="ib" data-act="settings" title="Pengaturan kuota"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
+      <div class="langbar">
+        <div class="lsel"><select id="from" title="Bahasa asal">${opts(st.from, true)}</select></div>
+        <button class="swap" id="swap" title="Tukar bahasa"${st.from === "auto" && !st.detected ? " disabled" : ""}><svg viewBox="0 0 24 24"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg></button>
+        <div class="lsel"><select id="to" title="Bahasa tujuan">${opts(st.to, false)}</select></div>
+      </div>
+      <div class="quick">${["en", "id", "ar", "ja", "zh-CN", "ko", "jv"].map((c) => `<button class="qchip${c === st.to ? " on" : ""}" data-to="${c}">${nameOf(c)}</button>`).join("")}</div>
+      <div class="panes">
+        <div class="pane">
+          <div class="ph"><span>${st.from === "auto" ? (st.detected ? `Terdeteksi: ${esc(nameOf(st.detected))}` : "Deteksi otomatis") : esc(nameOf(st.from))}</span></div>
+          <textarea class="src" id="src" placeholder="Ketik atau tempel teks di sini…" maxlength="20000">${esc(st.text)}</textarea>
+          <div class="pf"><span class="cnt" id="cnt">${fmt(st.text.length)} karakter</span>
+            <button class="ib" data-act="speak-src" title="Dengarkan"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+            <button class="ib" data-act="clear" title="Hapus teks"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            <button class="pill pri go" data-act="go" title="Terjemahkan (Ctrl+Enter)">Terjemahkan</button></div>
+        </div>
+        <div class="pane out">
+          <div class="ph"><span>${esc(nameOf(st.to))}</span></div>
+          <div class="result" id="out"></div>
+          <div class="pf"><span class="cnt"></span>
+            <button class="ib" data-act="speak-out" title="Dengarkan"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+            <button class="ib" data-act="copy" title="Salin hasil"><svg viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></svg></button></div>
+        </div>
+      </div>
+      <div class="quota"><span>Kuota hari ini</span><span class="bar"><i class="${pct > 90 ? "hi" : pct > 70 ? "mid" : ""}" style="width:${pct}%"></i></span><span>${fmt(usage.chars)} / ${fmt(lim)} karakter</span></div>
+      ${hist.length ? `<div class="grp">Riwayat</div><div class="card list hist">${hist.slice(0, 12).map((h, i) => `<div class="it" data-h="${i}"><span class="lp">${esc(h.from)}→${esc(h.to)}</span><div class="itx"><b>${esc(h.out)}</b><small>${esc(h.text.slice(0, 120))}</small></div><button class="ib" data-del="${i}" title="Hapus"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join("")}</div>
+        <div class="acts" style="justify-content:flex-end;margin-top:8px"><button class="pill" data-act="clearhist" style="flex:0">Hapus riwayat</button></div>` : ""}
+      <div class="privacy">Teks yang Anda terjemahkan dikirim ke layanan gratis MyMemory (translated.net). Hindari menerjemahkan data rahasia.<br>Terjemahan ${VERSION} · XYZ Institut</div>`;
+    drawOut();
+    const src = $("#src");
+    src.addEventListener("input", () => {
+      st.text = src.value;
+      $("#cnt").textContent = `${fmt(st.text.length)} karakter`;
+      clearTimeout(timer);
+      if (!st.text.trim()) {
+        st.out = ""; st.err = ""; st.detected = null; drawOut();
+        return;
+      }
+      timer = setTimeout(translate, 1100); // terjemah otomatis setelah berhenti mengetik
+    });
+    src.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) (e.preventDefault(), clearTimeout(timer), translate());
+    });
+    $("#from").addEventListener("change", (e) => { st.from = e.target.value; st.detected = null; savePrefs(); render(); translate(); });
+    $("#to").addEventListener("change", (e) => { st.to = e.target.value; savePrefs(); render(); translate(); });
+  }
+
+  function drawOut() {
+    const o = $("#out");
+    if (!o) return;
+    o.className = "result";
+    if (st.busy && !st.out) o.innerHTML = `<span class="dots"><i></i><i></i><i></i></span>`;
+    else if (st.err) (o.classList.add("err"), (o.textContent = st.err));
+    else if (st.out) o.textContent = st.out;
+    else (o.classList.add("ph0"), (o.textContent = "Hasil terjemahan muncul di sini"));
+  }
+
+  async function translate() {
+    const text = st.text.trim();
+    if (!text) return;
+    const lim = email ? QUOTA_MAIL : QUOTA;
+    if (usage.day !== today()) usage = { day: today(), chars: 0 };
+    if (usage.chars + text.length > lim * 1.02) {
+      st.err = "Kuota terjemahan hari ini hampir habis. Coba lagi besok, atau isi email di pengaturan (⚙) untuk kuota 10× lebih besar.";
+      return drawOut();
+    }
+    const my = ++seq;
+    st.busy = true; st.err = ""; drawOut();
+    try {
+      const r = await api.translate(text, st.from, st.to, email || null);
+      if (my !== seq) return;
+      st.out = decode(r.text || "");
+      if (st.from === "auto") st.detected = r.detected ? String(r.detected).toLowerCase() : null;
+      usage.chars += text.length;
+      api.set("usage", usage);
+      const from = st.from === "auto" ? st.detected || "auto" : st.from;
+      if (!hist.length || hist[0].text !== text || hist[0].to !== st.to) {
+        hist.unshift({ text, out: st.out, from: String(from).split("-")[0], to: st.to.split("-")[0], at: Date.now() });
+        hist = hist.slice(0, 50);
+        api.set("history", hist);
+      }
+    } catch (e) {
+      if (my !== seq) return;
+      st.err = String(e.message || e);
+    }
+    st.busy = false;
+    const keepSel = $("#src") && document.activeElement === $("#src") ? [$("#src").selectionStart, $("#src").selectionEnd] : null;
+    render();
+    if (keepSel) { const s = $("#src"); s.focus(); s.setSelectionRange(keepSel[0], keepSel[1]); }
+  }
+
+  function speak(text, lang) {
+    if (!text) return;
+    if (!("speechSynthesis" in window)) return api.toast("Fitur suara tidak tersedia");
+    const code = (LANGS.find((l) => l[0] === lang || l[0] === String(lang).split("-")[0]) || [0, 0, lang])[2];
+    const voices = speechSynthesis.getVoices();
+    const v = voices.find((x) => x.lang === code) || voices.find((x) => x.lang && x.lang.startsWith(String(code).split("-")[0]));
+    if (!v && voices.length) api.toast(`Suara ${nameOf(lang)} belum terpasang di Windows — memakai suara bawaan`);
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.slice(0, 1500));
+    u.lang = code;
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  }
+
+  const app = $("#app");
+  app.addEventListener("click", async (e) => {
+    const t = e.target.closest("[data-act],[data-to],[data-h],[data-del]");
+    if (!t) return;
+    if (t.dataset.del) {
+      e.stopPropagation();
+      hist.splice(Number(t.dataset.del), 1);
+      api.set("history", hist);
+      return render();
+    }
+    if (t.dataset.h) {
+      const h = hist[Number(t.dataset.h)];
+      Object.assign(st, { text: h.text, out: h.out, err: "", from: LANGS.some((l) => l[0] === h.from) ? h.from : "auto", to: LANGS.find((l) => l[0].startsWith(h.to))?.[0] || st.to });
+      return render();
+    }
+    if (t.dataset.to) {
+      st.to = t.dataset.to;
+      savePrefs();
+      render();
+      return translate();
+    }
+    switch (t.dataset.act) {
+      case "go": clearTimeout(timer); return translate();
+      case "clear": Object.assign(st, { text: "", out: "", err: "", detected: null }); render(); return $("#src").focus();
+      case "copy": if (st.out) { await api.copy(st.out); api.toast("Hasil disalin"); } return;
+      case "speak-src": return speak(st.text, st.from === "auto" ? st.detected || "id" : st.from);
+      case "speak-out": return speak(st.out, st.to);
+      case "clearhist": hist = []; api.set("history", hist); return render();
+      case "settings":
+        return sheet("Kuota terjemahan", `<p class="desc" style="margin:0 0 10px">Tanpa email: ±5.000 karakter per hari. Dengan email (tidak perlu daftar, hanya dikirim ke MyMemory sebagai penanda): ±50.000 karakter per hari.</p><input class="txt" id="mail" type="email" placeholder="nama@email.com" value="${esc(email)}">`, "Simpan", () => {
+          email = ($("#mail").value || "").trim();
+          if (email && !/^\S+@\S+\.\S+$/.test(email)) return api.toast("Format email tidak valid");
+          api.set("email", email || null);
+          api.toast(email ? "Kuota besar aktif" : "Memakai kuota standar");
+          render();
+        });
+      case "swap": break;
+    }
+  });
+  app.addEventListener("click", (e) => {
+    if (!e.target.closest("#swap")) return;
+    const from = st.from === "auto" ? st.detected : st.from;
+    if (!from) return;
+    const b = $("#swap");
+    b.classList.add("spin");
+    setTimeout(() => {
+      Object.assign(st, { from: st.to, to: LANGS.find((l) => l[0] === from || l[0].split("-")[0] === from) ? (LANGS.find((l) => l[0] === from || l[0].split("-")[0] === from)[0]) : "id", text: st.out || st.text, out: st.out ? st.text : "", detected: null });
+      savePrefs();
+      render();
+      if (!st.out) translate();
+    }, 160);
+  });
+  if ("speechSynthesis" in window) speechSynthesis.getVoices();
+  load().then(render);
+})();
+</script>
+</body>
+</html>
