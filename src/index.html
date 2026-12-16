@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="id" data-mode="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Slide Bar</title>
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="side-right size-m">
+  <div id="bar">
+    <header class="top">
+      <div class="clock">
+        <div class="time" id="time">--.--</div>
+        <div class="date" id="date"></div>
+        <button class="timer-pill hidden" id="timer-pill" title="Buka timer fokus">
+          <span class="tp-dot"></span><span id="tp-text">25:00</span>
+        </button>
+      </div>
+      <div class="relbox" id="relbox">
+        <div class="rb-row">
+          <button class="rb-btn" id="rb-gh" title="Buka repositori Slide Bar di GitHub">
+            <svg viewBox="0 0 24 24"><circle cx="6.5" cy="5.5" r="2.2" /><circle cx="6.5" cy="18.5" r="2.2" /><circle cx="17.5" cy="8.5" r="2.2" /><path d="M6.5 7.7v8.6M17.5 10.7c0 3.6-5.2 3.2-9.6 6" /></svg>
+          </button>
+          <button class="rb-btn" id="rb-upd" title="Periksa pembaruan">
+            <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4.5v4.2h-4.2" /></svg>
+            <i class="rb-dot"></i>
+          </button>
+        </div>
+        <button class="rb-ver" id="rb-ver" title="Lihat catatan pembaruan">v0.0.0</button>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn sync-btn hidden" id="btn-sync" title="Sinkronisasi Google Drive">
+          <svg viewBox="0 0 24 24" class="cloud"><path d="M7 18.5h10.2a4.3 4.3 0 0 0 .6-8.56A6 6 0 0 0 6.3 9.2 4.7 4.7 0 0 0 7 18.5z" /></svg>
+          <span class="sync-badge"></span>
+        </button>
+        <button class="icon-btn" id="btn-hide" title="Sembunyikan (Ctrl+Alt+B)">
+          <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
+        </button>
+        <button class="icon-btn" id="btn-settings" title="Pengaturan">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="scroll">
+      <section class="group" id="g-tools">
+        <div class="group-head"><h2>Alat</h2></div>
+        <div class="tools" id="tools"></div>
+      </section>
+
+      <section class="group" id="g-widgets">
+        <div class="group-head"><h2>Widget</h2></div>
+        <div class="wg">
+          <div class="card cal" id="w-cal"></div>
+          <div class="card todo-w" id="w-todo">
+            <button class="tw-head" id="tw-open"><span class="tw-title">Tugas</span><span class="tw-count" id="tw-count"></span></button>
+            <div class="tw-list" id="tw-list"></div>
+          </div>
+          <div class="card media-w hidden" id="w-media">
+            <div class="mw-art" id="mw-art"></div>
+            <div class="mw-info"><b id="mw-title"></b><span id="mw-artist"></span></div>
+            <div class="mw-ctl">
+              <button id="mw-prev" title="Sebelumnya"><svg viewBox="0 0 24 24"><path d="M18 6v12l-8.5-6zM6 6v12"/></svg></button>
+              <button id="mw-play" class="mw-play" title="Putar / jeda"></button>
+              <button id="mw-next" title="Berikutnya"><svg viewBox="0 0 24 24"><path d="M6 6v12l8.5-6zM18 6v12"/></svg></button>
+            </div>
+          </div>
+          <div class="card sys" id="w-sys">
+            <div class="rings">
+              <div class="ring-wrap">
+                <div class="ring" id="ring-cpu">
+                  <svg viewBox="0 0 44 44"><circle class="track" cx="22" cy="22" r="18" /><circle class="val" cx="22" cy="22" r="18" /></svg>
+                  <span class="ring-num">0</span>
+                </div>
+                <span class="ring-lbl">CPU</span>
+              </div>
+              <div class="ring-wrap">
+                <div class="ring ram" id="ring-ram">
+                  <svg viewBox="0 0 44 44"><circle class="track" cx="22" cy="22" r="18" /><circle class="val" cx="22" cy="22" r="18" /></svg>
+                  <span class="ring-num">0</span>
+                </div>
+                <span class="ring-lbl">RAM</span>
+              </div>
+            </div>
+            <div class="battery hidden" id="battery">
+              <span class="bat-shape"><span class="bat-fill" id="bat-fill"></span></span>
+              <span id="bat-text">--%</span>
+            </div>
+            <button class="sb-use" id="sb-use" title="Memori yang dipakai Slide Bar — klik untuk rincian"><img src="icon.png" alt="" /><span id="sb-mem">— MB</span></button>
+            <div class="sb-detail hidden" id="sb-detail"></div>
+          </div>
+          <div class="card note" id="w-note">
+            <div class="note-title">Catatan</div>
+            <textarea id="note" placeholder="Tulis sesuatu…" spellcheck="false"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="group" data-kind="app">
+        <div class="group-head"><h2>Aplikasi</h2><button class="add" data-add="app" title="Sematkan aplikasi">+</button></div>
+        <div class="apps" id="list-app"></div>
+      </section>
+
+      <section class="group" data-kind="folder">
+        <div class="group-head"><h2>Folder</h2><button class="add" data-add="folder" title="Sematkan folder">+</button></div>
+        <div class="card list" id="list-folder"></div>
+      </section>
+
+      <section class="group" data-kind="file">
+        <div class="group-head"><h2>File</h2><button class="add" data-add="file" title="Sematkan file">+</button></div>
+        <div class="card list" id="list-file"></div>
+      </section>
+
+      <p class="foot">Seret file, folder, atau aplikasi ke sini untuk menyematkan.<br />Arahkan kursor ke item lalu klik <b>⊖</b> untuk melepas.</p>
+    </main>
+
+    <div class="sbar v" id="sbar-v"><i></i></div>
+    <div class="sbar h" id="sbar-h"><i></i></div>
+
+    <div class="drop" id="drop"><div class="drop-inner">
+      <svg viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M5 20h14" /></svg>
+      <span>Lepaskan untuk menyematkan</span>
+    </div></div>
+
+    <div class="banner" id="banner">
+      <div class="bn-ic" id="bn-ic">⏰</div>
+      <div class="bn-txt"><b id="bn-title"></b><span id="bn-sub"></span></div>
+      <div class="bn-actions">
+        <button class="bn-primary" id="bn-go">Mulai</button>
+        <button id="bn-close">Nanti</button>
+      </div>
+    </div>
+
+    <div class="ctx" id="ctx"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="common.js"></script>
+  <script src="calendar.js"></script>
+  <script src="sync.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

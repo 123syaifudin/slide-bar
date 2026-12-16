@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id" data-mode="dark">
+<head>
+  <meta charset="utf-8" />
+  <title>Ambil warna</title>
+  <link rel="stylesheet" href="theme.css" />
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #000; cursor: crosshair; }
+    #cv { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+    .loupe { position: fixed; z-index: 5; pointer-events: none; display: none; flex-direction: column; align-items: center; gap: 6px; }
+    .loupe.on { display: flex; animation: lpIn 0.25s cubic-bezier(.32,.72,0,1) both; }
+    @keyframes lpIn { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+    #lz { width: 132px; height: 132px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.45); image-rendering: pixelated; background: #000; }
+    .lp-hex { display: flex; align-items: center; gap: 7px; padding: 5px 10px 5px 6px; border-radius: 12px; background: rgba(20,20,22,.88); color: #fff; font: 700 13px var(--font); font-variant-numeric: tabular-nums; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+    .lp-hex i { width: 16px; height: 16px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+    .hint { position: fixed; left: 50%; top: 24px; transform: translateX(-50%); padding: 9px 16px; border-radius: 20px; background: rgba(20,20,22,.85); color: #fff; font: 600 13px var(--font); box-shadow: 0 6px 20px rgba(0,0,0,.35); pointer-events: none; animation: lpIn .4s cubic-bezier(.32,.72,0,1) both; }
+    .hint kbd { font: 700 11px var(--font); background: rgba(255,255,255,.18); padding: 2px 6px; border-radius: 5px; margin: 0 2px; }
+  </style>
+</head>
+<body>
+  <canvas id="cv"></canvas>
+  <div class="loupe" id="loupe"><canvas id="lz" width="132" height="132"></canvas><div class="lp-hex"><i id="lp-sw"></i><span id="lp-hex">#000000</span></div></div>
+  <div class="hint">Klik untuk mengambil warna · <kbd>Esc</kbd> batal</div>
+  <script src="common.js"></script>
+  <script>
+    "use strict";
+    const { Store, invoke, listen } = SB;
+    const cv = document.getElementById("cv");
+    const ctx = cv.getContext("2d", { willReadFrequently: true });
+    const lz = document.getElementById("lz").getContext("2d");
+    const loupe = document.getElementById("loupe");
+    let ready = false;
+    let cur = null;
+    const N = 11; // piksel yang diperbesar (ganjil)
+
+    async function start() {
+      ready = false;
+      loupe.classList.remove("on");
+      const url = await invoke("picker_data").catch(() => null);
+      if (!url) return;
+      const img = new Image();
+      img.onload = () => {
+        cv.width = img.naturalWidth;
+        cv.height = img.naturalHeight;
+        ctx.drawImage(img, 0, 0);
+        ready = true;
+      };
+      img.src = url;
+    }
+    const hex = (r, g, b) => "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("").toUpperCase();
+
+    addEventListener("mousemove", (e) => {
+      if (!ready) return;
+      const sx = cv.width / innerWidth, sy = cv.height / innerHeight;
+      const x = Math.floor(e.clientX * sx), y = Math.floor(e.clientY * sy);
+      const h = (N - 1) / 2;
+      const data = ctx.getImageData(x - h, y - h, N, N);
+      const c = ctx.getImageData(x, y, 1, 1).data;
+      cur = hex(c[0], c[1], c[2]);
+      // gambar kaca pembesar
+      const tmp = new OffscreenCanvas(N, N);
+      tmp.getContext("2d").putImageData(data, 0, 0);
+      lz.imageSmoothingEnabled = false;
+      lz.clearRect(0, 0, 132, 132);
+      lz.drawImage(tmp, 0, 0, 132, 132);
+      const cell = 132 / N;
+      lz.strokeStyle = "rgba(255,255,255,.12)";
+      for (let i = 1; i < N; i++) { lz.beginPath(); lz.moveTo(i * cell, 0); lz.lineTo(i * cell, 132); lz.moveTo(0, i * cell); lz.lineTo(132, i * cell); lz.stroke(); }
+      lz.lineWidth = 2; lz.strokeStyle = "#fff";
+      lz.strokeRect(h * cell, h * cell, cell, cell);
+      lz.lineWidth = 1;
+      document.getElementById("lp-hex").textContent = cur;
+      document.getElementById("lp-sw").style.background = cur;
+      // posisi kaca pembesar, membalik di dekat tepi layar
+      const ox = e.clientX + 170 > innerWidth ? -160 : 24;
+      const oy = e.clientY + 190 > innerHeight ? -190 : 24;
+      loupe.style.left = e.clientX + ox + "px";
+      loupe.style.top = e.clientY + oy + "px";
+      loupe.classList.add("on");
+    });
+
+    addEventListener("click", async () => {
+      if (!ready || !cur) return;
+      const hist = Store.get("colorHistory", []).filter((c) => c.hex !== cur);
+      Store.set("colorHistory", [{ hex: cur, at: Date.now() }, ...hist].slice(0, 32));
+      await invoke("copy_text", { text: cur }).catch(() => {});
+      finish();
+    });
+    addEventListener("keydown", (e) => e.key === "Escape" && finish());
+    addEventListener("contextmenu", (e) => (e.preventDefault(), finish()));
+    function finish() {
+      ready = false;
+      loupe.classList.remove("on");
+      invoke("picker_done");
+    }
+    listen("picker-start", start);
+    Store.init().then(start);
+  </script>
+</body>
+</html>
