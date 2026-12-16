@@ -1,0 +1,22 @@
+{
+  "id": "terjemahan",
+  "name": "Terjemahan",
+  "short": "Terjemah",
+  "subtitle": "Terjemahkan teks dalam sekejap",
+  "kategori": "Bahasa",
+  "desc": "Terjemahkan teks antar 20 bahasa — Indonesia, Inggris, Arab, Jepang, Mandarin, Korea, Jawa, Sunda, dan lainnya. Bahasa asal dideteksi otomatis, hasil bisa disalin atau didengarkan, dan riwayat terjemahan tersimpan. Gratis tanpa daftar.",
+  "version": "1.0.0",
+  "min_app": "0.12.0",
+  "author": "XYZ Institut",
+  "g": [
+    "#6ee7b7",
+    "#0e9f6e"
+  ],
+  "svg": "<path d=\"M4 5.5h9M8.5 3.5v2M6 5.5c0 4 3 7 6.5 8M11 5.5c0 4-3.5 8-7 9.5\"/><path d=\"M12.5 20.5l4-9 4 9M14 17.5h5\"/>",
+  "notes": "Rilis perdana: 20 bahasa, deteksi otomatis, dengarkan pengucapan, riwayat, dan penghitung kuota harian",
+  "wide": true,
+  "perms": [
+    "translate"
+  ],
+  "featured": true
+}
