@@ -1,52 +1,62 @@
 <div align="center">
 
-<img src="Glossy%20Blue%20UI%20App%20Icon.png" width="112" alt="Logo Slide Bar" />
+<img src="Aset%20Gambar/Glossy%20Blue%20UI%20App%20Icon.png" width="120" alt="Logo Slide Bar" />
 
 # Slide Bar
 
-**Sidebar desktop bergaya Apple untuk Windows — semua alat kerja harian dalam satu bilah yang ringan.**
+**Satu bilah rapi di layar Windows Anda, berisi semua alat kerja sehari-hari.**
 
-Jam, widget, aplikasi & folder favorit, Dock ala Mac, alat PDF, kuitansi, perawatan laptop,<br/>
-kirim file dari HP tanpa kabel, sampai toko alat yang terus bertambah — langsung tampil begitu laptop menyala.
+Jam, kalender, aplikasi favorit, Dock ala Mac, alat PDF, kirim file dari HP tanpa kabel,<br/>
+galeri foto di Telegram, sampai toko alat yang terus bertambah, semuanya sekali klik.
 
 [![Rilis terbaru](https://img.shields.io/github/v/release/123syaifudin/slide-bar?label=versi&color=0a84ff&style=flat-square)](https://github.com/123syaifudin/slide-bar/releases/latest)
 [![Total unduhan](https://img.shields.io/github/downloads/123syaifudin/slide-bar/total?label=unduhan&color=34c759&style=flat-square)](https://github.com/123syaifudin/slide-bar/releases)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4?style=flat-square)
-![Dibuat dengan Rust + Tauri](https://img.shields.io/badge/dibuat%20dengan-Rust%20%2B%20Tauri%202-dea584?style=flat-square)
+![Gratis](https://img.shields.io/badge/harga-gratis-ff9500?style=flat-square)
 ![Bahasa Indonesia](https://img.shields.io/badge/bahasa-Indonesia-ff3b30?style=flat-square)
 
 ### [⬇️ Unduh Slide Bar untuk Windows](https://github.com/123syaifudin/slide-bar/releases/latest)
 
-<sub>Gratis · installer ±6 MB · Tanpa iklan · Pembaruan otomatis dengan satu klik</sub>
+<sub>Gratis · tanpa iklan · installer ±6 MB · pembaruan otomatis cukup satu klik</sub>
 
 <br/>
 
-<img src="Tampilan%20Utama.png" alt="Slide Bar dalam mode taskbar" width="100%" />
+<img src="Aset%20Gambar/Tampilan%20Utama.png" alt="Tampilan utama Slide Bar" width="100%" />
 
 </div>
 
 ---
 
-## ✨ Kenapa Slide Bar?
+## 👋 Halo, ini Slide Bar
+
+Saya membuat Slide Bar karena sering kesal sendiri. Mau menghitung, harus buka kalkulator. Mau menggabung PDF, harus cari situs online. Mau kirim foto dari HP ke laptop, harus colok kabel atau kirim lewat WhatsApp dulu. Semua hal kecil itu memakan waktu.
+
+Jadi saya kumpulkan semuanya di **satu bilah** yang selalu ada di tepi layar. Klik ikon, alatnya muncul, selesai, lalu hilang lagi tanpa mengganggu pekerjaan Anda.
+
+Slide Bar dibuat di Indonesia, berbahasa Indonesia, dan untuk kebutuhan orang Indonesia: ada **terbilang Rupiah**, **kuitansi**, **kalender dengan libur nasional & pasaran Jawa**, **pas foto 3×4 untuk pendaftaran**, sampai **hitung material bangunan dalam satuan toko** (sak, batang, lembar).
+
+---
+
+## ✨ Kenapa Slide Bar berbeda?
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
 ### 🍎 Rapi seperti Mac
-Desain kaca bening, sudut melengkung, dan animasi pegas yang halus. Tema terang/gelap mengikuti Windows, transparansi bisa diatur.
+Desain kaca bening, sudut melengkung, dan animasi yang halus. Tema terang/gelap ikut Windows. Bilahnya bisa ditaruh di **kiri, kanan, atau bawah** layar.
 
 ### ⚡ Semua alat sekali klik
-**18 alat bawaan** — kalkulator, clipboard, to-do, PDF, gambar, QR, kuitansi, Sambung HP, dan lainnya — muncul melayang tanpa membuka aplikasi lain. Butuh lebih? Pasang dari **Shop**.
+Ada **16 alat bawaan** dan tambahan dari **Shop**. Semuanya muncul melayang tanpa perlu membuka aplikasi lain.
 
 </td>
 <td width="50%" valign="top">
 
 ### 🪶 Ringan
-Inti aplikasi ditulis dengan **Rust**. Jendela yang tidak dipakai otomatis ditutup supaya RAM tetap lega — cek sendiri lewat lingkaran **RAM/CPU** di bilah.
+Intinya ditulis dengan **Rust**, bahasa pemrograman yang terkenal cepat dan hemat. Alat yang lama tidak dipakai otomatis ditutup supaya RAM tetap lega.
 
-### 🔒 Data tetap di laptop Anda
-PDF, gambar, file, dan kiriman dari HP diproses **offline** di jaringan Anda sendiri. Tidak ada pelacakan. Sinkronisasi Google Drive hanya bila Anda login sendiri.
+### 🔒 Data Anda tetap milik Anda
+PDF, foto, dan file diproses **di laptop Anda sendiri**, tidak diunggah ke mana pun. Tidak ada iklan, tidak ada pelacakan.
 
 </td>
 </tr>
@@ -54,98 +64,150 @@ PDF, gambar, file, dan kiriman dari HP diproses **offline** di jaringan Anda sen
 
 ---
 
-## 🖼️ Tampilan
+## 🖼️ Seperti apa tampilannya?
 
 <div align="center">
 
-**Dock melayang ala Mac** — ikon membesar saat disentuh mouse, aplikasi yang terbuka diberi titik, selalu di belakang jendela lain
+### Dock melayang ala Mac
+Ikon membesar saat disentuh mouse, aplikasi yang sedang terbuka diberi titik kecil.
 
-<img src="Display%20Dock.png" alt="Dock melayang ala Mac" width="760" />
-
-<br/><br/>
-
-**Alat yang muncul melayang** — PDF, Perawatan laptop, Kuitansi, dan Berbagi di jaringan
-
-<img src="Desain%20UI.png" alt="Panel alat Slide Bar" width="100%" />
+<img src="Aset%20Gambar/Display%20Dock.png" alt="Dock melayang ala Mac" width="100%" />
 
 <br/><br/>
 
-**Perawatan laptop & pembaruan** — bersihkan disk, atur aplikasi startup, lihat catatan rilis
+### Alat yang muncul melayang
+Klik satu ikon, alatnya terbuka di samping bilah: PDF, perawatan laptop, kuitansi, dan banyak lagi.
 
-<img src="Display%20Perfoma.png" alt="Perawatan laptop dan pembaruan" width="100%" />
+<img src="Aset%20Gambar/Desain%20UI.png" alt="Panel alat Slide Bar" width="100%" />
+
+<br/><br/>
+
+### Perawatan laptop
+Lihat apa yang memenuhi disk, bersihkan file sampah, dan temukan aplikasi yang bikin laptop berat.
+
+<img src="Aset%20Gambar/Display%20Perfoma.png" alt="Perawatan laptop" width="100%" />
+
+<br/><br/>
+
+### Pengaturan yang mudah
+Atur posisi, ukuran, warna, transparansi, dan alat apa saja yang ingin ditampilkan.
+
+<img src="Aset%20Gambar/Display%20Pengaturan.png" alt="Pengaturan Slide Bar" width="100%" />
+
+<br/><br/>
+
+### Bisa di kiri atau kanan layar
+Pilih yang paling nyaman. Mau di bawah seperti taskbar juga bisa.
+
+<img src="Aset%20Gambar/Samping%20Ki.png" alt="Slide Bar di sisi kiri layar" height="520" />
+&nbsp;&nbsp;&nbsp;
+<img src="Aset%20Gambar/Samping%20Ka.png" alt="Slide Bar di sisi kanan layar" height="520" />
 
 </div>
-
-<details>
-<summary><b>Lihat mode bilah samping & contoh kuitansi PDF</b></summary>
-<br/>
-<div align="center">
-<img src="Aset%20Gambar/Samping%20Ki.png" alt="Bilah samping" height="560" />
-&nbsp;&nbsp;
-<img src="docs/kuitansi.png" alt="Contoh kuitansi PDF" width="520" />
-</div>
-</details>
 
 ---
 
-## 🧰 Fitur
+## 🧰 Apa saja yang bisa dilakukan?
+
+### Selalu terlihat di bilah
+
+| | Fitur | Penjelasan singkat |
+|---|---|---|
+| 🕐 | **Jam & kalender** | Kalender lengkap dengan libur nasional, cuti bersama, tanggal Hijriah, dan pasaran Jawa. Klik tanggal untuk menambah tugas. |
+| 📌 | **Aplikasi, folder & file favorit** | Seret dari File Explorer ke bilah, maka ia tersemat dan tinggal diklik kapan saja. |
+| 🔍 | **Pencarian cepat** | Tekan `Ctrl + Alt + Spasi`, lalu ketik nama aplikasi, file, atau hitungan. |
+| 📊 | **RAM & CPU** | Lingkaran kecil yang menunjukkan seberapa sibuk laptop. Klik untuk melihat aplikasi yang paling berat. |
+| 🎵 | **Musik** | Putar/jeda lagu di Spotify, YouTube, dan lainnya tanpa membuka jendelanya. |
 
 ### Alat bawaan
 
-| | Fitur | Yang bisa dilakukan |
+| | Alat | Untuk apa? |
 |---|---|---|
-| 🕐 | **Jam & kalender** | Kalender lengkap dengan libur nasional & cuti bersama, tanggal Hijriah, pasaran Jawa, dan tugas per tanggal |
-| 📌 | **Sematan** | Aplikasi (ikon asli), folder, dan file favorit — seret dari Explorer untuk menyematkan |
-| 🔍 | **Pencarian cepat** | `Ctrl + Alt + Spasi` — cari aplikasi, file, tugas, atau langsung menghitung |
-| 🧮 | **Kalkulator** | Ketik bebas `12,5 × 4 + 10%`, konversi satuan `250 cm ke m`, salin sebagai Rupiah atau **terbilang** |
-| 📋 | **Clipboard** | Riwayat semua teks yang disalin, sematkan teks yang sering dipakai |
-| ✅ | **To-do & pengingat** | Tulis waktu langsung: *"Kirim RAB jam 3 sore"*, sinkron ke **Google Tasks** di HP |
-| ⏱️ | **Fokus (Pomodoro)** | 25/5 menit dengan bunyi & pengingat |
-| 🗂️ | **Workspace** | Buka sekumpulan aplikasi, folder, dan file sekaligus |
-| 🎨 | **Ambil warna** | Kaca pembesar di layar → HEX, RGB, HSL |
-| 🎵 | **Musik & volume** | Kontrol Spotify, YouTube, dll. dari bilah |
-| 📄 | **PDF** | Gabung, pisah, atur halaman, PDF ↔ gambar, kecilkan (atau **sampai ≤ 1 MB**), nomor halaman, watermark, tanda tangan, Office → PDF |
-| 🖼️ | **Gambar** | Ubah ukuran & format massal, hapus data lokasi, **pas foto 3×4 / 4×6 ≤ 200 KB** untuk pendaftaran |
-| ✏️ | **Ganti nama massal** | Penomoran, cari & ganti, awalan/akhiran — dengan pratinjau & urungkan |
-| 🔳 | **Kode QR** | Teks/link, WhatsApp, Wi-Fi — salin atau simpan PNG |
-| 📡 | **Berbagi di jaringan** | Obrolan, kirim file, dan folder bersama antar komputer di Wi-Fi yang sama — **tanpa internet** |
-| 📱 | **Sambung HP ↔ Laptop** | Pindai kode QR, lalu kirim foto/video/file dua arah dan **teks bersama** lewat browser HP — **tanpa aplikasi, tanpa kabel, kualitas asli, tanpa batas ukuran**. Foto dokumen bisa langsung dijadikan PDF |
-| 🛡️ | **Perawatan laptop** | Apa yang memenuhi disk + pembersih, aplikasi startup, dan **aplikasi yang bikin laptop berat** |
-| 🧾 | **Kuitansi & Terbilang** | `1.250.000` → *"Satu Juta Dua Ratus Lima Puluh Ribu Rupiah"*, kuitansi PDF bernomor otomatis |
-| 🚀 | **Dock ala Mac** | Efek membesar, pratinjau jendela, tumpukan folder, Recycle Bin, profil Kerja/Kuliah/Santai |
-| ☁️ | **Sinkronisasi** | Catatan, to-do, dan tampilan tersimpan di Google Drive (opsional) |
-| ✨ | **Pembaruan otomatis** | Ada versi baru? Klik **Perbarui** — selesai, tanpa unduh & pasang ulang |
-
-### 🛍️ Shop — alat tambahan
-
-Klik ikon **Shop** di samping tombol Cari — tampilannya seperti App Store: **Temukan**, kategori, **Terpasang**, **Pembaruan**, dan halaman detail tiap alat lengkap dengan tangkapan layar. Tekan **Dapatkan**, alat langsung muncul di deretan alat dan **diperbarui otomatis** tanpa memasang ulang Slide Bar.
-
-| | Alat | Yang bisa dilakukan |
-|---|---|---|
-| 🏗️ | **Hitung Material** | 15 kalkulator bangunan — dinding, cor beton, pondasi, besi, baja ringan, atap kayu, tangga, keramik, cat, plafon, wallpaper, vinyl/SPC, kusen, tandon & septic, AC/MCB — dengan hasil dalam **satuan pasar** (sak, dus, batang, lembar, m³ + perkiraan pikap/truk). Simpan per proyek, **rekap belanja otomatis**, dan **ekspor PDF**. Koefisien mengacu SNI/AHSP |
-| 📦 | **Aset** | Kumpulan file siap unduh — skrip `.bat` perawatan Windows, skill, template, dan lainnya — dikelompokkan per kategori. Bisa dicari, isi skrip bisa dilihat dulu, setiap unduhan dicek keasliannya. Tampil di panel lebar |
-| 🌐 | **Terjemahan** | Terjemahkan teks antar 20 bahasa (Indonesia, Inggris, Arab, Jepang, Mandarin, Korea, Jawa, Sunda, …) dengan deteksi bahasa otomatis, dengarkan pengucapan, dan riwayat. Gratis tanpa daftar |
-| ➕ | *Segera hadir* | Punya ide alat? [Kirim di sini](https://github.com/123syaifudin/slide-bar/issues/new) atau [buat sendiri](#-ikut-membuat-alat) |
+| 🧮 | **Kalkulator** | Ketik bebas seperti `12,5 × 4 + 10%` atau `250 cm ke m`. Hasil bisa disalin sebagai Rupiah atau **terbilang**. |
+| 📋 | **Clipboard** | Semua teks yang pernah Anda salin tersimpan. Teks yang sering dipakai bisa disematkan. |
+| ✅ | **To-do & pengingat** | Cukup tulis *"Kirim RAB jam 3 sore"*, maka pengingatnya muncul tepat waktu. Bisa sinkron ke Google Tasks di HP. |
+| ⏱️ | **Fokus (Pomodoro)** | Kerja 25 menit, istirahat 5 menit, dengan bunyi pengingat. |
+| 🗂️ | **Workspace** | Buka sekumpulan aplikasi, folder, dan file sekaligus. Misalnya "Kerja" langsung membuka Excel, folder proyek, dan browser. |
+| 🎨 | **Ambil warna** | Kaca pembesar di layar, klik warna mana saja dan dapatkan kode HEX/RGB. |
+| 📄 | **PDF** | Gabung, pisah, atur halaman, ubah PDF ↔ gambar, **kecilkan sampai ≤ 1 MB**, nomor halaman, watermark, tanda tangan, dan Word/Excel → PDF. |
+| 🖼️ | **Gambar** | Ubah ukuran & format banyak foto sekaligus, dan buat **pas foto 3×4 / 4×6 ≤ 200 KB** untuk pendaftaran online. |
+| ✏️ | **Ganti nama massal** | Beri nomor urut, cari & ganti kata, tambah awalan. Ada pratinjau dan tombol urungkan. |
+| 🔳 | **Kode QR** | Buat QR untuk link, WhatsApp, atau Wi-Fi. |
+| 📡 | **Berbagi di jaringan** | Kirim file dan obrolan antar laptop di Wi-Fi yang sama, **tanpa internet**. |
+| 📱 | **Sambung HP ↔ Laptop** | Pindai QR dari HP, lalu kirim foto, video, dan file **dua arah tanpa kabel dan tanpa pasang aplikasi**. Kualitas asli, tanpa batas ukuran. |
+| 🛡️ | **Perawatan laptop** | Bersihkan disk, atur aplikasi yang ikut menyala saat Windows hidup, cek aplikasi yang berat. |
+| 🧾 | **Kuitansi & terbilang** | `1.250.000` menjadi *"Satu Juta Dua Ratus Lima Puluh Ribu Rupiah"*, plus kuitansi PDF bernomor otomatis. |
+| 🚀 | **Dock ala Mac** | Dock melayang dengan efek membesar, pratinjau jendela, dan profil Kerja/Kuliah/Santai. |
+| ☁️ | **Sinkron Google Drive** | Catatan, to-do, dan pengaturan tersimpan di Drive Anda (opsional). |
 
 ---
 
-## ⬇️ Memasang
+## 🛍️ Shop: toko alat tambahan
 
-1. Unduh **`Slide-Bar-Setup-x.y.z.exe`** dari halaman [**Rilis terbaru**](https://github.com/123syaifudin/slide-bar/releases/latest).
-2. Jalankan installer. Bila muncul **"Windows protected your PC"**, klik **More info → Run anyway** — ini wajar untuk aplikasi baru yang belum memakai sertifikat berbayar.
+Klik ikon **Shop** di samping tombol Cari. Tampilannya seperti App Store: ada halaman **Temukan**, kategori, alat yang **Terpasang**, dan **Pembaruan**.
+
+Tekan **Dapatkan**, maka alatnya langsung muncul di deretan alat Anda. Ketika alat diperbarui, Anda **tidak perlu memasang ulang** Slide Bar karena semuanya diperbarui otomatis.
+
+| | Alat | Untuk apa? |
+|---|---|---|
+| ☁️ | **TeCloud** *(baru)* | Galeri foto seperti di iPhone, tapi tempat penyimpanannya **grup Telegram Anda sendiri**. Penjelasan lengkap ada di bawah. |
+| 🏗️ | **Hitung Material** | 15 kalkulator bangunan: dinding, cor beton, pondasi, besi, baja ringan, atap, tangga, keramik, cat, plafon, dan lainnya. Hasilnya **dalam satuan toko** (sak semen, batang besi, dus keramik) beserta rekap belanja dan **ekspor PDF**. Koefisien mengacu SNI/AHSP. |
+| 📦 | **Aset** | Kumpulan file siap unduh: skrip perawatan Windows, template, skill, dan lainnya. Isi skrip bisa dilihat dulu sebelum diunduh, dan setiap file dicek keasliannya. |
+| 🌐 | **Terjemahan** | Terjemahkan teks antar 20 bahasa (Indonesia, Inggris, Arab, Jepang, Mandarin, Korea, Jawa, Sunda, …). Bahasa asal dideteksi otomatis. Gratis tanpa daftar. |
+| ➕ | *Alat Anda berikutnya?* | Punya ide? [Kirim di sini](https://github.com/123syaifudin/slide-bar/issues/new) atau [buat sendiri](#-ikut-membuat-alat). |
+
+---
+
+## ☁️ Mengenal TeCloud
+
+**TeCloud adalah galeri foto pribadi yang gratis tanpa batas, karena disimpan di Telegram.**
+
+Telegram memberi ruang penyimpanan yang sangat besar secara gratis. TeCloud memanfaatkannya: Anda membuat sebuah grup Telegram pribadi, lalu semua foto, video, dan dokumen yang dikirim ke grup itu **otomatis muncul di laptop** sebagai galeri yang rapi, dikelompokkan per tanggal, dan bisa dipilah ke folder.
+
+Kebalikannya juga bisa. Seret foto dari laptop ke TeCloud, maka foto itu langsung terkirim ke grup dan bisa dibuka dari HP.
+
+**Yang bisa dilakukan:**
+- 📸 Foto dari HP langsung tampil di laptop (kirim saja ke grup Telegram)
+- 🗂️ Buat folder, lalu seret foto ke nama folder untuk merapikannya
+- ⭐ Tandai favorit, cari berdasarkan nama atau pengirim
+- ⬆️ Unggah dari laptop dengan tombol **Unggah** atau seret file dari Explorer
+- ⬇️ Simpan kembali ke PC kapan saja
+- 💻 Punya dua laptop? Pakai bot yang sama, maka susunan foldernya ikut sama
+
+**Cara menyiapkan (±3 menit, cukup sekali):**
+1. **Buat bot milik Anda sendiri.** Di Telegram, buka `@BotFather`, kirim `/newbot`, beri nama, lalu salin **token** yang diberikan. Token ini ibarat kunci rumah, jadi jangan dibagikan ke siapa pun.
+2. **Buat grup pribadi.** Tambahkan bot Anda ke grup, lalu jadikan bot **admin** supaya ia bisa melihat foto. Kirim `/tecloud` di grup.
+3. **Buka TeCloud di Slide Bar.** Tempel token, klik **Temukan grup**, lalu pilih grup Anda. Selesai!
+
+> 💡 **Tips:** saat mengirim foto dari HP, tulis `#Nama_Folder` di keterangannya (misalnya `#Survei_Lokasi`), maka foto langsung masuk ke folder itu.
+
+**Hal yang perlu diketahui:**
+- Bot hanya melihat pesan **sejak ia menjadi admin** grup. Foto lama di grup tidak ikut muncul.
+- Biarkan Slide Bar menyala. Telegram hanya menyimpan pesan yang belum diambil bot selama sekitar 24 jam.
+- Batas dari Telegram: file **maks 20 MB** untuk dibuka di laptop dan **maks 50 MB** untuk diunggah. File yang lebih besar tetap bisa dibuka langsung di Telegram.
+- Saat menghapus, pesan baru (kurang dari ±48 jam) ikut dihapus dari grup. Yang lebih lama hanya disembunyikan dari TeCloud.
+- Token disimpan di **Windows Credential Manager** (brankas bawaan Windows), dan TeCloud hanya menghubungi server resmi Telegram.
+
+---
+
+## ⬇️ Cara memasang
+
+1. Buka halaman [**Rilis terbaru**](https://github.com/123syaifudin/slide-bar/releases/latest), lalu unduh **`Slide-Bar-Setup-x.y.z.exe`**.
+2. Jalankan file itu.
+   Kalau muncul layar biru **"Windows protected your PC"**, klik **More info**, lalu **Run anyway**. Ini wajar untuk aplikasi baru yang belum membeli sertifikat berbayar.
 3. Selesai! Slide Bar langsung tampil dan ikut menyala setiap Windows hidup (bisa dimatikan di Pengaturan).
 
-> 💡 Ingin Explorer, browser, dan aplikasi lain bisa menutupi Slide Bar? Buka **Pengaturan → Saat membuka jendela lain → Di belakang jendela**. Panel alat tetap muncul di atas.
+**Tidak mau memasang?** Unduh versi **Portable** (`.zip`), ekstrak, lalu jalankan `Slide Bar.exe`.
 
-> **Kebutuhan:** Windows 10 / 11 (64-bit) dengan WebView2 — sudah bawaan di hampir semua Windows terbaru.
+**Pembaruan:** setelah terpasang, Anda tidak perlu mengunduh ulang. Saat ada versi baru, muncul pemberitahuan. Klik **Perbarui** dan semuanya berjalan sendiri.
 
-Setelah terpasang, versi berikutnya cukup diperbarui dari dalam aplikasi: klik tombol **⟳** di dekat jam, atau pemberitahuan *"Slide Bar x.y.z tersedia"*.
+> **Kebutuhan:** Windows 10 atau 11 (64-bit). Sudah termasuk WebView2 di hampir semua Windows terbaru.
 
-> ⚠️ **Unduh hanya dari halaman [Releases](https://github.com/123syaifudin/slide-bar/releases) repositori ini.** Salinan dari tempat lain tidak mendapat pembaruan resmi dan tidak dijamin keamanannya.
+> ⚠️ **Unduh hanya dari halaman [Releases](https://github.com/123syaifudin/slide-bar/releases) ini.** Salinan dari tempat lain tidak mendapat pembaruan resmi dan tidak dijamin aman.
 
 ---
 
-## ⌨️ Pintasan
+## ⌨️ Pintasan keyboard
 
 | Tombol | Fungsi |
 |---|---|
@@ -153,47 +215,95 @@ Setelah terpasang, versi berikutnya cukup diperbarui dari dalam aplikasi: klik t
 | `Ctrl` + `Alt` + `Spasi` | Pencarian cepat |
 | `Ctrl` + `Alt` + `D` | Munculkan / sembunyikan Dock |
 | Klik lingkaran **RAM / CPU** | Lihat aplikasi yang paling berat |
-| Klik **kode versi** di dekat jam | Catatan pembaruan |
-| Klik ikon **GitHub** di dekat jam | Buka halaman proyek ini |
+| Klik **nomor versi** di dekat jam | Baca catatan pembaruan |
 
 ---
 
 ## 📱 Cara pakai Sambung HP
 
-1. Di laptop: **Alat → Sambung HP → Aktifkan**. Muncul kode QR.
-2. Di HP: buka kamera, arahkan ke kode QR, ketuk tautannya. Halaman terbuka di browser — **tidak perlu memasang aplikasi**.
-3. Kirim **foto & video**, **dokumen**, atau **teks** dari HP. File masuk ke `Downloads\Slide Bar\Dari HP`.
-4. Dari laptop: seret file ke panel Sambung HP, lalu unduh di HP.
+1. Di laptop, buka **Sambung HP**, lalu klik **Aktifkan**. Muncul kode QR.
+2. Di HP, buka kamera, arahkan ke kode QR, lalu ketuk tautannya. Halaman terbuka di browser HP. **Tidak perlu pasang aplikasi apa pun.**
+3. Kirim foto, video, dokumen, atau teks dari HP. File masuk ke folder `Downloads\Slide Bar\Dari HP`.
+4. Untuk mengirim dari laptop ke HP, seret file ke panel Sambung HP, lalu unduh dari HP.
 
-> HP dan laptop harus di **Wi-Fi yang sama**. Bila HP tidak bisa membuka halaman, atur jaringan Wi-Fi di Windows sebagai **Pribadi (Private)** dan pilih **Izinkan** saat Windows menanyakan akses jaringan.
+> HP dan laptop harus memakai **Wi-Fi yang sama**. Kalau HP tidak bisa membuka halaman, atur Wi-Fi di Windows sebagai jaringan **Pribadi (Private)**, lalu pilih **Izinkan** saat Windows bertanya.
+
+---
+
+## 🙋 Pertanyaan yang sering ditanyakan
+
+<details>
+<summary><b>Apakah Slide Bar benar-benar gratis?</b></summary>
+<br/>
+Ya, gratis, tanpa iklan, dan tanpa fitur yang dikunci. Kalau Anda merasa terbantu, cukup bagikan ke teman atau beri ⭐ di halaman ini.
+</details>
+
+<details>
+<summary><b>Apakah Slide Bar membuat laptop jadi berat?</b></summary>
+<br/>
+Tidak. Slide Bar dibuat dengan Rust yang sangat hemat. Alat hanya berjalan saat dibuka, dan alat yang lama tidak dipakai ditutup otomatis. Anda bisa memantau sendiri lewat lingkaran RAM/CPU di bilah.
+</details>
+
+<details>
+<summary><b>Bilahnya menutupi jendela lain. Bisa diatur?</b></summary>
+<br/>
+Bisa. Buka <b>Pengaturan → Saat membuka jendela lain</b>, lalu pilih:
+<ul>
+<li><b>Sisihkan ruang</b>: jendela lain otomatis bergeser, tidak menutupi bilah.</li>
+<li><b>Di belakang jendela</b>: Explorer, browser, dan aplikasi lain boleh menutupi bilah. Panel alat tetap muncul di atas saat dibuka.</li>
+</ul>
+</details>
+
+<details>
+<summary><b>Kenapa Windows menampilkan peringatan saat memasang?</b></summary>
+<br/>
+Windows memberi peringatan untuk aplikasi yang belum memakai sertifikat berbayar (harganya jutaan rupiah per tahun). Setiap pembaruan Slide Bar sudah dilindungi tanda tangan digital sendiri, jadi aman selama Anda mengunduh dari halaman Releases resmi ini.
+</details>
+
+<details>
+<summary><b>Apakah alat dari Shop aman?</b></summary>
+<br/>
+Setiap alat di Shop sudah diperiksa dan <b>ditandatangani resmi</b>, lalu dicek sidik jarinya setiap kali dibuka. Alat berjalan di <b>ruang tertutup</b>: tidak bisa membaca file Anda dan tidak bisa mengakses internet, kecuali izin khusus yang jelas tertulis di halaman alatnya (misalnya TeCloud yang perlu terhubung ke Telegram).
+</details>
+
+<details>
+<summary><b>Apakah ada versi Android atau Mac?</b></summary>
+<br/>
+Saat ini Slide Bar khusus Windows 10/11. Versi lain sedang dipertimbangkan, jadi pantau terus halaman ini.
+</details>
 
 ---
 
 ## 🔒 Privasi & keamanan
 
-- **Offline lebih dulu** — PDF, gambar, kuitansi, perawatan laptop, dan kiriman dari HP diproses di laptop Anda; tidak ada file yang diunggah ke internet.
-- **Tidak ada pelacakan** atau iklan.
-- **Login Google** memakai jendela resmi Google; token disimpan di *Windows Credential Manager*, bukan di file biasa. Izin yang diminta hanya folder data aplikasi di Drive (dan Google Tasks bila Anda menyalakannya).
-- **Clipboard** tidak merekam teks dari pengelola kata sandi.
-- **Pembersih disk** hanya menghapus permanen file sementara & cache; file pribadi dipindah ke Recycle Bin — selalu dengan konfirmasi.
-- **Berbagi di jaringan**: file masuk harus diterima dulu, folder bersama hanya bisa dibuka setelah Anda izinkan (dan hanya-baca). Gunakan di jaringan yang Anda percaya (rumah/kantor).
-- **Sambung HP**: hanya HP yang memindai kode QR (berisi kode rahasia acak) yang bisa tersambung; tombol **Ganti kode** memutus semua HP. Laptop hanya memberikan file yang Anda tawarkan, bukan folder apa pun.
-- **Shop**: katalog dan setiap alat **ditandatangani resmi** dan dicek sidik jarinya (SHA-256) setiap kali dibuka. Alat tambahan berjalan di **ruang tertutup** — tidak bisa membaca file Anda, tidak bisa mengakses internet, dan hanya menyimpan datanya sendiri.
-- **Pembaruan** diperiksa dengan **SHA-256 + tanda tangan digital Ed25519** sebelum dipasang, sehingga tidak bisa dipalsukan.
+Saya ingin Anda tenang memakai Slide Bar, jadi berikut janjinya:
+
+- **Semua diproses di laptop Anda.** PDF, gambar, kuitansi, dan kiriman dari HP tidak pernah diunggah ke internet.
+- **Tidak ada iklan, tidak ada pelacakan.**
+- **Login Google** memakai jendela resmi Google. Kuncinya disimpan di Windows Credential Manager, bukan di file biasa.
+- **Clipboard** tidak merekam teks dari aplikasi pengelola kata sandi.
+- **Pembersih disk** hanya menghapus file sampah. File pribadi dipindah ke Recycle Bin, selalu dengan konfirmasi.
+- **Sambung HP**: hanya HP yang memindai kode QR (berisi kode rahasia acak) yang bisa tersambung.
+- **TeCloud** memakai bot dan grup milik Anda sendiri. Tidak ada server perantara selain Telegram.
+- **Pembaruan** dicek dengan tanda tangan digital sebelum dipasang, sehingga tidak bisa dipalsukan orang lain.
 
 ---
 
 ## 🧩 Ikut membuat alat
 
-Siapa pun yang bisa HTML & JavaScript dasar — atau dibantu AI — bisa membuat alat untuk Shop.
+Slide Bar terbuka untuk siapa saja yang ingin menyumbang alat. Cukup bisa HTML & JavaScript dasar, atau minta bantuan AI.
 
-1. Baca **[`PANDUAN-MEMBUAT-ALAT.txt`](PANDUAN-MEMBUAT-ALAT.txt)** — berisi aturan, **template UI** (supaya tampilannya sama dengan alat resmi), dan **prompt AI** siap pakai.
-2. Coba langsung di Slide Bar: **Shop → Mode pengembang → Coba alat dari file…**. Alat hanya berjalan di laptop Anda dengan label **BELUM DIPERIKSA**, lengkap dengan pemeriksaan otomatis, penghitung error, dan tombol muat ulang.
-3. Kirim lewat **Pull Request** (folder `alat-sumber/<id-alat>/`) atau lampirkan di **[Issues](https://github.com/123syaifudin/slide-bar/issues/new)**. Setelah diperiksa dan ditandatangani, alat Anda tampil di Shop semua pengguna dengan nama Anda sebagai pembuat.
+1. Baca **[`PANDUAN-MEMBUAT-ALAT.txt`](PANDUAN-MEMBUAT-ALAT.txt)**. Isinya aturan, **template tampilan** supaya alat Anda serasi dengan alat resmi, dan **prompt AI** siap pakai.
+2. Coba langsung di laptop Anda: **Shop → Mode pengembang → Coba alat dari file…**. Alat berjalan dengan label **BELUM DIPERIKSA**, lengkap dengan pemeriksaan otomatis dan daftar error.
+3. Kirim lewat **Pull Request** (folder `alat-sumber/<nama-alat>/`) atau lampirkan di **[Issues](https://github.com/123syaifudin/slide-bar/issues/new)**. Setelah diperiksa, alat Anda tampil di Shop untuk semua pengguna **dengan nama Anda sebagai pembuat**.
 
 ---
 
-## 🛠️ Teknologi
+## 🛠️ Untuk pengembang
+
+<details>
+<summary><b>Teknologi yang dipakai</b></summary>
+<br/>
 
 | Bagian | Teknologi |
 |---|---|
@@ -203,13 +313,15 @@ Siapa pun yang bisa HTML & JavaScript dasar — atau dibantu AI — bisa membuat
 | PDF & gambar | `lopdf`, `image`, Windows.Data.Pdf |
 | Jaringan lokal | UDP discovery + TCP (Berbagi), server HTTP lokal (Sambung HP) |
 | Shop | Katalog GitHub bertanda tangan, alat berjalan di iframe *sandbox* dengan CSP ketat |
+| TeCloud | Telegram Bot API, token di Windows Credential Manager |
 | Pembaruan | GitHub Releases + Ed25519 (`ed25519-dalek`) |
+</details>
 
 <details>
 <summary><b>Build dari kode sumber</b></summary>
 
 ```bash
-# Kebutuhan: Rust (stable), Node tidak diperlukan
+# Kebutuhan: Rust (stable). Node tidak diperlukan.
 git clone https://github.com/123syaifudin/slide-bar.git
 cd slide-bar/src-tauri
 cargo run                 # mode pengembangan
@@ -217,7 +329,7 @@ cargo build --release     # aplikasi siap pakai
 cargo test                # uji otomatis
 ```
 
-Tampilan juga bisa dicoba di browser (mode demo dengan data contoh), dijalankan dari folder utama proyek:
+Tampilan juga bisa dicoba di browser (mode demo dengan data contoh) dari folder utama proyek:
 
 ```bash
 python -m http.server 8765
@@ -228,53 +340,43 @@ Installer dibuat dengan NSIS dari `packaging/setup.nsi`.
 </details>
 
 <details>
-<summary><b>Merilis versi baru (untuk pengelola)</b></summary>
+<summary><b>Merilis versi baru (pengelola)</b></summary>
 
 1. Naikkan versi di `src/common.js`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, dan `packaging/setup.nsi`, lalu build installer.
 2. Buat `latest.json` bertanda tangan:
    ```bash
    python tools/make_release.py Slide-Bar-Setup-X.Y.Z.exe X.Y.Z slidebar-update-private.key catatan.txt
    ```
-3. GitHub → **Releases → Draft a new release** → tag `vX.Y.Z` → unggah **installer + `latest.json`** → **Publish** (bukan draft, bukan pre-release).
+3. GitHub → **Releases → Draft a new release** → tag `vX.Y.Z` → unggah **installer + `latest.json`** → **Publish**.
 
-> ⚠️ Kunci rahasia `slidebar-update-private.key` **jangan pernah** diunggah ke repositori atau dibagikan (sudah tercantum di `.gitignore`).
+> ⚠️ Kunci rahasia `slidebar-update-private.key` **jangan pernah** diunggah ke repositori atau dibagikan.
 </details>
 
 <details>
-<summary><b>Mengelola Aset (untuk pengelola)</b></summary>
+<summary><b>Mengelola Aset & alat Shop (pengelola)</b></summary>
 
-Cukup unggah file ke folder [`aset/`](aset/) — **tanpa skrip apa pun**:
+**Aset:** cukup unggah file ke folder [`aset/`](aset/). Setiap folder di dalamnya menjadi kategori baru. Panduan lengkap ada di [`aset/README.md`](aset/README.md).
 
-- **Folder** di dalam `aset/` = **kategori** baru (mis. `aset/Template Excel/`).
-- **File** di dalam folder kategori = satu aset. **Sub-folder** = satu aset berupa folder (mis. skill).
-- Opsional: `_info.json` di folder kategori untuk ikon, keterangan, urutan, dan judul tiap file.
-- Nama berawalan `_` atau `.` disembunyikan.
-
-Slide Bar memperbarui daftarnya otomatis (±10 menit). Panduan lengkap: [`aset/README.md`](aset/README.md).
-</details>
-
-<details>
-<summary><b>Menerbitkan / memperbarui alat di Shop (untuk pengelola)</b></summary>
-
-1. Sumber setiap alat ada di `alat-sumber/<id>/` (`manifest.json` + `index.html`). Naikkan `version` di `manifest.json` bila alat diubah.
-2. Susun katalog bertanda tangan:
-   ```bash
-   python tools/make_catalog.py slidebar-update-private.key
-   ```
-3. Unggah isi folder **`alat/`** ke cabang utama repositori ini. Semua pengguna mendapat alat baru / pembaruannya otomatis dalam beberapa jam.
-
-Katalog tanpa tanda tangan sah, atau file alat yang sidik jarinya tidak cocok, selalu ditolak.
+**Alat Shop:** sumber tiap alat ada di `alat-sumber/<id>/`. Naikkan `version` di `manifest.json` bila alat diubah, lalu susun katalog bertanda tangan:
+```bash
+python tools/make_catalog.py slidebar-update-private.key
+```
+Unggah isi folder **`alat/`** ke repositori. Semua pengguna mendapat alat baru atau pembaruannya secara otomatis.
 </details>
 
 ---
 
 ## 💬 Saran & laporan masalah
 
-Menemukan bug atau punya ide fitur? Silakan buka [**Issues**](https://github.com/123syaifudin/slide-bar/issues/new) — sertakan versi Slide Bar (terlihat di dekat jam) dan tangkapan layar bila ada.
+Menemukan bug atau punya ide? Saya senang sekali mendengarnya. Silakan buka [**Issues**](https://github.com/123syaifudin/slide-bar/issues/new), lalu sertakan nomor versi Slide Bar (terlihat di dekat jam) dan tangkapan layar bila ada.
+
+Kalau Slide Bar bermanfaat, beri ⭐ di halaman ini supaya lebih banyak orang menemukannya. Terima kasih! 🙏
 
 ---
 
 <div align="center">
+
+<img src="Aset%20Gambar/Glossy%20Three-Leaf%20Shamrock%20Sticker.png" width="56" alt="" />
 
 Dibuat dengan ❤️ di Indonesia oleh **[XYZ Institut](https://www.misterx.web.id)**
 
