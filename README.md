@@ -82,7 +82,7 @@ PDF, gambar, file, dan kiriman dari HP diproses **offline** di jaringan Anda sen
 <div align="center">
 <img src="Aset%20Gambar/Samping%20Ki.png" alt="Bilah samping" height="560" />
 &nbsp;&nbsp;
-<img src="docs/kuitansi.png" alt="Contoh kuitansi PDF" width="520" />
+<img src="Aset Gambar/Samping Ka.png" alt="Contoh kuitansi PDF" width="520" />
 </div>
 </details>
 
