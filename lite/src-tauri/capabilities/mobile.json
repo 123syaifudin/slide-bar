@@ -1,0 +1,7 @@
+{
+  "identifier": "mobile",
+  "description": "Kamera untuk scan QR (hanya di HP)",
+  "platforms": ["android", "iOS"],
+  "windows": ["main"],
+  "permissions": ["barcode-scanner:default"]
+}
