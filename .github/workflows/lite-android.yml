@@ -1,0 +1,123 @@
+# Membangun aplikasi HP "Slide Bar Lite" (Android) di GitHub, lalu menaruh APK di Releases.
+# Jalan otomatis saat isi folder lite/ berubah di main, saat tag "lite-v*" dibuat, atau manual dari tab Actions.
+# Kunci tanda tangan APK diambil dari Secrets (Settings › Secrets and variables › Actions):
+#   LITE_KEYSTORE_B64   isi file .jks dalam base64
+#   LITE_KEYSTORE_PASS  kata sandi keystore
+#   LITE_KEY_ALIAS      alias kunci (slidebarlite)
+name: Slide Bar Lite (Android)
+
+on:
+  # cukup unggah perubahan folder lite/ → APK dibangun & rilis lite-v<versi> dibuat otomatis
+  push:
+    branches: [main]
+    paths: ["lite/**"]
+    tags: ["lite-v*"]
+  workflow_dispatch:
+
+# satu build per versi pada satu waktu
+concurrency:
+  group: lite-android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Android SDK sudah terpasang di server GitHub (ubuntu-latest) — cukup tambah NDK & platform
+      - name: Pasang NDK & platform Android
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" --install "ndk;27.2.12479018" "platforms;android-34" "build-tools;34.0.0"
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: lite/src-tauri
+
+      - name: Pasang Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - name: Samakan logika sinkron dengan versi PC
+        run: cp src/sync.js lite/src/sync.js
+
+      - name: Siapkan proyek Android
+        working-directory: lite/src-tauri
+        run: NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018" cargo tauri android init --ci
+
+      # ikon dibuat SETELAH proyek Android ada, supaya langsung menimpa ikon bawaan Tauri
+      - name: Ikon aplikasi (sama dengan Slide Bar PC)
+        working-directory: lite/src-tauri
+        run: cargo tauri icon icons/icon.png
+
+      - name: Izin kamera, lokasi (cap foto) & notifikasi (pengingat)
+        working-directory: lite/src-tauri
+        run: |
+          M=gen/android/app/src/main/AndroidManifest.xml
+          for P in CAMERA ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do
+            grep -q "android.permission.$P\"" "$M" || sed -i "s#<application#<uses-permission android:name=\"android.permission.$P\" />\n    <application#" "$M"
+          done
+          grep -n "permission" "$M"
+
+      - name: Bangun APK
+        working-directory: lite/src-tauri
+        run: NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018" cargo tauri android build --apk --target aarch64 --target armv7
+
+      - name: Tanda tangani APK
+        env:
+          KS_B64: ${{ secrets.LITE_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.LITE_KEYSTORE_PASS }}
+          KS_ALIAS: ${{ secrets.LITE_KEY_ALIAS }}
+        run: |
+          set -e
+          APK=$(find lite/src-tauri/gen/android -name "*universal-release-unsigned.apk" | head -1)
+          [ -n "$APK" ] || APK=$(find lite/src-tauri/gen/android -name "*release*.apk" | head -1)
+          echo "APK: $APK"
+          BT=$ANDROID_HOME/build-tools/34.0.0
+          if [ -z "$KS_B64" ]; then
+            echo "::error::Secret LITE_KEYSTORE_B64 belum diisi — lihat lite/README.md"
+            exit 1
+          fi
+          echo "$KS_B64" | base64 -d > ks.jks
+          VER=$(python3 -c "import json;print(json.load(open('lite/src-tauri/tauri.conf.json'))['version'])")
+          "$BT/zipalign" -f -p 4 "$APK" aligned.apk
+          "$BT/apksigner" sign --ks ks.jks --ks-pass env:KS_PASS --ks-key-alias "$KS_ALIAS" --key-pass env:KS_PASS --out "Slide-Bar-Lite-$VER.apk" aligned.apk
+          "$BT/apksigner" verify "Slide-Bar-Lite-$VER.apk"
+          rm -f ks.jks aligned.apk
+          echo "OUT=Slide-Bar-Lite-$VER.apk" >> "$GITHUB_ENV"
+          echo "VER=$VER" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slide-bar-lite-apk
+          path: ${{ env.OUT }}
+
+      # Selalu dilampirkan ke rilis lite-v<versi> — juga saat dijalankan manual (Run workflow).
+      # Rilis yang sudah dibuat dipakai; kalau belum ada, dibuat otomatis.
+      - name: Taruh di Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: lite-v${{ env.VER }}
+          target_commitish: ${{ github.sha }}
+          files: ${{ env.OUT }}
+          name: Slide Bar Lite ${{ env.VER }}
+          body_path: lite/CATATAN.md
+          overwrite_files: true
+          # rilis HP tidak boleh menjadi "Latest" — updater PC membaca latest.json dari rilis Latest
+          make_latest: "false"
