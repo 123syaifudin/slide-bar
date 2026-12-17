@@ -1,0 +1,8 @@
+Isi ke GitHub › Settings › Secrets and variables › Actions › New repository secret
+
+LITE_KEYSTORE_B64  = isi file LITE_KEYSTORE_B64.txt (salin semuanya)
+LITE_KEYSTORE_PASS = 4x-0Sjic-MihSdQhHhekgm7F
+LITE_KEY_ALIAS     = slidebarlite
+
+JANGAN diunggah ke repo. Simpan cadangan file ini di tempat aman (flashdisk/Drive pribadi).
+Tanpa kunci yang sama, versi baru Slide Bar Lite tidak bisa memperbarui aplikasi yang sudah terpasang di HP.
