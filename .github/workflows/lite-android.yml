@@ -32,6 +32,7 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # Android SDK sudah terpasang di server GitHub (ubuntu-latest) — cukup tambah NDK & platform
       - name: Pasang NDK & platform Android
         run: |
           SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
@@ -55,13 +56,27 @@ jobs:
         working-directory: HP/src-tauri
         run: NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018" cargo tauri android init --ci
 
+      # Ikon dibuat/disiapkan SETELAH proyek Android ada agar semua ukuran ikon (32x32, 128x128, dll.) tersedia
       - name: Ikon aplikasi
         working-directory: HP/src-tauri
         run: |
+          mkdir -p icons
           if [ -f "icons/icon.png" ]; then
             cargo tauri icon icons/icon.png
+          elif [ -f "../../PC/src-tauri/icons/icon.png" ]; then
+            cp ../../PC/src-tauri/icons/icon.png icons/icon.png
+            cargo tauri icon icons/icon.png
           else
-            echo "::warning::icons/icon.png tidak ditemukan di HP/src-tauri, menggunakan ikon bawaan."
+            echo "::warning::icon.png tidak ditemukan di HP/ maupun PC/, membuat ikon sementara."
+            python3 -c "
+          import zlib, struct
+          def make_png(w, h, color=(37, 99, 235, 255)):
+              raw = b''.join(b'\x00' + bytes(color) * w for _ in range(h))
+              def chunk(t, d): return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+              return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b'')
+          open('icons/icon.png', 'wb').write(make_png(512, 512))
+          "
+            cargo tauri icon icons/icon.png
           fi
 
       - name: Izin kamera, lokasi (cap foto) & notifikasi (pengingat)
@@ -107,6 +122,7 @@ jobs:
           name: slide-bar-hp-apk
           path: ${{ env.OUT }}
 
+      # Selalu dilampirkan ke rilis — juga saat dijalankan manual (Run workflow).
       - name: Taruh di Releases
         uses: softprops/action-gh-release@v2
         with:
