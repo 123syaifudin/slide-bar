@@ -1,1 +1,0 @@
-{"default":{"identifier":"default","description":"Izin untuk jendela Slide Bar","local":true,"windows":["main","settings","panel","search","picker","dock"],"permissions":["core:default","core:window:allow-close"]}}
