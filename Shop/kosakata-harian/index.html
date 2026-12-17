@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kosakata Harian</title>
+<style>
+/* ---------- DASAR: warna (otomatis terang/gelap) ---------- */
+:root{--tx:#1d1d1f;--sub:#6e6e73;--mute:#8e8e93;--card:#fff;--fill:rgba(118,118,128,.1);--fill2:rgba(118,118,128,.16);--line:rgba(0,0,0,.08);--accent:#0a84ff;--ok:#2fb34e;--ok-bg:#e3f8e8;--ok-tx:#1f7a35;--bad:#ff3b30;--bad-bg:#ffe6e4;--bad-tx:#c1271d;--gold:#ffb300;--fire:#ff7a1a;--gem:#1fb6ff;--sh:0 2px 0 rgba(0,0,0,.08);color-scheme:light}
+html[data-mode="dark"]{--tx:#f5f5f7;--sub:#a1a1a6;--mute:#8e8e93;--card:#2c2c2e;--fill:rgba(118,118,128,.2);--fill2:rgba(118,118,128,.3);--line:rgba(255,255,255,.1);--ok-bg:#16351f;--ok-tx:#7fe39a;--bad-bg:#3d1a18;--bad-tx:#ff8a80;--sh:0 2px 0 rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:transparent;color:var(--tx);font:14px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:0 14px 18px;overflow-x:hidden;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+.hide{display:none!important}
+
+/* ---------- Tombol 3D gaya game ---------- */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:0 18px;border-radius:14px;font-weight:800;font-size:15px;letter-spacing:.3px;text-transform:uppercase;color:#fff;background:var(--c,#2fb34e);box-shadow:0 4px 0 var(--d,#23893b);transition:transform .08s,box-shadow .08s,filter .15s}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 0 0 var(--d,#23893b)}
+.btn.btn:disabled{--c:var(--fill2);--d:transparent;color:var(--mute);cursor:default}
+.btn.blue{--c:#1fa3ff;--d:#1580c7}.btn.orange{--c:#ff8a1a;--d:#cc6a0c}.btn.red{--c:#ff4b4b;--d:#cc2f2f}
+.btn.ghost{--c:var(--card);--d:var(--line);color:var(--accent);border:2px solid var(--line)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:15px}
+.chip svg{width:22px;height:22px}
+
+/* ---------- Beranda ---------- */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:12px 14px;margin:0 -14px 6px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:2px solid var(--line)}
+html[data-mode="light"] .top{background:rgba(250,250,252,.88)}html[data-mode="dark"] .top{background:rgba(30,30,32,.9)}
+.top .t{flex:1;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fire{color:var(--fire)}.gem{color:var(--gem)}.heart{color:#ff4b4b}
+.fire.off{color:var(--mute);filter:grayscale(1)}
+.hero{display:flex;gap:14px;align-items:center;margin:14px 0 6px}
+.hero .bub{position:relative;flex:1;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 13px;font-weight:600;line-height:1.35}
+.hero .bub:before{content:"";position:absolute;left:-9px;top:22px;width:14px;height:14px;background:var(--card);border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
+.mascot{width:74px;height:74px;flex:none}
+.lesson{border-radius:20px;padding:16px;color:#fff;background:linear-gradient(135deg,#2fb34e,#27a0d8);box-shadow:0 5px 0 #1f7f52;margin:12px 0 18px;position:relative;overflow:hidden}
+.lesson.done{background:linear-gradient(135deg,#ffb300,#ff7a1a);box-shadow:0 5px 0 #c25e00}
+.lesson:after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.12)}
+.lesson small{font-weight:800;letter-spacing:.6px;text-transform:uppercase;opacity:.85;font-size:11.5px}
+.lesson h2{margin:2px 0 8px;font-size:22px;letter-spacing:-.3px}
+.lesson .ws{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;position:relative;z-index:1}
+.lesson .ws span{background:rgba(255,255,255,.22);padding:3px 9px;border-radius:9px;font-weight:700;font-size:12.5px}
+.lesson .btn{--c:#fff;--d:rgba(0,0,0,.18);color:#23893b;position:relative;z-index:1}
+.lesson.done .btn{color:#c25e00}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 8px;margin-bottom:14px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--mute)}
+.week i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--fill);font-style:normal;font-size:13px}
+.week .on i{background:linear-gradient(135deg,#ffb300,#ff7a1a);color:#fff}
+.week .now{color:var(--tx)}.week .now i{box-shadow:0 0 0 2px var(--fire)}
+.grp{font-size:12px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.7px;margin:18px 4px 8px}
+.path{display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 0 4px}
+.node{width:62px;height:58px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:var(--c,#2fb34e);box-shadow:0 6px 0 var(--d,#23893b);position:relative}
+.node svg{width:26px;height:26px}
+.node.lock{--c:var(--fill2);--d:var(--line);color:var(--mute)}
+.node.gold{--c:#ffb300;--d:#c78800}
+.node.cur{animation:bob 1.6s ease-in-out infinite}
+.node.cur:after{content:"MULAI";position:absolute;top:-30px;background:var(--card);color:#2fb34e;border:2px solid var(--line);border-radius:10px;padding:3px 8px;font-size:11px;letter-spacing:.5px}
+.node.cur.gold:after{content:"BESOK";color:var(--fire)}
+.node + span{font-size:11.5px;font-weight:700;color:var(--sub);margin-top:-4px}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;min-width:0}
+.stat .ic{font-style:normal;display:grid}
+.stat svg{width:26px;height:26px;flex:none}
+.stat b{display:block;font-size:20px}.stat div span{font-size:11.5px;color:var(--sub);font-weight:600;line-height:1.25;display:block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+
+/* ---------- Kamus ---------- */
+.search{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:12px;padding:0 12px;margin:10px 0}
+.search input{flex:1;border:0;background:none;outline:0;height:42px;color:var(--tx);font:inherit}
+.wl{display:flex;flex-direction:column;gap:8px}
+.wi{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.wi .tx{flex:1;min-width:0}.wi b{font-size:15px}.wi span{display:block;color:var(--sub);font-size:12.5px}
+.lvl{display:flex;gap:2px}.lvl i{width:5px;height:14px;border-radius:2px;background:var(--fill2)}.lvl i.on{background:var(--ok)}
+.spk{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--fill);color:var(--gem);flex:none}
+.spk svg{width:20px;height:20px}
+.back{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--fill);flex:none}
+.back svg{width:18px;height:18px}
+
+/* ---------- Pelajaran ---------- */
+.ls{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--bgl,#fff)}
+html[data-mode="dark"] .ls{--bgl:#1c1c1e}
+.lh{display:flex;align-items:center;gap:12px;padding:14px 16px 8px}
+.x{width:34px;height:34px;display:grid;place-items:center;color:var(--mute);flex:none}.x svg{width:22px;height:22px}
+.bar{flex:1;height:16px;border-radius:9px;background:var(--fill2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(180deg,#58e07a,#2fb34e);box-shadow:inset 0 -4px 0 rgba(0,0,0,.08);transition:width .4s cubic-bezier(.3,.7,.2,1)}
+.lb{flex:1;overflow-y:auto;padding:10px 18px 20px;display:flex;flex-direction:column;max-width:640px;width:100%;margin:0 auto}
+.q{font-size:21px;font-weight:800;letter-spacing:-.3px;margin:6px 0 14px;line-height:1.25}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#a457ff;text-transform:uppercase;letter-spacing:.6px;margin-top:4px}
+.tag svg{width:18px;height:18px}
+.big{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.big .w{font-size:30px;font-weight:800;letter-spacing:-.4px}
+.big .m{font-size:17px;color:var(--sub);font-weight:600}
+.ex{background:var(--fill);border-radius:14px;padding:12px 14px;line-height:1.5}
+.ex b{color:var(--gem)}.ex span{display:block;color:var(--sub);font-size:13px;margin-top:2px}
+.opts{display:grid;gap:10px}
+.opts.g2{grid-template-columns:1fr 1fr}
+.opt{min-height:54px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);font-weight:700;font-size:16px;text-align:left;display:flex;align-items:center;gap:10px;transition:transform .08s}
+.opt:active{transform:translateY(2px)}
+.opt .k{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--mute);flex:none}
+.opt.sel{border-color:#1fa3ff;background:rgba(31,163,255,.1);color:#1580c7}
+html[data-mode="dark"] .opt.sel{color:#6cc6ff}
+.opt.sel .k{border-color:#1fa3ff;color:#1fa3ff}
+.opt.good{border-color:var(--ok);background:var(--ok-bg);color:var(--ok-tx)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad-tx);animation:shake .3s}
+.opt.gone{opacity:.25;pointer-events:none}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match .opt{justify-content:center;text-align:center;font-size:15px}
+.slots{min-height:60px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin-bottom:16px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{padding:9px 13px;border-radius:12px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);font-weight:700;font-size:16px;min-width:42px}
+.tile.used{color:transparent;background:var(--fill);border-color:transparent;pointer-events:none}
+.tile.letter{min-width:44px;text-transform:lowercase;text-align:center}
+.say{display:flex;gap:12px;justify-content:center;margin:10px 0 18px}
+.say button{width:84px;height:84px;border-radius:22px;background:#1fa3ff;color:#fff;box-shadow:0 5px 0 #1580c7;display:grid;place-items:center}
+.say button.slow{width:60px;height:60px;align-self:end;background:var(--fill2);color:var(--gem);box-shadow:0 4px 0 var(--line)}
+.say svg{width:38px;height:38px}.say .slow svg{width:26px;height:26px}
+.fb{padding:14px 18px calc(14px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--line);background:var(--bgl,#fff)}
+html[data-mode="dark"] .fb{--bgl:#1c1c1e}
+.fb.ok{background:var(--ok-bg);border-color:transparent}.fb.no{background:var(--bad-bg);border-color:transparent}
+.fb .in{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.fb .msg{display:flex;gap:12px;align-items:center}
+.fb .msg i{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.fb .msg i svg{width:26px;height:26px}
+.fb .msg b{font-size:19px;display:block}.fb .msg span{font-size:14px;font-weight:600}
+.fb.ok .msg{color:var(--ok-tx)}.fb.no .msg{color:var(--bad-tx)}
+.combo{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);opacity:0;z-index:40;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 18px;font-weight:800;font-size:17px;color:var(--fire);pointer-events:none;transition:.35s cubic-bezier(.3,1.6,.5,1)}
+.combo.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+/* ---------- Hasil ---------- */
+.res{align-items:center;text-align:center;justify-content:center;gap:14px}
+.res h1{font-size:28px;margin:4px 0 0;color:#ffb300}
+.res .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:420px}
+.res .c{border-radius:14px;border:2px solid var(--b);overflow:hidden}
+.res .c small{display:block;background:var(--b);color:#fff;font-weight:800;font-size:11px;padding:4px;text-transform:uppercase;letter-spacing:.5px}
+.res .c b{display:block;padding:10px 4px;font-size:20px;color:var(--b)}
+canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
+.note{color:var(--sub);font-size:12.5px;text-align:center;margin:16px 6px 0;line-height:1.5}
+@media (min-width:560px){.opts.g2{grid-template-columns:1fr 1fr 1fr 1fr}.q{font-size:24px}}
+@media (prefers-reduced-motion:reduce){.node.cur{animation:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+  const VERSION = "1.0.0";
+  /* DASAR: jembatan ke Slide Bar (window.SBX) — cadangan saat diuji langsung di browser */
+  const api = window.SBX || {
+    get: async (k) => { try { return JSON.parse(localStorage.getItem("kk:" + k)); } catch (_) { return null; } },
+    set: async (k, v) => localStorage.setItem("kk:" + k, JSON.stringify(v)),
+    toast: async (t) => console.log("toast:", t), info: async () => ({ platform: "web" }), onTheme: () => {},
+  };
+  if (!window.SBX && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.mode = "dark";
+  if (!document.documentElement.dataset.mode) document.documentElement.dataset.mode = "light";
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pick = (a, n) => shuffle(a).slice(0, n);
+  const app = $("#app");
+
+  /* ---------- Ikon ---------- */
+  const I = {
+    fire: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12.5 2.2c.4 3.2-1.4 5-3 6.7C8 10.5 6.5 12.1 6.5 14.6A5.6 5.6 0 0 0 12 20.5a5.6 5.6 0 0 0 5.5-5.9c0-2.5-1.3-4.2-2.4-5.6-.2 1.4-.8 2.4-1.8 3 .4-3.4-.2-7.4-.8-9.8z"/><path fill="#fff" opacity=".55" d="M12 20.5a3 3 0 0 1-3-3.1c0-1.9 1.6-2.8 2.4-4.4.9 1.3 3.6 2.4 3.6 4.4a3 3 0 0 1-3 3.1z"/></svg>',
+    gem: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.5 3.5h11l4 5.2L12 21 2.5 8.7z"/><path fill="#fff" opacity=".45" d="M6.5 3.5 9 8.7h6l2.5-5.2zM2.5 8.7H9L12 21z"/></svg>',
+    heart: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7.5-4.6-9.3-9.3C1.3 8 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.7 1.2-1.6 2.8-2.7 4.8-2.7 3.6 0 5.9 3.5 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></svg>',
+    star: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7.5a5 5 0 0 1 10 0V10h.5A1.5 1.5 0 0 1 19 11.5v8a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-8A1.5 1.5 0 0 1 6.5 10zm2.5 0h5V7.5a2.5 2.5 0 0 0-5 0z"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    no: '<svg viewBox="0 0 24 24" fill="none" stroke="#ff3b30" stroke-width="3.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="#2fb34e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    spk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>',
+    turtle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15a8 6 0 0 1 16 0z"/><path d="M20 15h1.5a1.5 1.5 0 0 0 0-3H20M6 15l-1 3M18 15l1 3M9 9.5l1.5 3h3L15 9.5"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+    search: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 2 4.5 13.5H11L9.5 22l9-11.5H12z"/></svg>',
+  };
+  /* Maskot "Kiko" — gelembung bicara dengan topi wisuda (desain sendiri) */
+  const MASCOT = (mood) => `<svg class="mascot" viewBox="0 0 80 80"><ellipse cx="40" cy="73" rx="22" ry="4" fill="rgba(0,0,0,.08)"/>
+    <path d="M14 38c0-14 11.6-24 26-24s26 10 26 24-11.6 24-26 24c-3 0-6-.4-8.6-1.3L20 66l2.8-10.2C17.3 51.5 14 45.2 14 38z" fill="#1fa3ff"/>
+    <path d="M14 38c0-14 11.6-24 26-24s26 10 26 24c0 2-.2 3.8-.7 5.6C62 33 52 26 40 26S18 33 14.7 43.6c-.5-1.8-.7-3.6-.7-5.6z" fill="#fff" opacity=".18"/>
+    <path d="M23 15l17-7 17 7-17 7z" fill="#2b2f3a"/><path d="M31 18.5v5.5c5.5 3 12.5 3 18 0v-5.5L40 22z" fill="#3a3f4d"/><path d="M57 15v9" stroke="#ffb300" stroke-width="2.4" stroke-linecap="round"/><circle cx="57" cy="25.5" r="2.4" fill="#ffb300"/>
+    ${mood === "sad" ? '<path d="M29 40q3-3 6 0M45 40q3-3 6 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M33 52q7-5 14 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>'
+      : '<circle cx="32" cy="39" r="5" fill="#fff"/><circle cx="48" cy="39" r="5" fill="#fff"/><circle cx="33" cy="40" r="2.6" fill="#1d1d1f"/><circle cx="49" cy="40" r="2.6" fill="#1d1d1f"/><path d="M32 49q8 7 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>'}
+    <circle cx="25" cy="47" r="3.2" fill="#ff7aa8" opacity=".55"/><circle cx="55" cy="47" r="3.2" fill="#ff7aa8" opacity=".55"/></svg>`;
+
+  /* ---------- Suara (opsional) ---------- */
+  let AC = null;
+  function beep(ok) {
+    if (!S.p.sound) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      const notes = ok ? [660, 880] : [220, 180];
+      notes.forEach((f, i) => {
+        const o = AC.createOscillator(), g = AC.createGain();
+        o.type = ok ? "sine" : "square"; o.frequency.value = f;
+        const t = AC.currentTime + i * 0.11;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(ok ? 0.18 : 0.06, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+        o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.18);
+      });
+    } catch (_) {}
+  }
+  /* Pelafalan: memakai suara bawaan perangkat bila ada (di sebagian HP tidak tersedia) */
+  const TTS = typeof speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined";
+  function speak(text, slow) {
+    if (!TTS) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US"; u.rate = slow ? 0.55 : 0.9;
+      const v = speechSynthesis.getVoices().find((x) => /^en(-|_)(US|GB)/i.test(x.lang));
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  /* ---------- Data & kemajuan ---------- */
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const GAP = [0, 1, 2, 4, 7, 14]; // jarak ulang (hari) per tingkat hafalan 1–5
+  const S = { bank: [], themes: [], p: null };
+  const blank = () => ({ v: 1, lessons: 0, lastDone: "", streak: 0, best: 0, xp: 0, days: [], words: {}, sound: true });
+  async function load() {
+    const r = await fetch("aset/kata.json");
+    const data = await r.json();
+    S.themes = data.tema;
+    S.bank = data.tema.flatMap((t, ti) => t.kata.map(([en, id, ex, exid]) => ({ en, id, ex, exid, t: ti })));
+    S.p = Object.assign(blank(), (await api.get("p")) || {});
+  }
+  const save = () => api.set("p", S.p);
+  const byEn = (en) => S.bank.find((w) => w.en === en);
+  /** Streak berjalan: hilang bila kemarin dan hari ini tidak belajar. */
+  const liveStreak = () => (S.p.lastDone === today() || S.p.lastDone === addDays(today(), -1) ? S.p.streak : 0);
+  const doneToday = () => S.p.lastDone === today();
+  const lessonIndex = () => (doneToday() ? S.p.lessons - 1 : S.p.lessons) % S.themes.length;
+  const lessonWords = (i) => S.bank.filter((w) => w.t === i);
+  const dueWords = () => Object.entries(S.p.words).filter(([, s]) => s.due <= today()).map(([en]) => byEn(en)).filter(Boolean);
+
+  /* ---------- Beranda ---------- */
+  function home() {
+    stopLesson();
+    const p = S.p, st = liveStreak(), li = lessonIndex(), th = S.themes[li], done = doneToday();
+    const learned = Object.keys(p.words).length;
+    const greet = done ? `Hebat! ${st} hari berturut-turut. Sampai besok, ya!` : p.lessons === 0 ? "Halo! Aku Kiko. Yuk belajar 10 kata bahasa Inggris hari ini!" : st ? `Jangan putus apinya — ${st} hari berturut-turut!` : "Ayo mulai lagi! 10 kata saja, cuma 5 menit.";
+    const days = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+    const now = new Date(), dow = (now.getDay() + 6) % 7;
+    const week = days.map((d, i) => { const iso = addDays(today(), i - dow); const on = p.days.includes(iso); return `<div class="${on ? "on" : ""} ${i === dow ? "now" : ""}"><i>${on ? "✓" : ""}</i>${d}</div>`; }).join("");
+    const nodes = [];
+    for (let k = Math.max(0, p.lessons - 3); k < p.lessons + 4; k++) {
+      const n = k + 1, ti = k % S.themes.length;
+      const passed = k < p.lessons, cur = k === (done ? p.lessons - 1 : p.lessons);
+      const cls = passed ? "gold" : cur ? "" : "lock";
+      const dx = [0, 46, 66, 46, 0, -46, -66, -46][k % 8];
+      nodes.push(`<div style="display:flex;flex-direction:column;align-items:center;gap:8px;transform:translateX(${dx}px)"><button class="node ${cls} ${cur ? "cur" : ""}" data-n="${k}" aria-label="Hari ${n}">${passed ? I.star : cur ? I.star : I.lock}</button><span>Hari ${n} · ${esc(S.themes[ti].tema)}</span></div>`);
+    }
+    app.innerHTML = `
+      <div class="top"><span class="t">Kosakata Harian</span>
+        <span class="chip fire ${st ? "" : "off"}" title="Hari berturut-turut">${I.fire}${st}</span>
+        <span class="chip gem" title="Poin XP">${I.gem}${p.xp}</span></div>
+      <div class="hero">${MASCOT()}<div class="bub">${esc(greet)}</div></div>
+      <div class="lesson ${done ? "done" : ""}">
+        <small>Hari ${(done ? p.lessons : p.lessons + 1)} · ${done ? "selesai ✓" : "pelajaran hari ini"}</small>
+        <h2>${esc(th.tema)}</h2>
+        <div class="ws">${lessonWords(li).map((w) => `<span>${esc(done ? w.en : "?".repeat(Math.min(6, w.en.length)))}</span>`).join("")}</div>
+        <button class="btn" id="go">${done ? "Ulangi pelajaran ini" : p.lessons ? "Mulai pelajaran" : "Mulai belajar"}</button>
+      </div>
+      <div class="week">${week}</div>
+      <div class="stats">
+        <div class="stat"><i class="ic fire ${st ? "" : "off"}">${I.fire}</i><div><b>${st}</b><span>Hari beruntun · rekor ${p.best}</span></div></div>
+        <div class="stat"><i class="ic gem">${I.book}</i><div><b>${learned}</b><span>Kata dipelajari</span></div></div>
+        <div class="stat"><i class="ic" style="color:#a457ff">${I.bolt}</i><div><b>${dueWords().length}</b><span>Perlu diulang</span></div></div>
+      </div>
+      <div class="row2"><button class="btn orange" id="rev" ${learned ? "" : "disabled"}>Latihan</button><button class="btn blue" id="dict" ${learned ? "" : "disabled"}>Kamus saya</button></div>
+      <div class="grp">Jalur belajar</div>
+      <div class="path">${nodes.join("")}</div>
+      <p class="note">${S.bank.length} kata dalam ${S.themes.length} tema · kata baru dibuka satu pelajaran per hari.<br>
+      Kata yang sering salah otomatis muncul lagi di Latihan. ${TTS ? "" : "Pelafalan suara tidak tersedia di perangkat ini."}<br>
+      <button id="snd" style="color:var(--accent);font-weight:700;margin-top:6px">Suara efek: ${p.sound ? "nyala" : "mati"}</button></p>`;
+    $("#go").onclick = () => startLesson(li, done);
+    $("#rev").onclick = () => startReview();
+    $("#dict").onclick = () => dict("");
+    $("#snd").onclick = () => { p.sound = !p.sound; save(); home(); };
+    app.querySelectorAll(".node.gold").forEach((b) => (b.onclick = () => startLesson(+b.dataset.n % S.themes.length, true)));
+    app.querySelectorAll(".node.lock").forEach((b) => (b.onclick = () => api.toast("Terbuka besok — satu pelajaran per hari")));
+  }
+
+  /* ---------- Kamus saya ---------- */
+  function dict(q) {
+    const list = Object.entries(S.p.words).map(([en, s]) => ({ w: byEn(en), s })).filter((x) => x.w)
+      .filter((x) => !q || (x.w.en + " " + x.w.id).toLowerCase().includes(q.toLowerCase())).sort((a, b) => a.w.en.localeCompare(b.w.en));
+    app.innerHTML = `<div class="top"><button class="back" id="bk" aria-label="Kembali">${I.back}</button><span class="t">Kamus saya · ${Object.keys(S.p.words).length} kata</span></div>
+      <label class="search">${I.search}<input id="q" placeholder="Cari kata…" value="${esc(q)}" autocomplete="off"></label>
+      <div class="wl">${list.map(({ w, s }) => `<div class="wi">${TTS ? `<button class="spk" data-say="${esc(w.en)}" aria-label="Dengar">${I.spk}</button>` : ""}<div class="tx"><b>${esc(w.en)}</b><span>${esc(w.id)} · ${esc(w.ex)}</span></div><div class="lvl" title="Tingkat hafalan ${s.box}/5">${[1, 2, 3, 4, 5].map((n) => `<i class="${n <= s.box ? "on" : ""}"></i>`).join("")}</div></div>`).join("") || '<p class="note">Tidak ada kata yang cocok.</p>'}</div>`;
+    $("#bk").onclick = home;
+    const qi = $("#q");
+    qi.oninput = () => { const v = qi.value; dict(v); const n = $("#q"); n.focus(); n.setSelectionRange(v.length, v.length); };
+    app.querySelectorAll("[data-say]").forEach((b) => (b.onclick = () => speak(b.dataset.say)));
+  }
+
+  /* ---------- Penyusun soal ---------- */
+  const others = (w, n, key) => {
+    const same = S.bank.filter((x) => x !== w && x[key] !== w[key] && x.t === w.t);
+    const rest = S.bank.filter((x) => x !== w && x[key] !== w[key] && x.t !== w.t);
+    const seen = new Set([w[key]]);
+    return [...shuffle(same), ...shuffle(rest)].filter((x) => !seen.has(x[key]) && seen.add(x[key])).slice(0, n);
+  };
+  const words = (s) => s.replace(/[.,!?;:]/g, "").split(/\s+/).filter(Boolean);
+  const norm = (s) => s.toLowerCase().replace(/[.,!?;:']/g, "").replace(/\s+/g, " ").trim();
+  const blankRe = (w) => new RegExp(`\\b${w.en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+  function buildLesson(ws, reviewOnly) {
+    const steps = [];
+    if (!reviewOnly) {
+      ws.slice(0, 5).forEach((w, i) => steps.push({ k: "intro", w }, { k: i % 2 ? "toId" : "toEn", w }));
+      steps.push({ k: "match", ws: ws.slice(0, 5) });
+      ws.slice(5).forEach((w, i) => steps.push({ k: "intro", w }, { k: i % 2 ? "toEn" : "toId", w }));
+      steps.push({ k: "match", ws: ws.slice(5, 10) });
+    }
+    const pool = shuffle(ws);
+    const mix = [];
+    const spell = pool.filter((w) => /^[a-z]{3,9}$/i.test(w.en));
+    const fill = pool.filter((w) => blankRe(w).test(w.ex));
+    const sent = pool.filter((w) => words(w.ex).length <= 7);
+    if (spell[0]) mix.push({ k: "spell", w: spell[0] });
+    if (fill[0]) mix.push({ k: "fill", w: fill[0] });
+    if (sent[0]) mix.push({ k: "build", w: sent[0] });
+    if (TTS) mix.push({ k: "listen", w: pool[1] || pool[0] });
+    if (fill[1]) mix.push({ k: "fill", w: fill[1] });
+    if (spell[1]) mix.push({ k: "spell", w: spell[1] });
+    if (reviewOnly) {
+      pool.forEach((w, i) => mix.push({ k: ["toId", "toEn", "fill", "spell"][i % 4], w }));
+      if (pool.length >= 4) mix.push({ k: "match", ws: pool.slice(0, Math.min(5, pool.length)) });
+    }
+    return steps.concat(shuffle(mix).filter((s) => (s.k === "fill" ? blankRe(s.w).test(s.w.ex) : s.k === "spell" ? /^[a-z]{3,9}$/i.test(s.w.en) : true)));
+  }
+
+  /* ---------- Pelajaran ---------- */
+  let L = null;
+  function stopLesson() { const el = $(".ls"); if (el) el.remove(); L = null; }
+  function startLesson(i, replay) { open(buildLesson(lessonWords(i), false), { theme: i, replay }); }
+  function startReview() {
+    let ws = dueWords();
+    if (ws.length < 4) ws = ws.concat(pick(Object.keys(S.p.words).map(byEn).filter((w) => w && !ws.includes(w)), 6 - ws.length));
+    open(buildLesson(pick(ws, 8), true), { review: true });
+  }
+  function open(steps, meta) {
+    stopLesson();
+    L = { steps, i: 0, hearts: 5, right: 0, wrong: 0, streak: 0, xp: 0, t0: Date.now(), meta, miss: new Set(), total: steps.filter((s) => s.k !== "intro").length };
+    const el = document.createElement("div");
+    el.className = "ls";
+    el.innerHTML = `<div class="lh"><button class="x" id="lx" aria-label="Keluar">${I.x}</button><div class="bar"><i id="lbar"></i></div><span class="chip heart">${I.heart}<span id="hc">5</span></span></div><div class="lb" id="lb"></div><div class="fb" id="fb"></div><div class="combo" id="combo"></div>`;
+    document.body.append(el);
+    // dialog bawaan (confirm) diblokir di kotak pasir → pakai lembar konfirmasi sendiri
+    $("#lx").onclick = () => {
+      if (L.i === 0) return home();
+      const fb = $("#fb"), keep = fb.innerHTML, cls = fb.className;
+      fb.className = "fb no";
+      fb.innerHTML = `<div class="in"><div class="msg"><i>${I.no}</i><div><b>Yakin keluar?</b><span>Kemajuan pelajaran ini akan hilang.</span></div></div><button class="btn" id="stay">Lanjut belajar</button><button class="btn ghost" id="quit">Keluar</button></div>`;
+      $("#stay").onclick = () => { fb.className = cls; fb.innerHTML = keep; step(); };
+      $("#quit").onclick = home;
+    };
+    step();
+  }
+  const progress = () => { const doneQ = L.steps.slice(0, L.i).filter((s) => s.k !== "intro").length; $("#lbar").style.width = Math.round((doneQ / Math.max(1, L.total)) * 100) + "%"; };
+  function footer(label, enabled, onClick, cls) {
+    const fb = $("#fb");
+    fb.className = "fb";
+    fb.innerHTML = `<div class="in"><button class="btn ${cls || ""}" id="chk" ${enabled ? "" : "disabled"}>${label}</button></div>`;
+    $("#chk").onclick = onClick;
+    return $("#chk");
+  }
+  function verdict(ok, answer, extra) {
+    const s = L.steps[L.i];
+    beep(ok);
+    if (ok) { L.right++; L.streak++; L.xp += 1; } else { L.wrong++; L.streak = 0; L.hearts--; $("#hc").textContent = Math.max(0, L.hearts); if (s.w) L.miss.add(s.w.en); if (L.hearts > 0) L.steps.push({ ...s, again: true }), L.total++; }
+    if (ok && [5, 10, 15].includes(L.streak)) combo(`🔥 ${L.streak} benar berturut-turut!`);
+    const fb = $("#fb");
+    fb.className = "fb " + (ok ? "ok" : "no");
+    const praise = ["Benar!", "Hebat!", "Mantap!", "Keren!", "Tepat sekali!"][Math.floor(Math.random() * 5)];
+    fb.innerHTML = `<div class="in"><div class="msg"><i>${ok ? I.ok : I.no}</i><div><b>${ok ? praise : "Jawaban benar:"}</b><span>${ok ? esc(extra || "") : esc(answer)}</span></div></div><button class="btn ${ok ? "" : "red"}" id="nx">Lanjut</button></div>`;
+    $("#nx").onclick = next;
+    $("#nx").focus();
+  }
+  function combo(t) { const c = $("#combo"); c.textContent = t; c.classList.add("on"); setTimeout(() => c.classList.remove("on"), 1300); }
+  function next() {
+    if (L.hearts <= 0) return failed();
+    L.i++;
+    if (L.i >= L.steps.length) return finish();
+    step();
+  }
+  function step() {
+    progress();
+    const s = L.steps[L.i], lb = $("#lb");
+    lb.scrollTop = 0;
+    ({ intro, toId, toEn, match, spell, fill, build, listen })[s.k](s, lb);
+  }
+  const head = (t) => `${L.steps[L.i].again ? `<div class="tag" style="color:var(--fire)">${I.bolt} Kesalahan sebelumnya</div>` : ""}<div class="q">${t}</div>`;
+
+  function intro(s, lb) {
+    const w = s.w;
+    lb.innerHTML = `<div class="tag">${I.star} Kata baru</div><div class="q">Kenali kata ini</div>
+      <div class="big">${TTS ? `<button class="spk" id="sp" style="width:52px;height:52px;border-radius:16px" aria-label="Dengar">${I.spk}</button>` : ""}<div><div class="w">${esc(w.en)}</div><div class="m">${esc(w.id)}</div></div></div>
+      <div class="ex">${esc(w.ex).replace(blankRe(w), (m) => `<b>${m}</b>`)}<span>${esc(w.exid)}</span></div>`;
+    if (TTS) { $("#sp").onclick = () => speak(w.en); speak(w.en); }
+    footer("Lanjut", true, () => { L.i++; L.i >= L.steps.length ? finish() : step(); }, "blue");
+  }
+  function choice(lb, q, opts, correct, after) {
+    lb.innerHTML = head(q) + `<div class="opts">${opts.map((o, i) => `<button class="opt" data-v="${esc(o)}"><span class="k">${i + 1}</span>${esc(o)}</button>`).join("")}</div>`;
+    let sel = null;
+    const btn = footer("Periksa", false, () => {
+      const ok = sel.dataset.v === correct;
+      lb.querySelectorAll(".opt").forEach((b) => { b.disabled = true; if (b.dataset.v === correct) b.classList.add("good"); else if (b === sel) b.classList.add("wrong"); });
+      verdict(ok, correct, after);
+    });
+    lb.querySelectorAll(".opt").forEach((b) => (b.onclick = () => { lb.querySelectorAll(".opt").forEach((x) => x.classList.remove("sel")); b.classList.add("sel"); sel = b; btn.disabled = false; }));
+  }
+  function toId(s, lb) { const w = s.w; if (TTS) speak(w.en); choice(lb, `Apa arti “${esc(w.en)}”?`, shuffle([w.id, ...others(w, 3, "id").map((x) => x.id)]), w.id, w.ex); }
+  function toEn(s, lb) { const w = s.w; choice(lb, `Pilih kata untuk “${esc(w.id)}”`, shuffle([w.en, ...others(w, 3, "en").map((x) => x.en)]), w.en, w.ex); }
+  function listen(s, lb) {
+    const w = s.w;
+    lb.innerHTML = head("Dengarkan, lalu pilih artinya") + `<div class="say"><button id="s1" aria-label="Putar">${I.spk}</button><button class="slow" id="s2" aria-label="Putar pelan">${I.turtle}</button></div><div class="opts" id="o"></div>`;
+    $("#s1").onclick = () => speak(w.en); $("#s2").onclick = () => speak(w.en, true);
+    setTimeout(() => speak(w.en), 250);
+    const opts = shuffle([w.id, ...others(w, 3, "id").map((x) => x.id)]);
+    const box = $("#o");
+    box.innerHTML = opts.map((o, i) => `<button class="opt" data-v="${esc(o)}"><span class="k">${i + 1}</span>${esc(o)}</button>`).join("");
+    let sel = null;
+    const btn = footer("Periksa", false, () => { const ok = sel.dataset.v === w.id; box.querySelectorAll(".opt").forEach((b) => { b.disabled = true; if (b.dataset.v === w.id) b.classList.add("good"); else if (b === sel) b.classList.add("wrong"); }); verdict(ok, `${w.en} = ${w.id}`, `${w.en} = ${w.id}`); });
+    box.querySelectorAll(".opt").forEach((b) => (b.onclick = () => { box.querySelectorAll(".opt").forEach((x) => x.classList.remove("sel")); b.classList.add("sel"); sel = b; btn.disabled = false; }));
+  }
+  function fill(s, lb) {
+    const w = s.w;
+    const sentence = esc(w.ex).replace(blankRe(w), "<b style=\"display:inline-block;min-width:70px;border-bottom:3px solid var(--gem)\">&nbsp;</b>");
+    choice(lb, "Lengkapi kalimatnya", shuffle([w.en, ...others(w, 3, "en").map((x) => x.en)]), w.en, w.exid);
+    lb.querySelector(".q").insertAdjacentHTML("afterend", `<div class="ex" style="margin-bottom:14px;font-size:17px">${sentence}<span>${esc(w.exid)}</span></div>`);
+  }
+  function tiles(lb, q, sub, parts, answer, isLetters, shownAnswer) {
+    lb.innerHTML = head(q) + (sub ? `<div class="ex" style="margin-bottom:12px">${sub}</div>` : "") + `<div class="slots" id="sl"></div><div class="pool" id="pl"></div>`;
+    const pool = $("#pl"), slots = $("#sl");
+    const pieces = shuffle(parts).map((t, i) => ({ t, i }));
+    pool.innerHTML = pieces.map((p) => `<button class="tile ${isLetters ? "letter" : ""}" data-i="${p.i}">${esc(p.t)}</button>`).join("");
+    const chosen = [];
+    const btn = footer("Periksa", false, () => {
+      const got = chosen.map((i) => pieces[i].t).join(isLetters ? "" : " ");
+      const ok = norm(got) === norm(answer);
+      slots.querySelectorAll("button,.tile").forEach((b) => (b.disabled = true)); pool.querySelectorAll(".tile").forEach((b) => (b.disabled = true));
+      verdict(ok, shownAnswer || answer, shownAnswer || answer);
+    });
+    const redraw = () => {
+      slots.innerHTML = chosen.map((i, k) => `<button class="tile ${isLetters ? "letter" : ""}" data-k="${k}">${esc(pieces[i].t)}</button>`).join("");
+      pool.querySelectorAll(".tile").forEach((b) => b.classList.toggle("used", chosen.includes(+b.dataset.i)));
+      slots.querySelectorAll(".tile").forEach((b) => (b.onclick = () => { chosen.splice(+b.dataset.k, 1); redraw(); }));
+      btn.disabled = !chosen.length;
+    };
+    pool.querySelectorAll(".tile").forEach((b) => (b.onclick = () => { if (b.classList.contains("used")) return; chosen.push(+b.dataset.i); redraw(); }));
+  }
+  function spell(s, lb) {
+    const w = s.w, letters = w.en.toLowerCase().split("");
+    const extra = pick("aeioustrnl".split("").filter((c) => !letters.includes(c)), 2);
+    tiles(lb, `Susun huruf: “${esc(w.id)}”`, "", letters.concat(extra), w.en, true, `${w.en} = ${w.id}`);
+    if (TTS) speak(w.en);
+  }
+  function build(s, lb) {
+    const w = s.w, ws = words(w.ex);
+    const extra = others(w, 2, "en").map((x) => x.en.split(" ")[0].toLowerCase()).filter((x) => !ws.map((y) => y.toLowerCase()).includes(x));
+    tiles(lb, "Terjemahkan kalimat ini", `<span style="color:var(--tx);font-size:17px;font-weight:600;margin:0">${esc(w.exid)}</span>`, ws.concat(extra), ws.join(" "), false, w.ex);
+  }
+  function match(s, lb) {
+    const ws = s.ws;
+    lb.innerHTML = head("Pasangkan kata dengan artinya") + `<div class="match"><div class="opts" id="ml"></div><div class="opts" id="mr"></div></div>`;
+    const left = shuffle(ws), right = shuffle(ws);
+    $("#ml").innerHTML = left.map((w) => `<button class="opt" data-e="${esc(w.en)}">${esc(w.en)}</button>`).join("");
+    $("#mr").innerHTML = right.map((w) => `<button class="opt" data-e="${esc(w.en)}">${esc(w.id)}</button>`).join("");
+    let a = null, b = null, left2 = ws.length, slip = 0;
+    footer("Pasangkan semua", false, () => {});
+    const tryPair = () => {
+      if (!a || !b) return;
+      const A = a, B = b; a = b = null;
+      if (A.dataset.e === B.dataset.e) {
+        beep(true); if (TTS) speak(A.dataset.e);
+        [A, B].forEach((x) => { x.classList.remove("sel"); x.classList.add("good"); setTimeout(() => x.classList.add("gone"), 250); });
+        if (--left2 === 0) {
+          const ok = slip <= 1;
+          setTimeout(() => { L.right++; L.xp += 2; L.streak++; const fb = $("#fb"); fb.className = "fb ok"; fb.innerHTML = `<div class="in"><div class="msg"><i>${I.ok}</i><div><b>${ok ? "Sempurna!" : "Selesai!"}</b><span>${slip ? slip + " kali keliru — tidak apa-apa" : "Tanpa salah"}</span></div></div><button class="btn" id="nx">Lanjut</button></div>`; $("#nx").onclick = next; }, 300);
+        }
+      } else {
+        slip++; beep(false);
+        [A, B].forEach((x) => { x.classList.remove("sel"); x.classList.add("wrong"); setTimeout(() => x.classList.remove("wrong"), 450); });
+      }
+    };
+    $("#ml").querySelectorAll(".opt").forEach((x) => (x.onclick = () => { $("#ml").querySelectorAll(".opt").forEach((y) => y.classList.remove("sel")); x.classList.add("sel"); a = x; if (TTS) speak(x.dataset.e); tryPair(); }));
+    $("#mr").querySelectorAll(".opt").forEach((x) => (x.onclick = () => { $("#mr").querySelectorAll(".opt").forEach((y) => y.classList.remove("sel")); x.classList.add("sel"); b = x; tryPair(); }));
+  }
+
+  /* ---------- Akhir pelajaran ---------- */
+  function failed() {
+    $("#lb").innerHTML = `<div class="res lb" style="display:flex;flex-direction:column">${MASCOT("sad")}<h1 style="color:var(--bad)">Hati habis!</h1><p class="note" style="font-size:15px">Tidak apa-apa, salah itu bagian dari belajar. Coba sekali lagi — kata-katanya sudah lebih akrab sekarang.</p></div>`;
+    const m = L.meta;
+    footer("Coba lagi", true, () => (m.review ? startReview() : startLesson(m.theme, m.replay)), "red");
+  }
+  function updateWords(ws, review) {
+    const t = today();
+    for (const w of ws) {
+      const s = S.p.words[w.en] || { box: 0, due: t, seen: 0, ok: 0 };
+      const miss = L.miss.has(w.en);
+      s.seen++;
+      if (miss) s.box = 1; else { s.ok++; s.box = Math.min(5, (s.box || 0) + 1); }
+      s.due = addDays(t, GAP[s.box]);
+      S.p.words[w.en] = s;
+    }
+  }
+  function finish() {
+    const m = L.meta, t = today();
+    const lessonWs = m.review ? [...new Set(L.steps.filter((s) => s.w).map((s) => s.w))] : lessonWords(m.theme);
+    const acc = Math.round((L.right / Math.max(1, L.right + L.wrong)) * 100);
+    let bonus = acc === 100 ? 5 : 0;
+    let newDay = false;
+    if (!m.review && !m.replay && !doneToday()) {
+      S.p.streak = S.p.lastDone === addDays(t, -1) ? S.p.streak + 1 : 1;
+      S.p.best = Math.max(S.p.best, S.p.streak);
+      S.p.lastDone = t;
+      S.p.lessons++;
+      bonus += 10;
+      newDay = true;
+    }
+    if (!S.p.days.includes(t)) S.p.days = [...S.p.days, t].slice(-60);
+    updateWords(lessonWs, m.review);
+    const xp = L.xp + bonus;
+    S.p.xp += xp;
+    save();
+    const secs = Math.round((Date.now() - L.t0) / 1000);
+    $("#lbar").style.width = "100%";
+    $("#lb").innerHTML = `<div class="res lb" style="display:flex;flex-direction:column">${MASCOT()}
+      <h1>${newDay ? "Pelajaran selesai!" : m.review ? "Latihan selesai!" : "Mantap!"}</h1>
+      ${newDay ? `<div class="chip fire" style="font-size:20px">${I.fire} ${S.p.streak} hari berturut-turut</div>` : ""}
+      <div class="cards">
+        <div class="c" style="--b:#ffb300"><small>Total XP</small><b>${I.bolt.replace("<svg", '<svg width="18" height="18" style="vertical-align:-2px"')} ${xp}</b></div>
+        <div class="c" style="--b:#2fb34e"><small>${acc === 100 ? "Sempurna" : "Akurasi"}</small><b>${acc}%</b></div>
+        <div class="c" style="--b:#1fa3ff"><small>Waktu</small><b>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}</b></div>
+      </div>
+      <p class="note">${newDay ? `${lessonWs.length} kata baru masuk Kamus saya. Kata yang salah akan muncul lagi di Latihan.` : "Kata-kata ini akan muncul lagi sesuai jadwal ulang."}</p></div>`;
+    footer("Lanjut", true, home);
+    if (newDay || acc === 100) confetti();
+    beep(true);
+  }
+  function confetti() {
+    const c = document.createElement("canvas");
+    c.className = "conf"; document.body.append(c);
+    const x = c.getContext("2d"), W = (c.width = innerWidth), H = (c.height = innerHeight);
+    const cols = ["#2fb34e", "#1fa3ff", "#ffb300", "#ff4b4b", "#a457ff"];
+    const ps = Array.from({ length: 120 }, () => ({ x: W / 2, y: H * 0.35, vx: (Math.random() - 0.5) * 11, vy: -Math.random() * 11 - 3, r: Math.random() * 6 + 3, c: cols[(Math.random() * 5) | 0], a: Math.random() * 6 }));
+    let f = 0;
+    (function tick() {
+      x.clearRect(0, 0, W, H);
+      for (const p of ps) { p.vy += 0.32; p.x += p.vx; p.y += p.vy; p.a += 0.2; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); }
+      if (++f < 120) requestAnimationFrame(tick); else c.remove();
+    })();
+  }
+
+  /* Tombol angka 1–4 & Enter di laptop */
+  addEventListener("keydown", (e) => {
+    if (!L || e.target.tagName === "INPUT") return;
+    if (e.key === "Enter") { const b = $("#nx") || $("#chk"); if (b && !b.disabled) (e.preventDefault(), b.click()); }
+    else if (/^[1-4]$/.test(e.key)) { const o = document.querySelectorAll("#lb .opts .opt")[+e.key - 1]; if (o && !o.disabled) o.click(); }
+  });
+  api.onTheme(() => {});
+  // untuk pengujian otomatis (hanya membaca keadaan)
+  window.__kk = { get L() { return L; }, S, dueWords };
+
+  load().then(home).catch((e) => { app.innerHTML = `<p class="note">Gagal memuat daftar kata: ${esc(e.message || e)}</p>`; });
+})();
+</script>
+</body>
+</html>
