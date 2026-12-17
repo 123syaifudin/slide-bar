@@ -1,0 +1,17 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Izin untuk jendela Slide Bar",
+  "windows": [
+    "main",
+    "settings",
+    "panel",
+    "search",
+    "picker",
+    "dock"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-close"
+  ]
+}

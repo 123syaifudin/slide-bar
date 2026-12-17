@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="id" data-mode="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pengaturan Slide Bar</title>
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="settings.css" />
+</head>
+<body>
+  <div class="sheet" id="sheet">
+  <header class="sh-head">
+    <span class="sh-title">Pengaturan</span>
+    <button class="sh-close" id="sh-close" title="Tutup (Esc)"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" /></svg></button>
+  </header>
+  <div class="wrap" id="wrap">
+    <header class="hero">
+      <img src="icon.png" alt="" class="logo" />
+      <div>
+        <h1>Slide Bar</h1>
+        <p>Atur posisi, tampilan, alat, dan sinkronisasi.</p>
+      </div>
+    </header>
+
+    <!-- ===== Akun Google ===== -->
+    <h2>Akun &amp; sinkronisasi</h2>
+    <div class="group" id="acct">
+      <!-- belum masuk -->
+      <div class="acct-out" id="acct-out">
+        <div class="row col">
+          <div class="acct-intro">
+            <div class="drive-ic"><svg viewBox="0 0 48 48"><path fill="#0066da" d="M6.6 40.2l2.1 3.6c.4.8 1 1.4 1.8 1.8l7.5-13H3c0 .9.2 1.7.7 2.5z"/><path fill="#00ac47" d="M24 16.4L16.5 3.4c-.8.4-1.4 1-1.8 1.8L.9 29.2c-.5.8-.7 1.6-.7 2.5h15z"/><path fill="#ea4335" d="M40.3 45.6c.8-.4 1.4-1 1.8-1.8l.9-1.5 4.2-7.3c.5-.8.7-1.6.7-2.5H32.9l3.2 6.2z"/><path fill="#00832d" d="M24 16.4l7.5-13c-.8-.5-1.6-.7-2.5-.7H19c-.9 0-1.8.3-2.5.7z"/><path fill="#2684fc" d="M32.9 32.5H15l-7.5 13c.8.5 1.6.7 2.5.7h28.1c.9 0 1.8-.3 2.5-.7z"/><path fill="#ffba00" d="M40.2 17.6l-6.9-12c-.4-.8-1-1.4-1.8-1.8L24 16.4l8.9 15.6h14.9c0-.9-.2-1.7-.7-2.5z"/></svg></div>
+            <div>
+              <b>Simpan catatan &amp; to-do di Google Drive</b>
+              <small>Catatan, to-do, teks clipboard yang disematkan, dan tampilan ikut tersinkron di semua laptop. Slide Bar hanya bisa mengakses foldernya sendiri — file Drive lain tidak tersentuh.</small>
+            </div>
+          </div>
+          <button class="gbtn" id="btn-login" disabled>
+            <svg viewBox="0 0 48 48"><path fill="#ffc107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#ff3d00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4caf50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976d2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+            <span id="login-lbl">Masuk dengan Google</span>
+          </button>
+          <small class="login-err hidden" id="login-err"></small>
+        </div>
+        <details class="row col adv" id="client-box">
+          <summary><span>Client ID Google</span><span class="chev" id="client-state">Belum diisi</span></summary>
+          <div class="client-form">
+            <small>Untuk login, Slide Bar butuh “kunci” dari project Google Cloud milikmu sendiri (gratis, sekali saja).</small>
+            <ol class="steps">
+              <li>Buka <a href="#" data-url="https://console.cloud.google.com/projectcreate">Google Cloud Console</a> → buat project baru, mis. “Slide Bar”.</li>
+              <li>Aktifkan <a href="#" data-url="https://console.cloud.google.com/apis/library/drive.googleapis.com">Google Drive API</a>.</li>
+              <li>Buka <a href="#" data-url="https://console.cloud.google.com/auth/branding">Google Auth Platform</a> → isi nama aplikasi &amp; email → pilih <b>External</b>.</li>
+              <li>Di <b>Audience</b>, klik <b>Publish app</b> (status <i>In production</i>) supaya tidak perlu login ulang tiap 7 hari.</li>
+              <li>Di <a href="#" data-url="https://console.cloud.google.com/auth/clients">Clients</a> → <b>Create client</b> → jenis <b>Desktop app</b>.</li>
+              <li>Salin <b>Client ID</b> dan <b>Client secret</b> ke kolom di bawah.</li>
+            </ol>
+            <label class="fld"><span>Client ID</span><input id="cid" placeholder="xxxxxxxx.apps.googleusercontent.com" autocomplete="off" spellcheck="false" /></label>
+            <label class="fld"><span>Client secret</span><input id="csecret" type="password" placeholder="GOCSPX-…" autocomplete="off" spellcheck="false" /></label>
+            <button class="pill" id="save-client">Simpan</button>
+          </div>
+        </details>
+      </div>
+      <!-- sudah masuk -->
+      <div class="acct-in hidden" id="acct-in">
+        <div class="row">
+          <div class="who">
+            <span class="avatar" id="avatar"></span>
+            <div><b id="acc-name"></b><small id="acc-email"></small></div>
+          </div>
+          <button class="pill ghost" id="btn-logout">Keluar</button>
+        </div>
+        <div class="row">
+          <span class="sync-line"><i class="dot" id="sync-dot"></i><span id="sync-text">—</span></span>
+          <button class="pill" id="btn-sync">Sinkron sekarang</button>
+        </div>
+        <label class="row">
+          <span class="wi"><i class="gt-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#1a73e8"/><path d="M8 12.3l2.6 2.6L16.2 9.3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Sinkron to-do ke Google Tasks<small>Tugas muncul di aplikasi Google Tasks, Gmail &amp; Calendar di HP</small></span></span>
+          <input type="checkbox" class="switch" id="opt-gtasks" />
+        </label>
+        <div class="row col hidden" id="gtasks-perm">
+          <small>Google Tasks perlu izin tambahan. Masuk sekali lagi untuk memberikannya.</small>
+          <button class="pill" id="btn-gtasks-perm">Beri izin Google Tasks</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Posisi ===== -->
+    <h2>Posisi</h2>
+    <div class="group">
+      <div class="row col">
+        <div class="pos" id="seg-side">
+          <button data-v="left"><span class="pv pv-left"><i></i></span>Kiri</button>
+          <button data-v="right"><span class="pv pv-right"><i></i></span>Kanan</button>
+          <button data-v="taskbar"><span class="pv pv-taskbar"><i></i><b></b></span>Di taskbar</button>
+        </div>
+        <small id="side-hint"></small>
+      </div>
+      <div class="row">
+        <span>Ukuran</span>
+        <div class="seg" id="seg-size"><button data-v="s">Kecil</button><button data-v="m">Sedang</button><button data-v="l">Besar</button></div>
+      </div>
+      <div class="row col">
+        <div class="row-top"><span id="thick-lbl">Lebar bar</span><span class="val" id="thick-val">320 px</span></div>
+        <div class="slider-row">
+          <span class="sl-txt">−</span>
+          <input type="range" id="opt-thick" step="4" />
+          <span class="sl-txt">+</span>
+        </div>
+      </div>
+      <div class="row">
+        <span>Saat membuka jendela lain<small id="reserve-hint">Explorer, browser, dan aplikasi lain berhenti di tepi Slide Bar</small></span>
+        <div class="seg" id="seg-reserve"><button data-v="1">Sisihkan ruang</button><button data-v="0">Di belakang jendela</button></div>
+      </div>
+    </div>
+
+    <!-- ===== Tampilan ===== -->
+    <h2>Tampilan</h2>
+    <div class="group">
+      <div class="row">
+        <span>Tema</span>
+        <div class="seg" id="seg-theme"><button data-v="auto">Otomatis</button><button data-v="light">Terang</button><button data-v="dark">Gelap</button></div>
+      </div>
+      <div class="row col">
+        <div class="row-top"><span>Transparansi</span><span class="val" id="t-val">26%</span></div>
+        <div class="slider-row">
+          <span class="sl-ic solid"></span>
+          <input type="range" min="0" max="90" step="1" id="opt-transparency" />
+          <span class="sl-ic clear"></span>
+        </div>
+      </div>
+      <div class="row col">
+        <div class="row-top"><span>Ukuran ikon</span><span class="val" id="is-val">100%</span></div>
+        <div class="slider-row">
+          <span class="sl-ic-s"></span>
+          <input type="range" min="60" max="140" step="5" id="opt-iconscale" />
+          <span class="sl-ic-b"></span>
+        </div>
+      </div>
+      <label class="row">
+        <span>Efek kaca buram<small>Latar di belakang bar dibuat blur seperti macOS</small></span>
+        <input type="checkbox" class="switch" id="opt-blur" />
+      </label>
+    </div>
+
+    <!-- ===== Dock ===== -->
+    <h2 id="dock">Dock</h2>
+    <div class="group">
+      <label class="row">
+        <span>Aktifkan Dock melayang<small>Bar ikon ala Mac di tepi layar, terpisah dari taskbar Windows · Ctrl+Alt+D</small></span>
+        <input type="checkbox" class="switch" id="opt-dock" />
+      </label>
+      <div class="dock-opts" id="dock-opts">
+        <div class="row">
+          <span>Posisi<small id="dockpos-hint">Otomatis: berlawanan dengan taskbar Windows</small></span>
+          <div class="seg" id="seg-dockpos"><button data-v="auto">Otomatis</button><button data-v="top">Atas</button><button data-v="bottom">Bawah</button></div>
+        </div>
+        <div class="row">
+          <span>Tampil<small>Dock selalu di belakang folder, browser, dan aplikasi yang terbuka, jadi tidak pernah menghalangi</small></span>
+          <div class="seg" id="seg-dockmode"><button data-v="always">Selalu tampil</button><button data-v="autohide">Sembunyi otomatis</button></div>
+        </div>
+        <div class="row col">
+          <div class="row-top"><span>Ukuran ikon</span><span class="val" id="docksize-val">50 px</span></div>
+          <input type="range" min="36" max="72" step="2" id="opt-docksize" />
+        </div>
+        <div class="row col">
+          <div class="row-top"><span>Efek membesar</span><span class="val" id="dockmag-val">170%</span></div>
+          <input type="range" min="100" max="220" step="10" id="opt-dockmag" />
+        </div>
+        <div class="row col">
+          <div class="row-top"><span>Geser posisi<small>Jarak Dock dari tepi layar, untuk penyesuaian</small></span><span class="val" id="dockoff-val">Menempel</span></div>
+          <input type="range" min="0" max="300" step="2" id="opt-dockoff" />
+        </div>
+        <div class="row col">
+          <div class="row-top"><span>Aplikasi di Dock<small id="dapps-hint">Profil aktif</small></span></div>
+          <div class="dlist" id="dock-apps"></div>
+          <div class="dadd-btns"><button class="pill" id="dapps-add">+ Tambah aplikasi</button><button class="pill ghost" id="dapps-file">Pilih file…</button></div>
+          <div class="dpick hidden" id="dapps-pick">
+            <input class="dpick-q" id="dapps-q" placeholder="Cari aplikasi terpasang…" spellcheck="false" />
+            <div class="dpick-list" id="dapps-list"></div>
+          </div>
+        </div>
+        <label class="row"><span>Tampilkan aplikasi yang sedang terbuka</span><input type="checkbox" class="switch" data-dock="running" /></label>
+        <label class="row"><span>Pratinjau jendela saat disentuh<small>Gambar langsung dari Windows, tanpa memakan memori tambahan</small></span><input type="checkbox" class="switch" data-dock="preview" /></label>
+        <label class="row"><span>Bagian jendela yang diminimalkan</span><input type="checkbox" class="switch" data-dock="minimized" /></label>
+        <label class="row"><span>Recycle Bin<small>Seret file ke sini untuk membuang</small></span><input type="checkbox" class="switch" data-dock="bin" /></label>
+        <div class="row">
+          <span>Widget di ujung Dock</span>
+          <span class="chips-sm">
+            <label><input type="checkbox" data-dock="clock" /> Jam</label>
+            <label><input type="checkbox" data-dock="battery" /> Baterai</label>
+            <label><input type="checkbox" data-dock="music" /> Musik</label>
+          </span>
+        </div>
+        <div class="row col">
+          <span>Profil Dock<small>Set aplikasi berbeda, mis. Kerja / Kuliah / Santai. Isi jam agar berganti otomatis. Tambah aplikasi: klik kanan Dock, atau seret aplikasi/folder ke Dock.</small></span>
+          <div class="plist" id="prof-list"></div>
+          <button class="pill" id="prof-add">+ Profil baru</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Widget ===== -->
+    <h2>Widget</h2>
+    <div class="group">
+      <label class="row"><span class="wi"><i style="background:#ff3b30">📅</i>Kalender</span><input type="checkbox" class="switch" data-widget="cal" /></label>
+      <label class="row"><span class="wi"><i style="background:#34c759">✅</i>Tugas (to-do)</span><input type="checkbox" class="switch" data-widget="todo" /></label>
+      <label class="row"><span class="wi"><i style="background:#0a84ff">📊</i>CPU, RAM &amp; baterai</span><input type="checkbox" class="switch" data-widget="sys" /></label>
+      <label class="row"><span class="wi"><i style="background:#ffcc00">📝</i>Catatan</span><input type="checkbox" class="switch" data-widget="note" /></label>
+      <label class="row"><span class="wi"><i style="background:#fa233b">🎵</i>Musik yang sedang diputar</span><input type="checkbox" class="switch" data-widget="media" /></label>
+      <label class="row"><span>Tanggal Hijriah di kalender<small>Perkiraan Umm al-Qura; bisa beda ±1 hari dari penetapan Kemenag</small></span><input type="checkbox" class="switch" id="opt-hijri" /></label>
+      <label class="row"><span>Pasaran Jawa (Legi, Pahing, …)</span><input type="checkbox" class="switch" id="opt-pasaran" /></label>
+    </div>
+
+    <!-- ===== Alat ===== -->
+    <h2>Alat</h2>
+    <div class="group">
+      <div class="row" id="rows-row">
+        <span>Susunan ikon alat<small id="rows-hint">Dua baris membuat bar mendatar lebih ringkas</small></span>
+        <div class="seg" id="seg-rows"><button data-v="1">1 baris</button><button data-v="2">2 baris</button></div>
+      </div>
+      <div class="row col">
+        <span>Alat yang tampil<small>Matikan yang jarang dipakai, ubah urutannya dengan ▲▼</small></span>
+        <div class="tlist" id="tool-list"></div>
+      </div>
+      <div class="row">
+        <span>Toko Alat<small>Tambah alat resmi lainnya, misalnya Hitung Material</small></span>
+        <button class="pill" id="open-store">Buka Toko Alat</button>
+      </div>
+    </div>
+    <div class="group">
+      <label class="row">
+        <span>Rekam riwayat clipboard<small>Teks dari pengelola kata sandi tidak ikut direkam</small></span>
+        <input type="checkbox" class="switch" id="opt-clip" />
+      </label>
+      <div class="row">
+        <span>Simpan riwayat</span>
+        <div class="seg" id="seg-clipmax"><button data-v="25">25</button><button data-v="50">50</button><button data-v="100">100</button></div>
+      </div>
+      <div class="row">
+        <span>Durasi fokus / istirahat</span>
+        <span class="steppers">
+          <label><input type="number" min="1" max="180" id="pm-focus" /> mnt</label>
+          <label><input type="number" min="1" max="60" id="pm-short" /> mnt</label>
+        </span>
+      </div>
+    </div>
+
+    <!-- ===== Umum ===== -->
+    <h2>Umum</h2>
+    <div class="group">
+      <label class="row"><span>Buka saat Windows menyala</span><input type="checkbox" class="switch" id="opt-autostart" /></label>
+      <div class="row"><span>Sembunyikan / tampilkan bar</span><kbd>Ctrl + Alt + B</kbd></div>
+      <div class="row"><span>Pencarian cepat</span><kbd>Ctrl + Alt + Spasi</kbd></div>
+    </div>
+
+    <!-- ===== Tentang ===== -->
+    <h2 id="about">Tentang</h2>
+    <div class="group about">
+      <div class="about-top">
+        <img src="icon.png" alt="" class="about-logo" />
+        <div class="about-name">Slide Bar</div>
+        <div class="about-ver" id="about-ver">Versi 0.4.0</div>
+      </div>
+      <div class="row maker">
+        <div class="maker-badge">XYZ</div>
+        <div class="maker-info"><small>Dibuat oleh</small><b>XYZ Institut</b></div>
+        <a href="#" class="pill ghost" data-url="https://www.misterx.web.id">www.misterx.web.id ↗</a>
+      </div>
+      <div class="row col upd" id="upd-row">
+        <div class="row-top"><span>Pembaruan<small id="upd-state">Belum diperiksa</small></span><button class="pill" id="upd-btn">Periksa pembaruan</button></div>
+        <div class="upd-bar hidden" id="upd-bar"><i id="upd-fill"></i></div>
+        <div class="upd-notes hidden" id="upd-notes"></div>
+      </div>
+      <label class="row"><span>Periksa pembaruan otomatis<small>Diberi tahu saat ada versi baru; tidak dipasang tanpa persetujuan Anda</small></span><input type="checkbox" class="switch" id="opt-updauto" /></label>
+      <div class="row col">
+        <div class="row-top"><span>Memori yang dipakai Slide Bar</span><span class="val" id="mem-total">—</span></div>
+        <div class="memgrid" id="mem-grid"></div>
+        <small>WebView2 adalah mesin tampilan bawaan Windows (Edge) yang dipakai Slide Bar. Pemakaian sedikit naik saat alat PDF memproses file besar, lalu turun lagi.</small>
+      </div>
+      <div class="row col">
+        <small class="about-copy">Sidebar desktop bergaya Apple untuk produktivitas: alat cepat, widget, dan sinkronisasi Google Drive.<br />© 2026 XYZ Institut. Seluruh hak dilindungi.</small>
+      </div>
+    </div>
+
+    <button class="danger" id="btn-quit">Keluar dari Slide Bar</button>
+  </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="common.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>
