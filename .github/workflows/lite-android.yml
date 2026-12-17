@@ -26,10 +26,14 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
-
+      # Android SDK sudah terpasang di server GitHub (ubuntu-latest) — cukup tambah NDK & platform
       - name: Pasang NDK & platform Android
-        run: sdkmanager "ndk;27.2.12479018" "platforms;android-34" "build-tools;34.0.0"
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" --install "ndk;27.2.12479018" "platforms;android-34" "build-tools;34.0.0"
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -92,3 +96,5 @@ jobs:
           files: ${{ env.OUT }}
           name: Slide Bar Lite ${{ github.ref_name }}
           body_path: lite/CATATAN.md
+          # rilis HP tidak boleh menjadi "Latest" — updater PC membaca latest.json dari rilis Latest
+          make_latest: "false"
