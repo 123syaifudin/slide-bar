@@ -34,6 +34,8 @@ pub struct Pair {
 #[derive(Default)]
 pub struct Lite {
     pair: Mutex<Option<Pair>>,
+    /// m → (file_id, file_id thumbnail, ukuran) dari galeri terakhir
+    files: Mutex<std::collections::HashMap<i64, (String, String, u64)>>,
     /// satu tulis indeks pada satu waktu
     write: Mutex<()>,
 }
@@ -368,7 +370,7 @@ fn lite_pair(app: AppHandle, st: State<'_, Lite>, text: String) -> Result<Value,
 #[tauri::command(async)]
 fn lite_status(app: AppHandle, st: State<'_, Lite>) -> Value {
     match load_pair(&app, &st) {
-        Some(p) => json!({ "paired": true, "bot": p.bot, "title": p.title }),
+        Some(p) => json!({ "paired": true, "bot": p.bot, "title": p.title, "chat": p.chat }),
         None => json!({ "paired": false }),
     }
 }
@@ -495,6 +497,137 @@ fn lite_redeposit(app: AppHandle, st: State<'_, Lite>, msgs: Vec<Value>) -> Resu
     Ok(true)
 }
 
+/// Nama folder TeCloud yang aman: "Proyek A/Struktur" (tanpa #, %, garis miring ganda).
+pub fn clean_folder(name: &str) -> Result<String, String> {
+    let parts: Vec<String> = name
+        .split('/')
+        .map(|p| p.chars().filter(|c| !matches!(c, '#' | '\\' | '\n' | '\r' | '\t')).collect::<String>().trim().to_string())
+        .filter(|p| !p.is_empty())
+        .collect();
+    let out = parts.join("/");
+    if out.is_empty() || out.chars().count() > 120 || parts.iter().any(|p| p.ends_with('%')) {
+        return Err("Nama folder 1–60 huruf, tanpa tanda # atau persen di akhir".into());
+    }
+    Ok(out)
+}
+
+/// Tambah folder (beserta induknya) ke indeks TeCloud; PC memakainya pada sinkron berikutnya.
+fn add_folder(v: &mut Value, name: &str, now: i64) {
+    let mut list = v["folders"].as_array().cloned().unwrap_or_default();
+    let mut path = String::new();
+    for part in name.split('/') {
+        if !path.is_empty() {
+            path.push('/');
+        }
+        path.push_str(part);
+        match list.iter_mut().find(|f| f["name"].as_str().is_some_and(|n| n.eq_ignore_ascii_case(&path))) {
+            Some(f) => {
+                if f["del"].as_bool() == Some(true) {
+                    f["del"] = json!(false);
+                    f["t"] = json!(now);
+                }
+            }
+            None => list.push(json!({ "name": path, "t": now, "del": false })),
+        }
+    }
+    v["folders"] = json!(list);
+}
+
+#[tauri::command(async)]
+fn lite_folder_add(app: AppHandle, st: State<'_, Lite>, name: String) -> Result<Value, String> {
+    let p = need(&app, &st)?;
+    let name = clean_folder(&name)?;
+    let v = edit_index(&st, &p, |v| add_folder(v, &name, now_ms()))?;
+    Ok(json!({ "name": name, "folders": folders_of(&v) }))
+}
+
+/* ---------------- Galeri TeCloud ---------------- */
+
+/// Daftar foto/berkas di galeri (dari indeks TeCloud), terbaru dulu.
+fn gallery_of(v: &Value) -> Vec<Value> {
+    let mut out: Vec<Value> = v["items"]
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .filter(|i| i["gone"].as_bool() != Some(true) && i["hid"].as_bool() != Some(true))
+                .map(|i| {
+                    json!({
+                        "m": i["m"], "k": i["k"], "n": i["n"], "s": i["s"], "d": i["d"], "dir": i["dir"],
+                        "cap": i["cap"], "pc": i["pc"], "w": i["w"], "h": i["h"], "from": i["from"], "ex": i["ex"],
+                        "th": i["th"].as_str().is_some_and(|t| !t.is_empty()) || i["k"] == "photo",
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    out.sort_by_key(|i| -i["d"].as_i64().unwrap_or(0));
+    out
+}
+
+#[tauri::command(async)]
+fn lite_gallery(app: AppHandle, st: State<'_, Lite>) -> Result<Value, String> {
+    let p = need(&app, &st)?;
+    let (_, v) = read_index(&p)?;
+    let items = gallery_of(&v);
+    // file_id disimpan di memori saja (tidak dikirim ke tampilan)
+    let mut ids = st.files.lock().unwrap();
+    ids.clear();
+    for i in v["items"].as_array().cloned().unwrap_or_default() {
+        if let Some(m) = i["m"].as_i64() {
+            ids.insert(m, (i["f"].as_str().unwrap_or("").to_string(), i["th"].as_str().unwrap_or("").to_string(), i["s"].as_u64().unwrap_or(0)));
+        }
+    }
+    Ok(json!({ "items": items, "folders": folders_of(&v) }))
+}
+
+fn data_url(b: &[u8]) -> String {
+    let mime = if b.starts_with(&[0xFF, 0xD8]) {
+        "image/jpeg"
+    } else if b.starts_with(b"\x89PNG") {
+        "image/png"
+    } else if b.len() > 12 && &b[8..12] == b"WEBP" {
+        "image/webp"
+    } else {
+        "application/octet-stream"
+    };
+    format!("data:{mime};base64,{}", base64::engine::general_purpose::STANDARD.encode(b))
+}
+
+/// Gambar kecil untuk beberapa item sekaligus (maks. 24 per panggilan).
+#[tauri::command(async)]
+fn lite_thumbs(app: AppHandle, st: State<'_, Lite>, ids: Vec<i64>) -> Result<Value, String> {
+    let p = need(&app, &st)?;
+    let want: Vec<(i64, String)> = {
+        let files = st.files.lock().unwrap();
+        ids.iter().take(24).filter_map(|m| files.get(m).map(|(f, th, s)| (*m, if !th.is_empty() { th.clone() } else if *s < 4_000_000 { f.clone() } else { String::new() }))).filter(|(_, f)| !f.is_empty()).collect()
+    };
+    let out = Mutex::new(serde_json::Map::new());
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    std::thread::scope(|s| {
+        for _ in 0..4 {
+            s.spawn(|| loop {
+                let i = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                let Some((m, f)) = want.get(i) else { break };
+                if let Ok(b) = download(&p.token, f) {
+                    out.lock().unwrap().insert(m.to_string(), json!(data_url(&b)));
+                }
+            });
+        }
+    });
+    Ok(Value::Object(out.into_inner().unwrap()))
+}
+
+/// Foto ukuran penuh (maks. 20 MB — batas unduh bot Telegram).
+#[tauri::command(async)]
+fn lite_photo(app: AppHandle, st: State<'_, Lite>, m: i64) -> Result<String, String> {
+    let p = need(&app, &st)?;
+    let (f, _, s) = st.files.lock().unwrap().get(&m).cloned().ok_or("Foto tidak ditemukan — muat ulang galeri")?;
+    if s > 20 * 1024 * 1024 {
+        return Err("Berkas lebih dari 20 MB — buka dari PC atau Telegram".into());
+    }
+    Ok(data_url(&download(&p.token, &f)?))
+}
+
 /// Halaman hasil scan → satu PDF → dikirim ke grup (masuk TeCloud di PC).
 #[tauri::command(async)]
 fn lite_scan_pdf(app: AppHandle, st: State<'_, Lite>, pages: Vec<String>, name: String, caption: String) -> Result<Value, String> {
@@ -513,10 +646,10 @@ fn lite_scan_pdf(app: AppHandle, st: State<'_, Lite>, pages: Vec<String>, name: 
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let b = tauri::Builder::default().manage(Lite::default());
+    let b = tauri::Builder::default().manage(Lite::default()).plugin(tauri_plugin_opener::init()).plugin(tauri_plugin_notification::init());
     #[cfg(mobile)]
-    let b = b.plugin(tauri_plugin_barcode_scanner::init());
-    b.invoke_handler(tauri::generate_handler![lite_pair, lite_status, lite_unpair, lite_pull, lite_push, lite_send, lite_redeposit, lite_scan_pdf])
+    let b = b.plugin(tauri_plugin_barcode_scanner::init()).plugin(tauri_plugin_biometric::init());
+    b.invoke_handler(tauri::generate_handler![lite_pair, lite_status, lite_unpair, lite_pull, lite_push, lite_send, lite_redeposit, lite_scan_pdf, lite_folder_add, lite_gallery, lite_thumbs, lite_photo])
         .run(tauri::generate_context!())
         .expect("Slide Bar Lite gagal dijalankan");
 }
@@ -577,6 +710,33 @@ mod tests {
         // titip ulang tidak menggandakan
         deposit(&st, &p, inbox).unwrap();
         assert_eq!(read_index(&p).unwrap().1["inbox"].as_array().unwrap().len(), 3);
+    }
+
+    #[test]
+    fn gallery_list() {
+        let v = json!({ "items": [
+            { "m": 1, "k": "photo", "n": "a.jpg", "d": 10, "dir": "A", "f": "x", "th": "t" },
+            { "m": 2, "k": "doc", "n": "b.pdf", "d": 20, "dir": "", "f": "y", "gone": true },
+            { "m": 3, "k": "photo", "n": "c.jpg", "d": 30, "dir": "A/45%", "f": "z", "th": "" }
+        ] });
+        let g = gallery_of(&v);
+        assert_eq!(g.len(), 2);
+        assert_eq!(g[0]["m"], 3, "terbaru dulu");
+        assert!(g[0].get("f").is_none(), "file_id tidak dikirim ke tampilan");
+        assert_eq!(data_url(&[0xFF, 0xD8, 1]).split(',').next().unwrap(), "data:image/jpeg;base64");
+    }
+
+    #[test]
+    fn folders() {
+        assert_eq!(clean_folder(" Ruko #Sukun / Struktur ").unwrap(), "Ruko Sukun/Struktur");
+        assert!(clean_folder("Ruko/45%").is_err());
+        assert!(clean_folder("  / ").is_err());
+        let mut v = json!({ "folders": [ { "name": "ruko sukun", "t": 1, "del": true } ] });
+        add_folder(&mut v, "Ruko Sukun/Struktur", 9);
+        let f = v["folders"].as_array().unwrap();
+        assert_eq!(f.len(), 2);
+        assert_eq!(f[0]["del"], false, "folder induk yang terhapus dihidupkan lagi");
+        assert_eq!(f[1]["name"], "Ruko Sukun/Struktur");
     }
 
     #[test]
