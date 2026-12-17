@@ -1,0 +1,16 @@
+{
+  "nama": "Skrip Windows",
+  "ikon": "skrip",
+  "deskripsi": "Skrip .bat siap pakai untuk merawat Windows. Baca isinya dulu (ikon mata) sebelum dijalankan.",
+  "urutan": 1,
+  "file": {
+    "bersihkan_temp.bat": "Hapus file sementara (TEMP) Windows dengan aman — selalu minta konfirmasi dulu",
+    "reset_jaringan.bat": "Perbaiki internet bermasalah: hapus cache DNS, perbarui IP, reset Winsock (perlu Administrator)",
+    "laporan_baterai.bat": "Buat laporan kesehatan baterai laptop ke Desktop dan langsung membukanya"
+  },
+  "judul": {
+    "bersihkan_temp.bat": "Bersihkan file sementara",
+    "reset_jaringan.bat": "Perbaiki koneksi internet",
+    "laporan_baterai.bat": "Laporan kesehatan baterai"
+  }
+}
