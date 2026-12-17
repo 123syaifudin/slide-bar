@@ -10,7 +10,7 @@ on:
   # cukup unggah perubahan folder lite/ → APK dibangun & rilis lite-v<versi> dibuat otomatis
   push:
     branches: [main]
-    paths: ["lite/**"]
+    paths: ["lite/**", "PC/src/sync.js"]
     tags: ["lite-v*"]
   workflow_dispatch:
 
@@ -55,7 +55,9 @@ jobs:
         run: cargo install tauri-cli --version "^2" --locked
 
       - name: Samakan logika sinkron dengan versi PC
-        run: cp src/sync.js lite/src/sync.js
+        run: |
+          mkdir -p lite/src
+          cp PC/src/sync.js lite/src/sync.js
 
       - name: Siapkan proyek Android
         working-directory: lite/src-tauri
@@ -88,6 +90,7 @@ jobs:
           set -e
           APK=$(find lite/src-tauri/gen/android -name "*universal-release-unsigned.apk" | head -1)
           [ -n "$APK" ] || APK=$(find lite/src-tauri/gen/android -name "*release*.apk" | head -1)
+          [ -n "$APK" ] || { echo "::error::File APK hasil build tidak ditemukan."; exit 1; }
           echo "APK: $APK"
           BT=$ANDROID_HOME/build-tools/34.0.0
           if [ -z "$KS_B64" ]; then
