@@ -27,13 +27,14 @@ def ambil_semua(kunci):
     """Ambil seluruh riwayat dukungan, halaman demi halaman."""
     semua, hal = [], 1
     while hal <= 200:
-        url = f"{API}?limit=50&page={hal}"
+        # Hindari parameter limit=50 yang bisa memicu HTTP 422; pakai query minimal
+        url = API if hal == 1 else f"{API}?page={hal}"
         req = urllib.request.Request(
             url,
             headers={
                 "key": kunci,
                 "Accept": "application/json",
-                "User-Agent": "Mozilla/5.0 (compatible; SlideBar-Donatur/1.0)",
+                "User-Agent": "SlideBar-Donatur/1.0",
             },
         )
         try:
@@ -41,13 +42,19 @@ def ambil_semua(kunci):
                 raw = r.read(5_000_000)
                 body = json.loads(raw.decode("utf-8"))
         except urllib.error.HTTPError as e:
+            detail = ""
+            try:
+                teks = e.read().decode("utf-8", errors="replace").strip()
+                if teks:
+                    detail = f" -> {teks[:300]}"
+            except Exception:
+                pass
             if e.code in (401, 403):
                 sys.exit(
                     f"::error::Trakteer menjawab {e.code} (akses ditolak). "
-                    "Periksa Secret TRAKTEER_KEY dari trakteer.id/manage/api-trakteer "
-                    "(pastikan tanpa spasi/kutip berlebih dan API aktif)."
+                    f"Periksa Secret TRAKTEER_KEY dari trakteer.id/manage/api-trakteer.{detail}"
                 )
-            sys.exit(f"::error::Trakteer menjawab HTTP {e.code} pada halaman {hal}.")
+            sys.exit(f"::error::Trakteer menjawab HTTP {e.code} pada halaman {hal}{detail}")
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, UnicodeDecodeError) as e:
             sys.exit(f"::error::Gagal menghubungi/membaca respons Trakteer ({type(e).__name__}): {e}")
         except Exception as e:
