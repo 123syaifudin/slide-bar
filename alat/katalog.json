@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "updated": "2026-12-16T21:52:34Z",
+  "tools": [
+    {
+      "id": "aset",
+      "name": "Aset",
+      "short": "Aset",
+      "subtitle": "Skrip, skill, dan template siap unduh",
+      "kategori": "Utilitas",
+      "desc": "Kumpulan aset siap unduh: skrip .bat, skill, template, dan lainnya — langsung dari Slide Bar, tiap file dicek keasliannya.",
+      "version": "1.1.0",
+      "min_app": "0.11.0",
+      "author": "XYZ Institut",
+      "g": [
+        "#7fd3ff",
+        "#2f7bff"
+      ],
+      "svg": "<path d=\"M4 7.5l8-4 8 4-8 4z\"/><path d=\"M4 12l8 4 8-4\"/><path d=\"M4 16.5l8 4 8-4\"/>",
+      "notes": "Tampilan lebih lega, ikon kategori bawaan yang otomatis menyesuaikan nama kategori, dan dukungan ikon kustom dari folder _ikon",
+      "wide": true,
+      "perms": [
+        "aset"
+      ],
+      "file": "aset/aset-1.1.0.html",
+      "sha256": "f7630af07c94afbb73070a120e6e6248194516dde4a0e8e301e137f726b9781e",
+      "size": 33277,
+      "shots": [
+        {
+          "file": "aset/shots/1-semua-aset.png",
+          "sha256": "fefa4043ba361a13f3ee1a61d17da362262f7737c340fbb6649173712a93b180"
+        },
+        {
+          "file": "aset/shots/2-lihat-isi-skrip.png",
+          "sha256": "183a180f819c993b410ab5d2f5f33e9540448d18a517dfc07bd3e42af5653205"
+        }
+      ]
+    },
+    {
+      "id": "catatan-lapangan",
+      "name": "Catatan Lapangan",
+      "short": "Lapangan",
+      "subtitle": "Laporan progres proyek dengan foto",
+      "kategori": "Bangunan",
+      "desc": "Buat laporan progres proyek lengkap dengan foto dokumentasi, langsung jadi PDF berkop. Foto dari HP cukup dikirim ke grup TeCloud dengan keterangan #Nama_Proyek uraian 45% — otomatis masuk ke laporan hari itu, uraian pekerjaan terisi, dan dikelompokkan per tahap kemajuan fisik. Format laporan bisa diatur: lengkap (cuaca, tenaga kerja, material, alat, kendala), ringkas, atau foto saja.",
+      "version": "1.0.0",
+      "min_app": "0.14.0",
+      "author": "XYZ Institut",
+      "g": [
+        "#ffb340",
+        "#ff7a00"
+      ],
+      "svg": "<path d=\"M4 20h16M6 20V9l6-4 6 4v11\"/><path d=\"M10 20v-5h4v5\"/><path d=\"M14.5 3.5l2 2\"/>",
+      "notes": "Rilis perdana: proyek & kop, laporan progres, foto otomatis dari TeCloud (#Proyek uraian 45%), tahap kemajuan fisik, format laporan yang bisa diatur, PDF berfoto, dan rekap beberapa laporan",
+      "wide": true,
+      "perms": [
+        "lapangan"
+      ],
+      "featured": true,
+      "file": "catatan-lapangan/catatan-lapangan-1.0.0.html",
+      "sha256": "5d157d2bd7c41222cdc8624fbd04cbb067e091eea6838a4622708483f2ca9a73",
+      "size": 76285,
+      "shots": [
+        {
+          "file": "catatan-lapangan/shots/1-ringkasan.jpg",
+          "sha256": "0a647386e2f604c7d6ee7692088c132f115fed86ec54973239af127100f02bee"
+        },
+        {
+          "file": "catatan-lapangan/shots/2-laporan.jpg",
+          "sha256": "fb6b8264db36484c1521ba9f6e01a16c919c1999065e13c07aac4031f437ed4d"
+        },
+        {
+          "file": "catatan-lapangan/shots/3-pdf.jpg",
+          "sha256": "336f7d112278781b4f87472e7c5d7063dd9be648447936ba28af79eaafe6b1f4"
+        }
+      ]
+    },
+    {
+      "id": "hitung-material",
+      "name": "Hitung Material",
+      "short": "Material",
+      "subtitle": "Kebutuhan bahan bangunan dalam satuan pasar",
+      "kategori": "Bangunan",
+      "desc": "Hitung kebutuhan material bangunan dalam satuan pasar: dinding, beton, pondasi, besi, atap, keramik, cat, plafon, dan lainnya. Simpan per proyek dan ekspor PDF.",
+      "version": "1.0.0",
+      "min_app": "0.10.0",
+      "author": "XYZ Institut",
+      "g": [
+        "#ffc46b",
+        "#f08a00"
+      ],
+      "svg": "<path d=\"M3.5 20.5h17\"/><path d=\"M5 20.5V12l5-3.5 5 3.5v8.5\"/><path d=\"M8.5 20.5v-4h3v4\"/><path d=\"M15 9.5V5.5h3v6.2\"/><path d=\"M12.5 3.5l8 5.5\"/>",
+      "notes": "Rilis perdana: 15 kalkulator, proyek, rekap belanja, dan ekspor PDF",
+      "file": "hitung-material/hitung-material-1.0.0.html",
+      "sha256": "cab4e1f81b2ed70a421dc1128c26f5d54ba14e2573bb300724c682bc6948b7f9",
+      "size": 72101,
+      "shots": [
+        {
+          "file": "hitung-material/shots/1-beranda.png",
+          "sha256": "0ac1356a7b6ce74491c34de89c0d9c2e46464e482963153ba08b1668bb4d07a7"
+        },
+        {
+          "file": "hitung-material/shots/2-kalkulator-dinding.png",
+          "sha256": "b94c47a8eb789e5b420107fc4c291e86c1c68a8e704e5b9005f2c270bbaf75bb"
+        },
+        {
+          "file": "hitung-material/shots/3-rekap-proyek.png",
+          "sha256": "33f6f11f9228466ceaa39966c9e20e6a1e7e30336fd6039954c3e28171fe732a"
+        }
+      ]
+    },
+    {
+      "id": "tecloud",
+      "name": "TeCloud",
+      "short": "TeCloud",
+      "subtitle": "Galeri foto di grup Telegram Anda",
+      "kategori": "Penyimpanan",
+      "desc": "Galeri bergaya Apple Photos yang menyimpan foto, video, dan dokumen di grup Telegram pribadi Anda lewat bot milik Anda sendiri. Foto yang dikirim ke grup langsung muncul, bisa dipilah ke folder, dan file dari komputer bisa diunggah dengan sekali seret. Susunan folder ikut tersimpan di grup, jadi laptop lain ikut rapi.",
+      "version": "1.1.0",
+      "min_app": "0.14.0",
+      "author": "XYZ Institut",
+      "g": [
+        "#5ac8fa",
+        "#0a84ff"
+      ],
+      "svg": "<path d=\"M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 18.5z\"/><path d=\"M12 15.5v-5M9.8 12.5L12 10.3l2.2 2.2\"/>",
+      "notes": "Subfolder: tulis #Nama_Proyek uraian 45% di keterangan foto, maka foto masuk ke folder Nama Proyek › 45% secara otomatis. Folder bertingkat bisa diganti nama dan dihapus beserta isinya.",
+      "wide": true,
+      "perms": [
+        "telegram"
+      ],
+      "featured": true,
+      "file": "tecloud/tecloud-1.1.0.html",
+      "sha256": "c2bde4e1272946aa56ad93034dd77be947f134bf30daa8735c63cd967c97a4e0",
+      "size": 68578,
+      "shots": [
+        {
+          "file": "tecloud/shots/1-galeri.jpg",
+          "sha256": "22ea8d8186c51c7a3f056147cf0b4449dbd4b2343b9b5d00374f5d76c310e857"
+        },
+        {
+          "file": "tecloud/shots/2-penampil.jpg",
+          "sha256": "89a29bcd4f46a91a7b95cdbdddb763d698d41fb1f65ad494ad455b14310286dd"
+        },
+        {
+          "file": "tecloud/shots/3-pilih.jpg",
+          "sha256": "882442ef028cd2bb8af309fc4e6cef6a3d7e2762fc17499e4db665057fb6354a"
+        }
+      ]
+    },
+    {
+      "id": "terjemahan",
+      "name": "Terjemahan",
+      "short": "Terjemah",
+      "subtitle": "Terjemahkan teks dalam sekejap",
+      "kategori": "Bahasa",
+      "desc": "Terjemahkan teks antar 20 bahasa — Indonesia, Inggris, Arab, Jepang, Mandarin, Korea, Jawa, Sunda, dan lainnya. Bahasa asal dideteksi otomatis, hasil bisa disalin atau didengarkan, dan riwayat terjemahan tersimpan. Gratis tanpa daftar.",
+      "version": "1.0.0",
+      "min_app": "0.12.0",
+      "author": "XYZ Institut",
+      "g": [
+        "#6ee7b7",
+        "#0e9f6e"
+      ],
+      "svg": "<path d=\"M4 5.5h9M8.5 3.5v2M6 5.5c0 4 3 7 6.5 8M11 5.5c0 4-3.5 8-7 9.5\"/><path d=\"M12.5 20.5l4-9 4 9M14 17.5h5\"/>",
+      "notes": "Rilis perdana: 20 bahasa, deteksi otomatis, dengarkan pengucapan, riwayat, dan penghitung kuota harian",
+      "wide": true,
+      "perms": [
+        "translate"
+      ],
+      "featured": true,
+      "file": "terjemahan/terjemahan-1.0.0.html",
+      "sha256": "e43d07274fe697d8578b3897e2e6b10ad8c6dabdafc7b1b33effa88523ae76e0",
+      "size": 26544,
+      "shots": [
+        {
+          "file": "terjemahan/shots/1-terjemah.png",
+          "sha256": "2ae3234f6ad4fc140caf71cba7f9fdd00cec8fc8c2d697340445e669c6ac4609"
+        },
+        {
+          "file": "terjemahan/shots/2-mode-gelap.png",
+          "sha256": "7e9cb74aa4dfbab1510ac250d35e958c7f0425a1619c07411d14e1bf5db6107c"
+        }
+      ]
+    }
+  ]
+}
