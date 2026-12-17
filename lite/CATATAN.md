@@ -9,3 +9,4 @@
 - Tampilan menyesuaikan HP, HP lipat & tablet; terang/gelap ikut HP
 
 Pasang: unduh `Slide-Bar-Lite-x.y.z.apk` di bawah, buka di HP, izinkan "pasang dari sumber ini".
+          make_latest: "false"
