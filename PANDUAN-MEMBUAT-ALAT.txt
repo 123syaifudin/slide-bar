@@ -1,0 +1,501 @@
+﻿==========================================================================
+  PANDUAN MEMBUAT ALAT SLIDE BAR  (untuk kolaborator)
+  Slide Bar · XYZ Institut · www.misterx.web.id
+  Repo: https://github.com/123syaifudin/slide-bar
+==========================================================================
+
+Isi berkas ini:
+  1. Gambaran singkat
+  2. Aturan wajib
+  3. Struktur folder & manifest.json
+  4. Fungsi yang tersedia (SBX)
+  5. Format laporan PDF
+  6. Komponen tampilan (kelas CSS siap pakai)
+  7. Cara menguji
+  8. Cara mengirim alat
+  9. PROMPT AI (salin ke Claude / ChatGPT / Gemini)
+ 10. TEMPLATE lengkap (index.html)
+
+
+--------------------------------------------------------------------------
+1. GAMBARAN SINGKAT
+--------------------------------------------------------------------------
+Alat tambahan Slide Bar adalah SATU file HTML (CSS & JavaScript di dalamnya)
+yang tampil di panel Slide Bar, dipasang pengguna lewat tombol "Shop".
+
+Alat berjalan di ruang tertutup (kotak pasir):
+  - tidak bisa mengakses internet,
+  - tidak bisa membaca file di laptop,
+  - hanya bisa menyimpan datanya sendiri dan memakai fungsi SBX (bagian 4).
+
+Supaya semua alat terasa seperti satu aplikasi, SEMUA alat wajib memakai
+TEMPLATE di bagian 10. Gaya Apple: bersih, lega, sudut membulat, huruf
+Segoe UI, warna aksen biru #0a84ff, mode terang & gelap otomatis.
+
+
+--------------------------------------------------------------------------
+2. ATURAN WAJIB
+--------------------------------------------------------------------------
+ [ ] Satu file index.html. Semua CSS & JS ditulis di dalamnya.
+ [ ] TIDAK memuat apa pun dari luar: tanpa CDN, Google Fonts, gambar URL,
+     fetch/XMLHttpRequest, iframe, atau WebSocket. (Akan diblokir.)
+     Ikon: pakai emoji atau SVG yang ditulis langsung di HTML.
+ [ ] TIDAK memakai alert(), confirm(), prompt() — pakai fungsi sheet()
+     dari template. TIDAK memakai <form> submit.
+ [ ] Bagian "DASAR" di template TIDAK diubah. Gaya tambahan ditulis di
+     bagian "KHUSUS ALAT" dan WAJIB memakai variabel warna var(--...)
+     supaya mode gelap ikut benar. Jangan menulis warna teks/latar tetap.
+ [ ] Latar halaman transparan (sudah diatur template). Jangan beri
+     background pada body.
+ [ ] Bahasa Indonesia yang ramah & singkat. Angka memakai format Indonesia
+     (fungsi fmt & num di template: "2,5" dan "1.250" terbaca benar).
+ [ ] Responsif: harus rapi di lebar 300, 400, 560, dan 760 px.
+     Tidak boleh ada gulir ke samping. Teks panjang dipotong "…".
+ [ ] Data disimpan HANYA lewat SBX.set / SBX.get (maks 4 MB per alat).
+     Jangan memakai localStorage/indexedDB langsung (tidak tersimpan
+     permanen di Slide Bar).
+ [ ] Ukuran file maksimal ±1 MB. Tanpa kode yang diperkecil/diacak
+     (minified/obfuscated) supaya bisa diperiksa.
+ [ ] Setiap perubahan menaikkan "version" di manifest.json
+     (1.0.0 → 1.0.1 perbaikan, 1.1.0 fitur baru, 2.0.0 perubahan besar).
+ [ ] Data lama pengguna tidak boleh rusak saat versi baru: periksa dan
+     sesuaikan struktur data lama saat load().
+
+
+--------------------------------------------------------------------------
+3. STRUKTUR FOLDER & manifest.json
+--------------------------------------------------------------------------
+  alat-sumber/
+    nama-alat/            ← id: huruf kecil, angka, tanda minus saja
+      manifest.json
+      index.html
+      shots/              ← opsional: tangkapan layar PNG/JPG untuk halaman
+                            detail di Shop (rasio ±16:10, maks 3 MB per gambar)
+
+Contoh manifest.json:
+{
+  "id": "nama-alat",
+  "name": "Nama Alat",
+  "short": "Nama",                     ← label di bawah ikon (maks 12 huruf)
+  "subtitle": "Satu baris pendek",      ← tampil di bawah nama di Shop
+  "kategori": "Produktivitas",          ← Produktivitas / Bangunan / Utilitas / Bahasa
+  "desc": "Satu-dua kalimat: alat ini untuk apa.",
+  "version": "1.0.0",
+  "min_app": "0.10.0",                 ← versi Slide Bar minimal
+  "author": "Nama Anda",
+  "g": ["#5ee0c8", "#00a3a3"],         ← 2 warna gradasi ikon (atas → bawah)
+  "svg": "<path d=\"M4 12h16\"/>",      ← ikon garis 24×24, tanpa fill,
+                                          hanya path/circle/rect/line/polyline
+  "notes": "Yang baru di versi ini (tampil saat alat diperbarui)",
+  "wide": false                        ← opsional: true = panel 2× lebih lebar
+                                          (untuk alat berisi banyak kartu/tabel)
+}
+Catatan: kolom "perms" (izin khusus, mis. "aset" untuk mengunduh dari
+GitHub) hanya diberikan pengelola untuk alat resmi.
+
+
+--------------------------------------------------------------------------
+4. FUNGSI YANG TERSEDIA (window.SBX)
+--------------------------------------------------------------------------
+Semua fungsi mengembalikan Promise (pakai await). Di template, objek
+"api" sudah otomatis memakai SBX di Slide Bar, atau cadangan saat diuji
+di browser.
+
+  await api.get("kunci")            → baca data alat (null bila belum ada)
+  await api.set("kunci", nilai)     → simpan data (objek/array/teks/angka)
+                                       set("kunci", null) = hapus
+  await api.toast("Tersimpan")       → notifikasi kecil di panel
+  await api.copy("teks")             → salin ke clipboard laptop
+  const path = await api.pdf(doc)    → buat PDF (format di bagian 5),
+                                       tersimpan di Documents\Slide Bar\<Nama Alat>
+  await api.open(path)               → buka PDF yang baru dibuat
+  await api.reveal(path)             → tampilkan PDF di folder
+  await api.info()                   → { version, app, mode }
+  api.onTheme(fn)                    → fn({mode:"light"|"dark"}) saat tema berubah
+
+Tema: atribut <html data-mode="light|dark"> diatur otomatis oleh
+Slide Bar. Cukup pakai var(--...) maka warna menyesuaikan sendiri.
+
+
+--------------------------------------------------------------------------
+5. FORMAT LAPORAN PDF (api.pdf)
+--------------------------------------------------------------------------
+{
+  title:    "Judul Laporan",
+  subtitle: "Sub judul (mis. nama proyek)",
+  file:     "Nama file tanpa .pdf",
+  meta:     [["Tanggal", "16 Desember 2026"], ["Label", "Isi"]],
+  sections: [
+    {
+      title: "1. Judul bagian",
+      note:  "Keterangan kecil di bawah judul (boleh \n untuk baris baru)",
+      head:  ["Kolom 1", "Kolom 2", "Kolom 3"],
+      align: ["l", "r", "l"],          ← l = kiri, r = kanan (angka)
+      widths:[3, 1, 1],                ← perbandingan lebar kolom
+      rows:  [["isi", "12", "sak"], ["**Baris tebal", "5", "dus"]]
+    }
+  ],
+  notes:  ["Catatan kaki 1", "Catatan kaki 2"],
+  footer: "Teks kaki setiap halaman"
+}
+Kertas A4, ganti halaman otomatis. Huruf: Latin biasa (², ³ → 2, 3).
+
+
+--------------------------------------------------------------------------
+6. KOMPONEN TAMPILAN (kelas CSS siap pakai)
+--------------------------------------------------------------------------
+Judul atas (menempel):
+  top("Judul", tampilkanTombolKembali, htmlTombolKanan)
+
+Kartu:                 <div class="card pad"> ... </div>
+Judul kelompok:        <div class="grp">Struktur</div>
+Deskripsi:             <p class="desc">...</p>
+Menu kotak 2 kolom:    <div class="cats">
+                         <button class="cat" data-act="..."><span class="ce">🧱</span><b>Nama</b><span class="chev">›</span></button>
+                       </div>
+Grid isian:            <div class="fg"> ...isian... </div>
+Isian angka + satuan:  <div class="f"><label>Panjang</label><div class="inp"><input inputmode="decimal" value="4"><span>m</span></div></div>
+Pilihan (dropdown):    <div class="f wide"><label>Mutu</label><select>...</select></div>
+Tombol segmen:         <div class="f wide"><label>Jenis</label><div class="seg"><button class="on">A</button><button>B</button></div></div>
+Centang:               <label class="chk"><input type="checkbox"> Termasuk acian</label>
+Teks panjang:          <textarea class="txt"></textarea>
+Kotak hasil (hijau):   <div class="res"><h3><span>Hasil</span><span>keterangan</span></h3>
+                         <div class="r"><div class="rn"><b>Nama</b><small>catatan</small></div><div class="rq"><b>12</b><span>sak</span></div></div>
+                       </div>
+Angka besar:           <b class="big">12,5<small>m²</small></b>
+Chip info:             <div class="chips"><span class="chip">Luas <b>12 m²</b></span></div>
+Peringatan:            <div class="warn">⚠️ ...</div>
+Tombol:                <button class="pill">Biasa</button> <button class="pill pri">Utama</button> <button class="pill danger">Hapus</button>
+Deret tombol:          <div class="acts"> ...pill... </div>
+Daftar:                <div class="card list"><div class="it"><div class="itx"><b>Judul</b><small>info</small></div><button class="ib">…</button></div></div>
+Formulir + hasil berdampingan di panel lebar:
+                       <div class="layout"> <div class="card pad">isian</div> <div class="res">hasil</div> </div>
+Konfirmasi:            sheet("Hapus?", "<p class='desc'>…</p>", "Hapus", () => {...}, true)
+Kaki halaman:          <div class="foot">Nama Alat 1.0.0 · dibuat oleh …</div>
+
+Pola yang dipakai alat resmi:
+  - Layar beranda = menu .cats  → layar isian (tombol kembali) → hasil .res
+  - Hasil dihitung LANGSUNG saat mengetik (tanpa tombol "Hitung").
+  - Ada tombol "Simpan" / "Salin" / "Ekspor PDF" bila hasil perlu disimpan.
+
+
+--------------------------------------------------------------------------
+7. CARA MENGUJI
+--------------------------------------------------------------------------
+ 1. Buka index.html langsung di Chrome/Edge (klik dua kali). Template
+    otomatis memakai penyimpanan cadangan, jadi semua tombol bisa dicoba.
+ 2. Tekan F12 → ikon ponsel/tablet (Device Toolbar) → coba lebar
+    300, 400, 560, 760 px. Pastikan tidak ada gulir ke samping.
+ 3. Coba mode gelap: F12 → Ctrl+Shift+P → ketik "dark" →
+    "Emulate CSS prefers-color-scheme: dark", lalu muat ulang.
+ 4. Periksa tab Console: tidak boleh ada error merah.
+ 5. Isi angka aneh (kosong, 0, huruf, "2,5", "1.250") — alat tidak boleh
+    rusak atau menampilkan NaN/undefined.
+
+ UJI LANGSUNG DI SLIDE BAR (Mode pengembang, Slide Bar 0.10.2 ke atas):
+ 6. Buka Shop → bagian "Mode pengembang" → "Coba alat dari file…" →
+    pilih index.html alat Anda. Alat muncul di deretan alat dengan titik
+    oranye dan label BELUM DIPERIKSA (hanya di laptop Anda).
+ 7. "Pemeriksaan otomatis" di Shop menunjukkan pelanggaran aturan
+    (internet, alert, localStorage, warna template, dll.). Usahakan semua ✓.
+ 8. Di atas alat ada tombol "Muat ulang" (setelah file diubah) dan
+    penghitung error merah — klik untuk melihat pesan error beserta
+    nomor barisnya, termasuk apa saja yang diblokir.
+ 9. Ikon tempat sampah melepas alat dari Slide Bar; file Anda tidak dihapus.
+
+
+--------------------------------------------------------------------------
+8. CARA MENGIRIM ALAT
+--------------------------------------------------------------------------
+ 1. Buat folder alat-sumber/<id>/ berisi manifest.json + index.html.
+ 2. Kirim lewat Pull Request ke github.com/123syaifudin/slide-bar
+    (atau buka Issue dan lampirkan zip foldernya).
+ 3. Pengelola memeriksa, lalu menandatangani & menerbitkannya. Alat baru
+    muncul di Shop semua pengguna. Anda tercantum sebagai "author".
+ Catatan: kunci tanda tangan hanya dipegang pengelola. Kolaborator
+ TIDAK perlu (dan tidak boleh meminta) kunci tersebut.
+
+
+--------------------------------------------------------------------------
+9. PROMPT AI — salin semua teks di antara garis, lalu tempel ke AI
+   bersama TEMPLATE di bagian 10
+--------------------------------------------------------------------------
+------------------------------ MULAI PROMPT ------------------------------
+Kamu adalah pengembang alat untuk aplikasi desktop "Slide Bar" (Windows).
+Buatkan alat baru berupa SATU file index.html dengan ketentuan:
+
+ALAT YANG DIBUAT:
+[Tulis di sini: nama alat, kegunaannya, siapa penggunanya, isian apa saja,
+ hasil apa yang ditampilkan, rumus/aturan hitung bila ada, apakah perlu
+ menyimpan riwayat/proyek, apakah perlu ekspor PDF.]
+
+KETENTUAN WAJIB:
+1. Mulai dari TEMPLATE yang saya lampirkan. Bagian bertanda "DASAR"
+   (CSS dan JS) tidak boleh diubah; tambahkan gaya baru hanya di bagian
+   "KHUSUS ALAT" dan ganti hanya bagian "ISI ALAT".
+2. Pakai komponen kelas CSS yang sudah ada (.top, .card, .pad, .grp, .cats,
+   .cat, .fg, .f, .inp, .seg, .chk, .txt, .res, .r, .rn, .rq, .big, .chips,
+   .chip, .warn, .pill, .pill.pri, .acts, .list, .it, .layout, .foot) dan
+   fungsi top(), sheet(), num(), fmt(), esc(). Warna HANYA lewat var(--...).
+3. Semua dalam satu file. DILARANG memuat apa pun dari internet (CDN,
+   font, gambar URL), dilarang fetch/XMLHttpRequest/WebSocket/iframe,
+   dilarang alert/confirm/prompt, dilarang localStorage langsung.
+4. Simpan data hanya lewat: await api.get(k), await api.set(k, v).
+   Fungsi lain: api.toast(teks), api.copy(teks), api.pdf(doc) → path,
+   api.open(path). Format doc PDF:
+   {title, subtitle, file, meta:[[k,v]], sections:[{title, note, head,
+   align:["l","r"], widths, rows}], notes:[...], footer}.
+5. Bahasa Indonesia yang singkat dan ramah. Angka format Indonesia
+   (pakai fmt untuk tampil, num untuk membaca isian).
+6. Hasil dihitung langsung saat mengetik. Tangani isian kosong/aneh
+   tanpa menampilkan NaN atau undefined. Semua teks dari pengguna
+   wajib di-escape dengan esc() sebelum masuk ke innerHTML.
+7. Responsif di lebar 300–860 px tanpa gulir ke samping; mode terang dan
+   gelap harus sama rapinya. Gaya tampilan: bersih ala Apple.
+8. Kode rapi, mudah dibaca, diberi komentar singkat berbahasa Indonesia.
+9. Sertakan juga manifest.json (id, name, short, desc, version "1.0.0",
+   min_app "0.10.0", author, g [2 warna hex], svg ikon garis 24×24,
+   notes).
+
+Berikan hasil akhir: isi lengkap index.html dan manifest.json.
+------------------------------ SELESAI PROMPT ----------------------------
+
+
+--------------------------------------------------------------------------
+10. TEMPLATE LENGKAP — simpan sebagai index.html
+    (Bisa langsung dibuka di browser: berisi contoh alat "hitung luas"
+     dengan riwayat & ekspor PDF.)
+--------------------------------------------------------------------------
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nama Alat</title>
+<style>
+/* ================================================================
+   TEMPLATE UI ALAT SLIDE BAR — JANGAN ubah bagian "DASAR" ini.
+   Ubah/ tambah gaya khusus alat Anda di bagian "KHUSUS ALAT" di bawah.
+   ================================================================ */
+/* ---------- DASAR: warna (otomatis terang/gelap) ---------- */
+:root{--tx:#1d1d1f;--sub:#6e6e73;--mute:#8e8e93;--card:#fff;--fill:rgba(118,118,128,.1);--fill2:rgba(118,118,128,.16);--line:rgba(0,0,0,.07);--accent:#0a84ff;--ok:#34c759;--warn:#ff9500;--bad:#ff3b30;--res:#f2f7f2;--res-b:rgba(52,140,70,.14);--res-t:#2f6b3a;--sh:0 1px 2px rgba(0,0,0,.04);color-scheme:light}
+html[data-mode="dark"]{--tx:#f5f5f7;--sub:#a1a1a6;--mute:#8e8e93;--card:#2c2c2e;--fill:rgba(118,118,128,.2);--fill2:rgba(118,118,128,.28);--line:rgba(255,255,255,.08);--res:rgba(52,199,89,.1);--res-b:rgba(52,199,89,.22);--res-t:#7fd18f;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:transparent;color:var(--tx);font:13px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:0 14px 18px;overflow-x:hidden}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.28);border-radius:8px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+/* ---------- DASAR: judul atas (menempel saat digulir) ---------- */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;margin:0 -14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+html[data-mode="light"] .top{background:rgba(246,246,248,.82)}html[data-mode="dark"] .top{background:rgba(38,38,40,.86)}
+.top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back,.ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+.back{background:var(--fill)}.ib{color:var(--sub)}.ib:hover{background:var(--fill)}
+.back svg,.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- DASAR: kartu, judul kelompok, deskripsi ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.pad{padding:12px}
+.grp{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;margin:14px 4px 6px}
+.desc{color:var(--sub);font-size:12px;margin:0 2px 10px;line-height:1.45}
+.hint{font-size:11px;color:var(--mute);margin-top:2px}
+/* ---------- DASAR: tombol ---------- */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;border-radius:999px;font-weight:600;font-size:12.5px;background:var(--fill);color:var(--accent);white-space:nowrap;transition:transform .15s,background .15s}
+.pill:hover{background:var(--fill2)}.pill:active{transform:scale(.96)}
+.pill.pri{background:var(--accent);color:#fff}.pill.danger{background:var(--bad);color:#fff}
+.pill:disabled{opacity:.45;pointer-events:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.acts .pill{flex:1}
+/* ---------- DASAR: menu pilihan (kotak 2 kolom) ---------- */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cat{display:flex;align-items:center;gap:9px;padding:8px 8px 8px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;min-width:0;transition:transform .15s,border-color .15s}
+.cat:hover{border-color:rgba(10,132,255,.35)}.cat:active{transform:scale(.98)}
+.cat .ce{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--fill);font-size:15px;flex:none}
+.cat b{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat .chev{color:var(--mute);font-size:15px}
+/* ---------- DASAR: isian ---------- */
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}.f.wide{grid-column:1/-1}
+.f label{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inp{display:flex;align-items:center;background:var(--fill);border-radius:9px;border:1px solid transparent;transition:border-color .15s,background .15s}
+.inp:focus-within{border-color:var(--accent);background:transparent}
+.inp input{flex:1;min-width:0;width:100%;border:0;background:transparent;padding:7px 4px 7px 9px;outline:0;font-variant-numeric:tabular-nums}
+.inp span{padding-right:9px;color:var(--mute);font-size:11.5px;white-space:nowrap}
+.f select,.txt{width:100%;border:1px solid transparent;background:var(--fill);border-radius:9px;padding:7px 9px;outline:0;font-size:12.5px}
+textarea.txt{min-height:70px;resize:vertical}
+.f select:focus,.txt:focus{border-color:var(--accent);background:transparent}
+.f select option{background:var(--card);color:var(--tx)}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{flex:1;min-width:max-content;padding:5px 8px;border-radius:7px;font-size:12px;font-weight:550;color:var(--sub);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:12.5px;cursor:pointer;user-select:none;grid-column:1/-1}
+.chk input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+/* ---------- DASAR: kotak hasil ---------- */
+.res{margin-top:12px;border-radius:14px;background:var(--res);border:1px solid var(--res-b);padding:12px}
+.res h3{margin:0 0 8px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--res-t);display:flex;justify-content:space-between;gap:8px}
+.big{font-size:26px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.big small{font-size:13px;font-weight:600;color:var(--sub);margin-left:3px}
+.r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--res-b)}.r:first-child{border-top:0;padding-top:2px}
+.r .rn{flex:1;min-width:0}.r .rn b{display:block;font-size:12.5px;font-weight:600;word-break:break-word}.r .rn small{display:block;font-size:11px;color:var(--sub)}
+.r .rq{text-align:right;flex:none;font-variant-numeric:tabular-nums}.r .rq b{font-size:17px;font-weight:700}.r .rq span{font-size:11.5px;color:var(--sub);margin-left:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{font-size:11px;padding:4px 8px;border-radius:999px;background:var(--fill);color:var(--sub)}.chip b{color:var(--tx);font-weight:600}
+.warn{margin-top:8px;font-size:11.5px;color:var(--warn)}
+.empty{color:var(--sub);font-size:12px;padding:6px 0}
+/* ---------- DASAR: daftar item ---------- */
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}.list .it:first-child{border-top:0}
+.it .itx{flex:1;min-width:0}.it .itx b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .itx small{display:block;font-size:11px;color:var(--mute)}
+/* ---------- DASAR: lembar konfirmasi (pengganti confirm/prompt) ---------- */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .2s}
+.sheet .box{width:100%;max-width:420px;margin:10px;border-radius:16px;background:var(--card);padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.sheet h4{margin:0 0 10px;font-size:14px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(20px);opacity:0}}
+.view{animation:vin .28s cubic-bezier(.2,.8,.2,1)}@keyframes vin{from{opacity:0;transform:translateX(10px)}}
+.foot{margin-top:16px;text-align:center;color:var(--mute);font-size:10.5px;line-height:1.5}
+/* ---------- DASAR: responsif (ikuti lebar panel) ---------- */
+@media (max-width:340px){body{padding:0 10px 14px}.top{margin:0 -10px;padding-left:10px;padding-right:10px}.cats{grid-template-columns:1fr}.big{font-size:22px}}
+@media (min-width:560px){.cats{grid-template-columns:repeat(3,1fr)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.layout .res{margin-top:0;position:sticky;top:56px}}
+@media (min-width:860px){.cats{grid-template-columns:repeat(4,1fr)}}
+
+/* ================================================================
+   KHUSUS ALAT — tambahkan gaya Anda di sini (pakai var(--...) di atas)
+   ================================================================ */
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+  /* ================================================================
+     DASAR: jembatan ke Slide Bar (window.SBX).
+     Saat dibuka langsung di browser untuk uji coba, dipakai cadangan
+     localStorage supaya alat tetap jalan.
+     ================================================================ */
+  const api = window.SBX || {
+    get: async (k) => { try { return JSON.parse(localStorage.getItem("dev:" + k)); } catch (_) { return null; } },
+    set: async (k, v) => localStorage.setItem("dev:" + k, JSON.stringify(v)),
+    toast: async (t) => console.log("[toast]", t),
+    copy: async (t) => navigator.clipboard && navigator.clipboard.writeText(t),
+    pdf: async (doc) => { console.log("[pdf]", doc); return "Laporan.pdf"; },
+    open: async () => {}, reveal: async () => {}, info: async () => ({ version: "dev" }), onTheme: () => {},
+  };
+  if (!window.SBX && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.mode = "dark";
+  if (!document.documentElement.dataset.mode) document.documentElement.dataset.mode = "light";
+
+  /* ---------- DASAR: bantuan ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  // Angka gaya Indonesia: "2,5" dan "1.250" sama-sama terbaca benar
+  function num(s) {
+    let t = String(s ?? "").trim().replace(/\s/g, "");
+    if (!t) return 0;
+    if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+    else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+    const v = parseFloat(t);
+    return isFinite(v) ? v : 0;
+  }
+  const fmt = (n, d = 2) => Number(n || 0).toLocaleString("id-ID", { maximumFractionDigits: d });
+  const app = $("#app");
+
+  function top(title, back, extra) {
+    return `<div class="top">${back ? `<button class="back" data-act="back" title="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>` : ""}<h1>${esc(title)}</h1>${extra || ""}</div>`;
+  }
+  // Lembar konfirmasi/isian (window.confirm & prompt TIDAK bisa dipakai di Slide Bar)
+  function sheet(title, body, okLabel, onOk, danger) {
+    const s = document.createElement("div");
+    s.className = "sheet";
+    s.innerHTML = `<div class="box"><h4>${esc(title)}</h4>${body}<div class="acts" style="margin-bottom:0"><button class="pill" data-x="no">Batal</button><button class="pill ${danger ? "danger" : "pri"}" data-x="ok">${esc(okLabel)}</button></div></div>`;
+    document.body.append(s);
+    s.addEventListener("click", (e) => {
+      if (e.target === s || e.target.dataset.x === "no") s.remove();
+      if (e.target.dataset.x === "ok") (onOk(), s.remove());
+    });
+  }
+
+  /* ================================================================
+     ISI ALAT — contoh: kalkulator luas sederhana dengan riwayat.
+     Ganti bagian ini dengan alat Anda.
+     ================================================================ */
+  let state = { view: "home", p: "4", l: "3" };
+  let history = [];
+
+  async function load() {
+    history = (await api.get("history")) || [];
+  }
+
+  function render() {
+    if (state.view === "history") return renderHistory();
+    const p = num(state.p), l = num(state.l);
+    app.innerHTML = `<div class="view">
+      ${top("Nama Alat", false, `<button class="ib" data-act="history" title="Riwayat"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8"/></svg></button>`)}
+      <p class="desc">Satu kalimat yang menjelaskan alat ini untuk apa.</p>
+      <div class="layout">
+        <div class="card pad"><div class="fg">
+          <div class="f"><label>Panjang</label><div class="inp"><input data-k="p" inputmode="decimal" value="${esc(state.p)}"><span>m</span></div></div>
+          <div class="f"><label>Lebar</label><div class="inp"><input data-k="l" inputmode="decimal" value="${esc(state.l)}"><span>m</span></div></div>
+        </div></div>
+        <div class="res" id="res"></div>
+      </div>
+      <div class="acts"><button class="pill pri" data-act="save">Simpan</button><button class="pill" data-act="copy">Salin hasil</button></div>
+      <div class="foot">Nama Alat 1.0.0 · dibuat oleh Nama Anda</div>
+    </div>`;
+    app.querySelectorAll("[data-k]").forEach((i) => i.addEventListener("input", () => ((state[i.dataset.k] = i.value), drawResult())));
+    drawResult();
+  }
+
+  function drawResult() {
+    const p = num(state.p), l = num(state.l);
+    $("#res").innerHTML = `<h3><span>Hasil</span></h3>
+      <div class="r"><div class="rn"><b>Luas</b><small>panjang × lebar</small></div><div class="rq"><b>${fmt(p * l)}</b><span>m²</span></div></div>
+      <div class="r"><div class="rn"><b>Keliling</b></div><div class="rq"><b>${fmt(2 * (p + l))}</b><span>m</span></div></div>`;
+  }
+
+  function renderHistory() {
+    app.innerHTML = `<div class="view">${top("Riwayat", true)}
+      <div class="card list">${history.length ? history.map((h) => `<div class="it"><div class="itx"><b>${fmt(h.p)} × ${fmt(h.l)} m = ${fmt(h.p * h.l)} m²</b><small>${new Date(h.at).toLocaleString("id-ID")}</small></div><button class="ib" data-del="${h.id}" title="Hapus"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></div>`).join("") : `<div class="it"><div class="itx"><small>Belum ada.</small></div></div>`}</div>
+      ${history.length ? `<div class="acts"><button class="pill pri" data-act="pdf">Ekspor PDF</button></div>` : ""}</div>`;
+  }
+
+  app.addEventListener("click", async (e) => {
+    const t = e.target.closest("[data-act],[data-del]");
+    if (!t) return;
+    if (t.dataset.del) {
+      return sheet("Hapus riwayat?", `<p class="desc" style="margin:0">Data ini akan dihapus.</p>`, "Hapus", () => {
+        history = history.filter((h) => h.id !== t.dataset.del);
+        api.set("history", history);
+        render();
+      }, true);
+    }
+    switch (t.dataset.act) {
+      case "back": state.view = "home"; render(); break;
+      case "history": state.view = "history"; render(); break;
+      case "save":
+        history.unshift({ id: uid(), p: num(state.p), l: num(state.l), at: Date.now() });
+        await api.set("history", history.slice(0, 100));
+        api.toast("Tersimpan");
+        break;
+      case "copy":
+        await api.copy(`Luas ${fmt(num(state.p) * num(state.l))} m²`);
+        api.toast("Disalin");
+        break;
+      case "pdf": {
+        const path = await api.pdf({
+          title: "Riwayat Luas", subtitle: "Contoh laporan", file: "Riwayat Luas",
+          meta: [["Tanggal", new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })]],
+          sections: [{ title: "Riwayat", head: ["Ukuran", "Luas", "Satuan"], align: ["l", "r", "l"], widths: [3, 1, 1], rows: history.map((h) => [`${fmt(h.p)} × ${fmt(h.l)} m`, fmt(h.p * h.l), "m²"]) }],
+          notes: ["Contoh catatan kaki."], footer: "Slide Bar · Nama Alat 1.0.0",
+        });
+        sheet("PDF tersimpan", `<p class="desc" style="margin:0;word-break:break-all">${esc(path)}</p>`, "Buka PDF", () => api.open(path));
+        break;
+      }
+    }
+  });
+
+  load().then(render);
+})();
+</script>
+</body>
+</html>
+
+==========================================================================
+  Selesai. Terima kasih sudah ikut membangun Slide Bar!
+==========================================================================
