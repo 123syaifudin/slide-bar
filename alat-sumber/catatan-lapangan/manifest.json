@@ -1,0 +1,17 @@
+{
+  "id": "catatan-lapangan",
+  "name": "Catatan Lapangan",
+  "short": "Lapangan",
+  "subtitle": "Laporan progres proyek dengan foto",
+  "kategori": "Bangunan",
+  "desc": "Buat laporan progres proyek lengkap dengan foto dokumentasi, langsung jadi PDF berkop. Foto dari HP cukup dikirim ke grup TeCloud dengan keterangan #Nama_Proyek uraian 45% — otomatis masuk ke laporan hari itu, uraian pekerjaan terisi, dan dikelompokkan per tahap kemajuan fisik. Format laporan bisa diatur: lengkap (cuaca, tenaga kerja, material, alat, kendala), ringkas, atau foto saja.",
+  "version": "1.0.0",
+  "min_app": "0.14.0",
+  "author": "XYZ Institut",
+  "g": ["#ffb340", "#ff7a00"],
+  "svg": "<path d=\"M4 20h16M6 20V9l6-4 6 4v11\"/><path d=\"M10 20v-5h4v5\"/><path d=\"M14.5 3.5l2 2\"/>",
+  "notes": "Rilis perdana: proyek & kop, laporan progres, foto otomatis dari TeCloud (#Proyek uraian 45%), tahap kemajuan fisik, format laporan yang bisa diatur, PDF berfoto, dan rekap beberapa laporan",
+  "wide": true,
+  "perms": ["lapangan"],
+  "featured": true
+}
