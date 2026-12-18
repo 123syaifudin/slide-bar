@@ -1,0 +1,61 @@
+# Terbitkan alat Shop: memeriksa Shop/<id>/, menyusun katalog/, lalu menandatanganinya.
+# Berjalan saat folder Shop/ diubah di cabang main, atau manual (Run workflow).
+# Pull Request hanya diperiksa (tanpa menerbitkan, tanpa kunci).
+#
+# Butuh satu Secret (Settings › Secrets and variables › Actions):
+#   SLIDEBAR_KATALOG_KEY   kunci tanda tangan katalog (baris terakhir = kunci Ed25519 base64)
+# Kunci hanya ada di GitHub Secrets; tidak pernah ditulis ke repo.
+name: Terbitkan alat Shop
+
+on:
+  push:
+    branches: [main]
+    paths: ["Shop/**"]
+  pull_request:
+    paths: ["Shop/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: terbitkan-alat
+  cancel-in-progress: false
+
+jobs:
+  terbitkan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pasang pustaka tanda tangan
+        run: pip install cryptography
+
+      - name: Periksa alat (Pull Request)
+        if: github.event_name == 'pull_request'
+        run: python -I Shop/_skrip/terbitkan_katalog.py --cek
+
+      - name: Periksa & terbitkan katalog
+        if: github.event_name != 'pull_request'
+        env:
+          SLIDEBAR_KATALOG_KEY: ${{ secrets.SLIDEBAR_KATALOG_KEY }}
+        run: python -I Shop/_skrip/terbitkan_katalog.py
+
+      - name: Simpan katalog ke repo (hanya bila berubah)
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "Slide Bar Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A katalog
+          if git diff --cached --quiet; then
+            echo "Katalog tidak berubah."
+          else
+            git commit -m "Katalog Shop diperbarui otomatis"
+            git pull --rebase -q || true
+            git push
+          fi
