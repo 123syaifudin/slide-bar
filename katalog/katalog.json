@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-17T17:18:57Z",
+  "updated": "2026-12-18T05:32:39Z",
   "tools": [
     {
       "id": "aset",
@@ -159,6 +159,31 @@
           "sha256": "85299c293e50f0f10785eec428adfc935b107957740b1ec6208882b21cf24be2"
         }
       ]
+    },
+    {
+      "id": "math-space-shooter",
+      "name": "Math Space Shooter",
+      "short": "Math Space",
+      "subtitle": "Tembak jawaban matematika",
+      "kategori": "Pendidikan",
+      "desc": "Game arcade edukasi: tembak asteroid yang berisi jawaban benar. Tiga tingkat kesulitan, enam zona galaksi, combo, dan power-up. Soal yang meleset diulas di akhir misi.",
+      "version": "1.0.0",
+      "min_app": "0.16.1",
+      "author": "Al-May Abyan Izzy Burhani",
+      "g": [
+        "#38bdf8",
+        "#6366f1"
+      ],
+      "platform": [
+        "pc",
+        "hp"
+      ],
+      "wide": false,
+      "svg": "<path d=\"M12 2.5c3 2.4 4.5 5.6 4.5 9.5v4.5h-9V12c0-3.9 1.5-7.1 4.5-9.5z\"/><circle cx=\"12\" cy=\"9.5\" r=\"1.6\"/><path d=\"M7.5 13.5L4.5 17v2.5l3-1.5M16.5 13.5l3 3.5v2.5l-3-1.5\"/><path d=\"M10 19.5c.4 1.2 1 1.8 2 2.5 1-.7 1.6-1.3 2-2.5\"/>",
+      "notes": "Rilis pertama: game arcade matematika dengan tiga tingkat kesulitan dan enam zona.\nCombo, power-up Shield dan Slow, rekor terpisah per tingkat kesulitan.\nJawaban benar ditampilkan saat salah, dan soal yang meleset diulas di akhir misi.\nSatu layar: soal, skor, nyawa, dan semua tombol digambar di dalam kanvas game. Kotak soal jatuh dari atas tiap soal baru.\nUkuran asteroid, pesawat, HUD, dan tombol ikut lebar layar (300 sampai 760 px), asteroid lebih kecil dan tidak saling tumpuk.\nTampilan lebih hidup: asteroid berbayang dengan kawah, jejak laser, gelombang kejut saat jawaban benar.\nAngka di asteroid otomatis mengecil agar selalu muat di dalam garis tepi.\nTeks soal di kotak atas ikut mengecil otomatis agar tidak menyentuh garis kotak.\nKontrol PC (keyboard, mouse) dan HP (geser layar, tombol Tembak tahan, Auto-Fire).\nKecepatan game sama di semua layar (langkah tetap 60 kali per detik).",
+      "file": "math-space-shooter/math-space-shooter-1.0.0.html",
+      "sha256": "5db6595132a53e96e1181079996835935e4228d1443ddc31ae823384632492c7",
+      "size": 50356
     },
     {
       "id": "tecloud",
