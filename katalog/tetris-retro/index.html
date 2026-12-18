@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tetris Retro</title>
+<style>
+/* ================================================================
+   TEMPLATE UI ALAT SLIDE BAR — JANGAN ubah bagian "DASAR" ini.
+   Ubah/ tambah gaya khusus alat Anda di bagian "KHUSUS ALAT" di bawah.
+   ================================================================ */
+/* ---------- DASAR: warna (otomatis terang/gelap) ---------- */
+:root{--tx:#1d1d1f;--sub:#6e6e73;--mute:#8e8e93;--card:#fff;--fill:rgba(118,118,128,.1);--fill2:rgba(118,118,128,.16);--line:rgba(0,0,0,.07);--accent:#0a84ff;--ok:#34c759;--warn:#ff9500;--bad:#ff3b30;--res:#f2f7f2;--res-b:rgba(52,140,70,.14);--res-t:#2f6b3a;--sh:0 1px 2px rgba(0,0,0,.04);color-scheme:light}
+html[data-mode="dark"]{--tx:#f5f5f7;--sub:#a1a1a6;--mute:#8e8e93;--card:#2c2c2e;--fill:rgba(118,118,128,.2);--fill2:rgba(118,118,128,.28);--line:rgba(255,255,255,.08);--res:rgba(52,199,89,.1);--res-b:rgba(52,199,89,.22);--res-t:#7fd18f;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:transparent;color:var(--tx);font:13px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:0 14px 18px;overflow-x:hidden}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.28);border-radius:8px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+/* ---------- DASAR: judul atas (menempel saat digulir) ---------- */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;margin:0 -14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+html[data-mode="light"] .top{background:rgba(246,246,248,.82)}html[data-mode="dark"] .top{background:rgba(38,38,40,.86)}
+.top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back,.ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+.back{background:var(--fill)}.ib{color:var(--sub)}.ib:hover{background:var(--fill)}
+.back svg,.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- DASAR: kartu, judul kelompok, deskripsi ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.pad{padding:12px}
+.grp{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;margin:14px 4px 6px}
+.desc{color:var(--sub);font-size:12px;margin:0 2px 10px;line-height:1.45}
+.hint{font-size:11px;color:var(--mute);margin-top:2px}
+/* ---------- DASAR: tombol ---------- */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;border-radius:999px;font-weight:600;font-size:12.5px;background:var(--fill);color:var(--accent);white-space:nowrap;transition:transform .15s,background .15s}
+.pill:hover{background:var(--fill2)}.pill:active{transform:scale(.96)}
+.pill.pri{background:var(--accent);color:#fff}.pill.danger{background:var(--bad);color:#fff}
+.pill:disabled{opacity:.45;pointer-events:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.acts .pill{flex:1}
+/* ---------- DASAR: menu pilihan (kotak 2 kolom) ---------- */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cat{display:flex;align-items:center;gap:9px;padding:8px 8px 8px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;min-width:0;transition:transform .15s,border-color .15s}
+.cat:hover{border-color:rgba(10,132,255,.35)}.cat:active{transform:scale(.98)}
+.cat .ce{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--fill);font-size:15px;flex:none}
+.cat b{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat .chev{color:var(--mute);font-size:15px}
+/* ---------- DASAR: isian ---------- */
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}.f.wide{grid-column:1/-1}
+.f label{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inp{display:flex;align-items:center;background:var(--fill);border-radius:9px;border:1px solid transparent;transition:border-color .15s,background .15s}
+.inp:focus-within{border-color:var(--accent);background:transparent}
+.inp input{flex:1;min-width:0;width:100%;border:0;background:transparent;padding:7px 4px 7px 9px;outline:0;font-variant-numeric:tabular-nums}
+.inp span{padding-right:9px;color:var(--mute);font-size:11.5px;white-space:nowrap}
+.f select,.txt{width:100%;border:1px solid transparent;background:var(--fill);border-radius:9px;padding:7px 9px;outline:0;font-size:12.5px}
+textarea.txt{min-height:70px;resize:vertical}
+.f select:focus,.txt:focus{border-color:var(--accent);background:transparent}
+.f select option{background:var(--card);color:var(--tx)}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{flex:1;min-width:max-content;padding:5px 8px;border-radius:7px;font-size:12px;font-weight:550;color:var(--sub);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:12.5px;cursor:pointer;user-select:none;grid-column:1/-1}
+.chk input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+/* ---------- DASAR: kotak hasil ---------- */
+.res{margin-top:12px;border-radius:14px;background:var(--res);border:1px solid var(--res-b);padding:12px}
+.res h3{margin:0 0 8px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--res-t);display:flex;justify-content:space-between;gap:8px}
+.big{font-size:26px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.big small{font-size:13px;font-weight:600;color:var(--sub);margin-left:3px}
+.r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--res-b)}.r:first-child{border-top:0;padding-top:2px}
+.r .rn{flex:1;min-width:0}.r .rn b{display:block;font-size:12.5px;font-weight:600;word-break:break-word}.r .rn small{display:block;font-size:11px;color:var(--sub)}
+.r .rq{text-align:right;flex:none;font-variant-numeric:tabular-nums}.r .rq b{font-size:17px;font-weight:700}.r .rq span{font-size:11.5px;color:var(--sub);margin-left:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{font-size:11px;padding:4px 8px;border-radius:999px;background:var(--fill);color:var(--sub)}.chip b{color:var(--tx);font-weight:600}
+.warn{margin-top:8px;font-size:11.5px;color:var(--warn)}
+.empty{color:var(--sub);font-size:12px;padding:6px 0}
+/* ---------- DASAR: daftar item ---------- */
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}.list .it:first-child{border-top:0}
+.it .itx{flex:1;min-width:0}.it .itx b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .itx small{display:block;font-size:11px;color:var(--mute)}
+/* ---------- DASAR: lembar konfirmasi (pengganti confirm/prompt) ---------- */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .2s}
+.sheet .box{width:100%;max-width:420px;margin:10px;border-radius:16px;background:var(--card);padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.sheet h4{margin:0 0 10px;font-size:14px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(20px);opacity:0}}
+.view{animation:vin .28s cubic-bezier(.2,.8,.2,1)}@keyframes vin{from{opacity:0;transform:translateX(10px)}}
+.foot{margin-top:16px;text-align:center;color:var(--mute);font-size:10.5px;line-height:1.5}
+/* ---------- DASAR: responsif (ikuti lebar panel) ---------- */
+@media (max-width:340px){body{padding:0 10px 14px}.top{margin:0 -10px;padding-left:10px;padding-right:10px}.cats{grid-template-columns:1fr}.big{font-size:22px}}
+@media (min-width:560px){.cats{grid-template-columns:repeat(3,1fr)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.layout .res{margin-top:0;position:sticky;top:56px}}
+@media (min-width:860px){.cats{grid-template-columns:repeat(4,1fr)}}
+
+/* ================================================================
+   KHUSUS ALAT — tambahkan gaya Anda di sini (pakai var(--...) di atas)
+   ================================================================ */
+/* ---------- Tetris Retro: warna UI lewat var(--...) ---------- */
+.tt-stage{position:relative;overflow:hidden;border-radius:14px}
+.tt-cv{display:block;width:100%;border-radius:14px;border:1px solid var(--line);touch-action:none}
+.tt-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.tt-over{text-align:center;padding:14px 8px 6px}
+.tt-over .ic{font-size:52px;line-height:1;display:block}
+.tt-over h2{margin:8px 0 2px;font-size:21px;letter-spacing:-.3px}
+.tt-over p{margin:0;color:var(--sub);font-size:12px}
+.tt-rec{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;background:var(--fill);color:var(--warn);font-size:12px;font-weight:700}
+.tt-how{margin:0;padding:0}
+.tt-how li{list-style:none;padding:7px 0;border-top:1px solid var(--line);font-size:12.5px;line-height:1.45}
+.tt-how li:first-child{border-top:0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+  /* ================================================================
+     DASAR: jembatan ke Slide Bar (window.SBX).
+     Saat dibuka langsung di browser untuk uji coba, dipakai cadangan
+     localStorage supaya alat tetap jalan.
+     ================================================================ */
+  const api = window.SBX || {
+    get: async (k) => { try { return JSON.parse(localStorage.getItem("dev:" + k)); } catch (_) { return null; } },
+    set: async (k, v) => localStorage.setItem("dev:" + k, JSON.stringify(v)),
+    toast: async (t) => console.log("[toast]", t),
+    copy: async (t) => navigator.clipboard && navigator.clipboard.writeText(t),
+    pdf: async (doc) => { console.log("[pdf]", doc); return "Laporan.pdf"; },
+    open: async () => {}, reveal: async () => {}, info: async () => ({ version: "dev" }), onTheme: () => {},
+  };
+  if (!window.SBX && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.mode = "dark";
+  if (!document.documentElement.dataset.mode) document.documentElement.dataset.mode = "light";
+
+  /* ---------- DASAR: bantuan ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  // Angka gaya Indonesia: "2,5" dan "1.250" sama-sama terbaca benar
+  function num(s) {
+    let t = String(s ?? "").trim().replace(/\s/g, "");
+    if (!t) return 0;
+    if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+    else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+    const v = parseFloat(t);
+    return isFinite(v) ? v : 0;
+  }
+  const fmt = (n, d = 2) => Number(n || 0).toLocaleString("id-ID", { maximumFractionDigits: d });
+  const app = $("#app");
+
+  function top(title, back, extra) {
+    return `<div class="top">${back ? `<button class="back" data-act="back" title="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>` : ""}<h1>${esc(title)}</h1>${extra || ""}</div>`;
+  }
+  // Lembar konfirmasi/isian (window.confirm & prompt TIDAK bisa dipakai di Slide Bar)
+  function sheet(title, body, okLabel, onOk, danger) {
+    const s = document.createElement("div");
+    s.className = "sheet";
+    s.innerHTML = `<div class="box"><h4>${esc(title)}</h4>${body}<div class="acts" style="margin-bottom:0"><button class="pill" data-x="no">Batal</button><button class="pill ${danger ? "danger" : "pri"}" data-x="ok">${esc(okLabel)}</button></div></div>`;
+    document.body.append(s);
+    s.addEventListener("click", (e) => {
+      if (e.target === s || e.target.dataset.x === "no") s.remove();
+      if (e.target.dataset.x === "ok") (onOk(), s.remove());
+    });
+  }
+
+  /* ================================================================
+     ISI ALAT — TETRIS RETRO
+     Tetris klasik: 7-bag, ghost, hold, wall kick, lima tema otomatis.
+     Mode Solo atau Duel lawan Si Budi AI (kirim serangan sampah).
+     Rekor tersimpan lewat api.get/set.
+     ================================================================ */
+
+  const FONT = '"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif';
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const sv = (k, v) => Promise.resolve(api.set(k, v)).catch(() => {}); // simpan tanpa membuat game rusak
+  const COLS = 10, ROWS = 20, LOCK_DELAY = 500;
+  const STEP = 1000 / 60; // game dijalankan dengan langkah tetap 60 kali per detik
+
+  // Warna tema adalah bagian dari dunia game (digambar di kanvas)
+  const THEMES = [
+    { name: "ARCADE", ic: "🕹️", bg1: "#181038", bg2: "#090b12", bar: "rgba(10,14,28,0.92)", border: "#38bdf8", accent: "#38bdf8", text: "#f8fafc", muted: "#94a3b8", board: "#04060d", grid: "rgba(56,189,248,0.11)", glow: "rgba(56,189,248,0.4)" },
+    { name: "GAMEBOY", ic: "🟢", bg1: "#2b3e1f", bg2: "#1a2612", bar: "rgba(20,31,14,0.92)", border: "#9bbc0f", accent: "#9bbc0f", text: "#e4f78c", muted: "#8bac0f", board: "#0f260c", grid: "rgba(155,188,15,0.18)", glow: "rgba(155,188,15,0.35)" },
+    { name: "FROST", ic: "❄️", bg1: "#0b3c61", bg2: "#04192c", bar: "rgba(5,25,45,0.92)", border: "#7dd3fc", accent: "#7dd3fc", text: "#f0f9ff", muted: "#bae6fd", board: "#02101f", grid: "rgba(186,230,253,0.14)", glow: "rgba(125,211,252,0.42)" },
+    { name: "LAVA", ic: "🌋", bg1: "#4a120a", bg2: "#1e0504", bar: "rgba(30,8,6,0.92)", border: "#fb923c", accent: "#f97316", text: "#fff7ed", muted: "#fdba74", board: "#120302", grid: "rgba(251,146,60,0.14)", glow: "rgba(249,115,22,0.42)" },
+    { name: "CYBER", ic: "💜", bg1: "#280740", bg2: "#0f031e", bar: "rgba(18,5,34,0.92)", border: "#e879f9", accent: "#22d3ee", text: "#fdf4ff", muted: "#f0abfc", board: "#070110", grid: "rgba(232,121,249,0.15)", glow: "rgba(232,121,249,0.45)" },
+  ];
+  const COLORS = { I: "#22d3ee", O: "#facc15", T: "#c084fc", S: "#4ade80", Z: "#f87171", J: "#60a5fa", L: "#fb923c", G: "#64748b" };
+  const SHAPES = {
+    I: [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
+    O: [[1, 1], [1, 1]],
+    T: [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
+    S: [[0, 1, 1], [1, 1, 0], [0, 0, 0]],
+    Z: [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
+    J: [[1, 0, 0], [1, 1, 1], [0, 0, 0]],
+    L: [[0, 0, 1], [1, 1, 1], [0, 0, 0]],
+  };
+  const KEYS = ["I", "O", "T", "S", "Z", "J", "L"];
+  const AI_LINES = {
+    start: ["Gaskan!", "Siap duel!", "Awas ya!"],
+    clear: ["Mantap!", "Sikat!", "Rapi bos!"],
+    tetris: ["TETRIS!!", "Wih gila!", "Kena kau!"],
+    attack: ["Terima ini!", "Naik nih!", "Bonus tuh!"],
+    hurt: ["Waduh!", "Sempit!", "Ampun bos!"],
+  };
+  const MODES = {
+    solo: { n: "Solo", ket: "Main sendiri, kejar skor setinggi mungkin. Level naik tiap 6 baris." },
+    duel: { n: "Duel AI", ket: "Adu cepat lawan Si Budi AI. Hapus 2 baris atau lebih untuk mengirim sampah ke lawan." },
+  };
+
+  /* ---------- Data & status ---------- */
+  let st = { view: "home", mode: "solo", res: null };
+  let hi = { solo: 0, duel: 0, menang: 0 };
+  let snd = true;
+
+  async function load() {
+    const h = await api.get("hi");
+    if (h && typeof h === "object") ["solo", "duel", "menang"].forEach((k) => { const v = Number(h[k]); if (isFinite(v) && v > 0) hi[k] = Math.floor(v); });
+    snd = (await api.get("snd")) !== false;
+  }
+
+  /* ---------- Variabel permainan ---------- */
+  let cv = null, ctx = null, W = 0, H = 0, dpr = 1, hu = 1, LAY = null;
+  let gameState = "menu", paused = false, raf = 0, lastT = 0, acc = 0;
+  let gmode = "solo", p1 = null, ai = null, aiTarget = null, aiTimer = 0;
+  let themeIdx = 0, banner = null, bubble = null, shakeT = 0, overT = 0, pending = null;
+  const kh = { left: false, right: false, down: false }; // dari papan ketik
+  const th = { left: false, right: false, down: false }; // dari tombol sentuh
+  let dasT = 0, arrT = 0, sdT = 0;
+  let touch = {}, pressed = {};
+
+  /* ---------- Suara (Web Audio, aman bila diblokir) ---------- */
+  let ac = null;
+  function initAudio() {
+    try {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      if (!ac) ac = new C();
+      if (ac.state === "suspended") ac.resume().catch(() => {});
+    } catch (_) {}
+  }
+  function tone(wave, f0, f1, dur, vol, exp) {
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    o.type = wave;
+    o.frequency.setValueAtTime(f0, t);
+    if (f1) exp ? o.frequency.exponentialRampToValueAtTime(f1, t + dur) : o.frequency.linearRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur + 0.02);
+    o.start(t); o.stop(t + dur + 0.02);
+    return o;
+  }
+  function playSound(type) {
+    if (!snd || !ac) return;
+    try {
+      const seq = (o, list) => list.forEach((f, i) => o.frequency.setValueAtTime(f, ac.currentTime + i * (type === "level" ? 0.07 : 0.05)));
+      if (type === "move") tone("square", 220, 0, 0.04, 0.025);
+      else if (type === "rot") tone("triangle", 420, 640, 0.05, 0.04, true);
+      else if (type === "drop") tone("square", 170, 65, 0.07, 0.06, true);
+      else if (type === "lock") tone("triangle", 125, 0, 0.045, 0.035);
+      else if (type === "clear") seq(tone("square", 440, 0, 0.28, 0.07), [440, 554, 659, 880]);
+      else if (type === "garbage") tone("sawtooth", 150, 90, 0.14, 0.055);
+      else if (type === "level") seq(tone("triangle", 523, 0, 0.36, 0.075), [523, 659, 784, 1046]);
+      else if (type === "over") tone("sawtooth", 280, 55, 0.5, 0.08, true);
+    } catch (_) {}
+  }
+
+  /* ---------- Papan & balok ---------- */
+  const emptyBoard = () => Array.from({ length: ROWS }, () => new Array(COLS).fill(null));
+  const cloneMat = (m) => m.map((row) => row.slice());
+  function rotateMat(m, dir) {
+    const n = m.length, out = Array.from({ length: n }, () => new Array(n).fill(0));
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      if (dir >= 0) out[c][n - 1 - r] = m[r][c]; else out[n - 1 - c][r] = m[r][c];
+    }
+    return out;
+  }
+  function collides(board, mat, x, y) {
+    for (let r = 0; r < mat.length; r++) for (let c = 0; c < mat[r].length; c++) {
+      if (!mat[r][c]) continue;
+      const nx = x + c, ny = y + r;
+      if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+      if (ny >= 0 && board[ny][nx] !== null) return true;
+    }
+    return false;
+  }
+  function merge(board, pc) {
+    for (let r = 0; r < pc.matrix.length; r++) for (let c = 0; c < pc.matrix[r].length; c++) {
+      if (!pc.matrix[r][c]) continue;
+      const nx = pc.x + c, ny = pc.y + r;
+      if (ny >= 0 && ny < ROWS && nx >= 0 && nx < COLS) board[ny][nx] = pc.color;
+    }
+  }
+  function fillBag(s) {
+    const bag = KEYS.slice();
+    for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+    bag.forEach((k) => s.bag.push(k));
+  }
+  function pullNext(s) { if (s.bag.length < 4) fillBag(s); return s.bag.shift(); }
+  function makePiece(type) {
+    const mat = cloneMat(SHAPES[type]);
+    return { type, matrix: mat, color: COLORS[type], x: Math.floor((COLS - mat[0].length) / 2), y: 0 };
+  }
+  function newState() {
+    const s = { board: emptyBoard(), bag: [], piece: null, nextQueue: [], holdType: null, canHold: true, score: 0, lines: 0, level: 1, combo: -1, dropTimer: 0, lockTimer: 0, pendingGarbage: 0, particles: [], floats: [], alive: true };
+    fillBag(s);
+    s.nextQueue.push(pullNext(s), pullNext(s), pullNext(s));
+    return s;
+  }
+
+  /* ---------- Efek (dalam satuan kotak, supaya ikut ukuran layar) ---------- */
+  const addFloat = (s, x, y, text, color) => s.floats.push({ x, y, text, color, life: 1 });
+  function spawnParticles(s, row) {
+    for (let c = 0; c < COLS; c++) {
+      const col = s.board[row][c] || "#38bdf8";
+      for (let i = 0; i < 3; i++) s.particles.push({ x: c + 0.5, y: row + 0.5, vx: (Math.random() - 0.5) * 0.2, vy: (Math.random() - 0.8) * 0.19, size: (Math.random() * 3 + 2) / 24, color: col, life: 1 });
+    }
+  }
+  function stepFx(s) {
+    for (let i = s.particles.length - 1; i >= 0; i--) {
+      const p = s.particles[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.0067; p.life -= 0.032;
+      if (p.life <= 0) s.particles.splice(i, 1);
+    }
+    for (let i = s.floats.length - 1; i >= 0; i--) {
+      const f = s.floats[i];
+      f.y -= 0.03; f.life -= 0.022;
+      if (f.life <= 0) s.floats.splice(i, 1);
+    }
+  }
+  const shake = () => { shakeT = 12; };
+  function aiSay(pool, emoji) {
+    if (gmode !== "duel") return;
+    bubble = { text: pool[Math.floor(Math.random() * pool.length)], t: 108 };
+    if (emoji) ai.mood = emoji;
+  }
+  function applyTheme(lvl) {
+    const idx = Math.floor((lvl - 1) / 2) % THEMES.length;
+    if (idx !== themeIdx) { themeIdx = idx; banner = { text: "TEMA " + THEMES[idx].name + " " + THEMES[idx].ic, t: 110 }; }
+  }
+
+  function pushGarbage(s, count, isP1) {
+    const hole = Math.floor(Math.random() * COLS);
+    for (let i = 0; i < count; i++) {
+      s.board.shift();
+      const row = new Array(COLS).fill(COLORS.G);
+      row[hole] = null;
+      s.board.push(row);
+    }
+    if (isP1) { playSound("garbage"); shake(); addFloat(s, COLS / 2, ROWS * 0.65, "+" + count + " SAMPAH!", "#f87171"); }
+  }
+
+  function clearLines(s, isP1) {
+    const full = [];
+    for (let r = ROWS - 1; r >= 0; r--) if (s.board[r].every((v) => v !== null)) full.push(r);
+    if (full.length) {
+      s.combo++;
+      full.forEach((r) => spawnParticles(s, r));
+      full.sort((a, b) => a - b);
+      full.forEach((r) => { s.board.splice(r, 1); s.board.unshift(new Array(COLS).fill(null)); });
+      const cnt = full.length;
+      const base = [0, 100, 300, 500, 800][cnt] || 1000;
+      const bonus = s.combo > 0 ? s.combo * 50 * s.level : 0;
+      s.score += base * s.level + bonus;
+      s.lines += cnt;
+      const cy = Math.max(2, full[0]);
+      addFloat(s, COLS / 2, cy, ["", "SINGLE", "DOUBLE", "TRIPLE", "TETRIS!"][cnt] || "TETRIS!", cnt === 4 ? "#facc15" : "#38bdf8");
+      if (s.combo >= 1) addFloat(s, COLS / 2, cy + 0.9, "COMBO x" + (s.combo + 1), "#4ade80");
+      const newLvl = Math.floor(s.lines / 6) + 1;
+      if (isP1) {
+        playSound("clear"); shake();
+        if (newLvl > s.level) { s.level = newLvl; playSound("level"); applyTheme(s.level); }
+        if (gmode === "duel" && cnt >= 2) { ai.pendingGarbage += cnt === 2 ? 1 : cnt === 3 ? 2 : 4; aiSay(AI_LINES.hurt, "😰"); }
+      } else {
+        s.level = newLvl;
+        if (cnt >= 4) aiSay(AI_LINES.tetris, "🤩");
+        else if (cnt >= 2) { p1.pendingGarbage += cnt === 2 ? 1 : 2; aiSay(AI_LINES.attack, "😈"); }
+        else aiSay(AI_LINES.clear, "😎");
+      }
+    } else {
+      s.combo = -1;
+      if (s.pendingGarbage > 0) {
+        const g = Math.min(4, s.pendingGarbage);
+        s.pendingGarbage -= g;
+        pushGarbage(s, g, isP1);
+      }
+    }
+  }
+
+  function spawnPiece(s, isP1) {
+    const t = s.nextQueue.shift();
+    s.nextQueue.push(pullNext(s));
+    s.piece = makePiece(t);
+    s.canHold = true;
+    s.lockTimer = 0;
+    if (collides(s.board, s.piece.matrix, s.piece.x, s.piece.y)) {
+      s.alive = false;
+      if (isP1) endGame("lose"); else if (gmode === "duel") endGame("win");
+    }
+  }
+  function lockPiece(s, isP1) {
+    merge(s.board, s.piece);
+    if (isP1) playSound("lock");
+    clearLines(s, isP1);
+    spawnPiece(s, isP1);
+  }
+
+  /* ---------- Kontrol pemain ---------- */
+  const canAct = () => gameState === "playing" && !paused && p1 && p1.alive && p1.piece;
+  function moveP1(dx) {
+    if (!canAct()) return;
+    if (!collides(p1.board, p1.piece.matrix, p1.piece.x + dx, p1.piece.y)) { p1.piece.x += dx; p1.lockTimer = 0; playSound("move"); }
+  }
+  function rotateP1(dir) {
+    if (!canAct()) return;
+    const rm = rotateMat(p1.piece.matrix, dir);
+    for (const k of [0, -1, 1, -2, 2]) {
+      if (!collides(p1.board, rm, p1.piece.x + k, p1.piece.y)) { p1.piece.matrix = rm; p1.piece.x += k; p1.lockTimer = 0; playSound("rot"); return; }
+    }
+  }
+  function softDropP1() {
+    if (!canAct()) return;
+    if (!collides(p1.board, p1.piece.matrix, p1.piece.x, p1.piece.y + 1)) { p1.piece.y++; p1.score += 1; p1.dropTimer = 0; }
+  }
+  function hardDropP1() {
+    if (!canAct()) return;
+    let n = 0;
+    while (!collides(p1.board, p1.piece.matrix, p1.piece.x, p1.piece.y + 1)) { p1.piece.y++; n++; }
+    p1.score += n * 2;
+    playSound("drop"); shake();
+    lockPiece(p1, true);
+  }
+  function holdP1() {
+    if (!canAct() || !p1.canHold) return;
+    const cur = p1.piece.type;
+    if (p1.holdType === null) { p1.holdType = cur; spawnPiece(p1, true); }
+    else { const sw = p1.holdType; p1.holdType = cur; p1.piece = makePiece(sw); }
+    p1.canHold = false; p1.lockTimer = 0;
+    playSound("rot");
+  }
+
+  /* ---------- Si Budi AI ---------- */
+  function evalBoard(b) {
+    let lines = 0, holes = 0, agg = 0, bump = 0;
+    const h = new Array(COLS).fill(0);
+    for (let r = 0; r < ROWS; r++) if (b[r].every((v) => v !== null)) lines++;
+    for (let c = 0; c < COLS; c++) {
+      let seen = false;
+      for (let r = 0; r < ROWS; r++) {
+        if (b[r][c] !== null) { if (!seen) { h[c] = ROWS - r; agg += h[c]; seen = true; } }
+        else if (seen) holes++;
+      }
+    }
+    for (let c = 0; c < COLS - 1; c++) bump += Math.abs(h[c] - h[c + 1]);
+    return lines * 7.6 - agg * 0.51 - holes * 3.6 - bump * 0.18;
+  }
+  function pickAiTarget() {
+    if (!ai.piece) return null;
+    let best = -1e9, choice = { x: ai.piece.x, rot: 0 }, m = cloneMat(ai.piece.matrix);
+    for (let rot = 0; rot < 4; rot++) {
+      for (let x = -2; x < COLS + 1; x++) {
+        if (collides(ai.board, m, x, 0)) continue;
+        let y = 0;
+        while (!collides(ai.board, m, x, y + 1)) y++;
+        const tmp = ai.board.map((rw) => rw.slice());
+        for (let r = 0; r < m.length; r++) for (let c = 0; c < m[r].length; c++) {
+          if (m[r][c] && y + r >= 0 && y + r < ROWS && x + c >= 0 && x + c < COLS) tmp[y + r][x + c] = ai.piece.color;
+        }
+        const sc = evalBoard(tmp) + Math.random() * 0.25;
+        if (sc > best) { best = sc; choice = { x, rot }; }
+      }
+      m = rotateMat(m, 1);
+    }
+    return choice;
+  }
+  function updateAI(dt) {
+    if (gmode !== "duel" || !ai.alive || !ai.piece) return;
+    if (!aiTarget) aiTarget = pickAiTarget();
+    aiTimer += dt;
+    const step = Math.max(95, 220 - ai.level * 12);
+    if (aiTimer < step) return;
+    aiTimer = 0;
+    if (aiTarget.rot > 0) {
+      const rm = rotateMat(ai.piece.matrix, 1);
+      if (!collides(ai.board, rm, ai.piece.x, ai.piece.y)) ai.piece.matrix = rm;
+      aiTarget.rot--;
+    } else if (ai.piece.x < aiTarget.x && !collides(ai.board, ai.piece.matrix, ai.piece.x + 1, ai.piece.y)) ai.piece.x++;
+    else if (ai.piece.x > aiTarget.x && !collides(ai.board, ai.piece.matrix, ai.piece.x - 1, ai.piece.y)) ai.piece.x--;
+    else if (!collides(ai.board, ai.piece.matrix, ai.piece.x, ai.piece.y + 1)) ai.piece.y++;
+    else { lockPiece(ai, false); aiTarget = null; }
+  }
+
+  /* ---------- Alur permainan ---------- */
+  function startGame() {
+    initAudio();
+    gmode = st.mode;
+    p1 = newState(); ai = newState(); ai.mood = "😎";
+    aiTarget = null; aiTimer = 0; themeIdx = 0; banner = null; bubble = null; shakeT = 0; pending = null;
+    kh.left = kh.right = kh.down = false; th.left = th.right = th.down = false;
+    dasT = arrT = sdT = 0; touch = {}; pressed = {};
+    paused = false;
+    st.view = "game"; st.res = null;
+    renderGame();
+    gameState = "playing";
+    spawnPiece(p1, true);
+    if (gmode === "duel") { spawnPiece(ai, false); aiSay(AI_LINES.start, "😎"); }
+    startLoop();
+  }
+  function stopLoop() { if (raf) cancelAnimationFrame(raf); raf = 0; lastT = 0; acc = 0; }
+  function startLoop() { stopLoop(); raf = requestAnimationFrame(frame); }
+  function frame(t) {
+    raf = requestAnimationFrame(frame);
+    if (!lastT) lastT = t;
+    const dt = Math.min(100, t - lastT);
+    lastT = t;
+    if (!paused) {
+      acc += dt;
+      let n = 0;
+      while (acc >= STEP && n < 5) { update(); acc -= STEP; n++; }
+      if (n === 5) acc = 0;
+    }
+    draw();
+  }
+  function endGame(result) {
+    if (gameState !== "playing") return;
+    gameState = "over"; overT = 48; pending = result;
+    playSound("over"); shake();
+  }
+  function showResult() {
+    const r = pending, key = gmode;
+    const rec = p1.score > hi[key];
+    if (rec) hi[key] = p1.score;
+    if (gmode === "duel" && r === "win") hi.menang++;
+    sv("hi", hi);
+    st.res = { mode: gmode, win: r === "win", score: p1.score, aiScore: ai.score, lines: p1.lines, level: p1.level, rec, best: hi[key], tema: THEMES[themeIdx] };
+    stopLoop();
+    st.view = "over";
+    render();
+    if (rec && p1.score > 0) api.toast("Rekor baru!");
+  }
+  function leaveGame() { gameState = "menu"; stopLoop(); st.view = "home"; render(); }
+
+  function update() {
+    if (shakeT > 0) shakeT--;
+    if (banner && --banner.t <= 0) banner = null;
+    if (bubble && --bubble.t <= 0) bubble = null;
+    stepFx(p1);
+    if (gmode === "duel") stepFx(ai);
+    if (gameState === "over") { if (--overT <= 0 && st.view === "game") showResult(); return; }
+    if (gameState !== "playing") return;
+    const L = kh.left || th.left, R = kh.right || th.right, D = kh.down || th.down;
+    if (L !== R) {
+      dasT += STEP;
+      if (dasT >= 150) { arrT += STEP; if (arrT >= 42) { arrT = 0; moveP1(L ? -1 : 1); } }
+    } else { dasT = 0; arrT = 0; }
+    if (D) { sdT += STEP; if (sdT >= 55) { sdT = 0; softDropP1(); } } else sdT = 0;
+    const interval = Math.max(95, 760 - (p1.level - 1) * 65);
+    if (p1.piece && p1.alive) {
+      if (!collides(p1.board, p1.piece.matrix, p1.piece.x, p1.piece.y + 1)) {
+        p1.lockTimer = 0;
+        p1.dropTimer += STEP;
+        if (p1.dropTimer >= interval) { p1.dropTimer = 0; p1.piece.y++; }
+      } else {
+        p1.lockTimer += STEP;
+        if (p1.lockTimer >= LOCK_DELAY) lockPiece(p1, true);
+      }
+    }
+    if (gameState === "playing") updateAI(STEP);
+  }
+
+  /* ---------- Tata letak kanvas ---------- */
+  function fitCanvas() {
+    if (!cv || !cv.parentElement) return;
+    const tb = $(".top");
+    const nw = Math.max(260, Math.round(cv.parentElement.clientWidth));
+    const nh = Math.max(340, Math.round(window.innerHeight - (tb ? tb.offsetHeight : 50) - 24));
+    if (nw === W && nh === H) return; // tidak berubah: jangan menyentuh kanvas (mencegah loop ResizeObserver)
+    W = nw; H = nh;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    cv.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    hu = clamp(W / 400, 0.8, 1.15);
+    LAY = layout();
+  }
+
+  function layout() {
+    const pad = Math.round(6 * hu);
+    const hudH = Math.round(clamp(50 * hu, 48, 58));
+    const ib = 40; // tombol ikon: sentuhan minimal 40 px
+    const ms = clamp(Math.floor(W / 48), 5, 9);
+    const sw = clamp(Math.round(W * 0.19), 54, 96);
+    const slotW = 4 * ms + 6, boxH = 2 * ms + 10;
+    const iy = Math.round((hudH - ib) / 2);
+    const pause = { x: W - pad - ib, y: iy, w: ib, h: ib };
+    const sndB = { x: pause.x - 4 - ib, y: iy, w: ib, h: ib };
+    const hold = { x: pad + sw + 4, y: Math.round((hudH - boxH) / 2) + 4, w: slotW, h: boxH };
+    const nx = hold.x + slotW + 6;
+    const nNext = sndB.x - 6 - nx >= slotW * 3 ? 3 : 2;
+    const next = { x: nx, y: hold.y, w: slotW * nNext, h: boxH, n: nNext };
+    const bh = Math.round(clamp(50 * hu, 46, 58));
+    const cy = H - bh - pad;
+    const gap = 4, n = 6, bw = (W - pad * 2 - gap * (n - 1)) / n;
+    const ids = ["left", "rot", "down", "right", "drop", "hold"], lab = ["◀", "↻", "▼", "▶", "DROP", "HOLD"];
+    const btns = ids.map((id, i) => ({ id, label: lab[i], x: pad + i * (bw + gap), y: cy, w: bw, h: bh }));
+    const play = { x: 0, y: hudH + 4, w: W, h: cy - hudH - 10 };
+    const bd = {};
+    if (gmode === "duel") {
+      const tagH = 18, g2 = 8, availH = play.h - tagH;
+      const bs = Math.max(8, Math.floor(Math.min((W - pad * 2 - g2) / (COLS * 2), (availH - 2) / ROWS)));
+      const total = bs * COLS * 2 + g2, x0 = Math.round((W - total) / 2), by = Math.round(play.y + tagH + (availH - bs * ROWS) / 2);
+      bd.p1 = { x: x0, y: by, bs };
+      bd.ai = { x: x0 + bs * COLS + g2, y: by, bs };
+    } else {
+      const bs = Math.max(8, Math.floor(Math.min((W - pad * 2) / COLS, (play.h - 4) / ROWS)));
+      bd.p1 = { x: Math.round((W - bs * COLS) / 2), y: Math.round(play.y + (play.h - bs * ROWS) / 2), bs };
+    }
+    return { pad, hudH, ms, sw, slotW, boxH, pause, snd: sndB, hold, next, btns, play, bd };
+  }
+
+  /* ---------- Menggambar ---------- */
+  function rr(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function drawBlock(x, y, size, color, ghost) {
+    const px = x * size, py = y * size;
+    if (ghost) {
+      ctx.save(); ctx.strokeStyle = color; ctx.globalAlpha = 0.36; ctx.lineWidth = 1.6;
+      ctx.strokeRect(px + 2, py + 2, size - 4, size - 4); ctx.restore();
+      return;
+    }
+    const e = Math.max(2, size * 0.14);
+    ctx.fillStyle = color; ctx.fillRect(px + 1, py + 1, size - 2, size - 2);
+    ctx.fillStyle = "rgba(255,255,255,0.3)";
+    ctx.fillRect(px + 1, py + 1, size - 2, e); ctx.fillRect(px + 1, py + 1, e, size - 2);
+    ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.fillRect(px + 1, py + size - e - 1, size - 2, e);
+  }
+  function drawMini(type, bx, by, bw, bh, ms) {
+    if (!type) return;
+    const m = SHAPES[type];
+    let r0 = 9, r1 = -1, c0 = 9, c1 = -1;
+    m.forEach((row, r) => row.forEach((v, c) => { if (v) { r0 = Math.min(r0, r); r1 = Math.max(r1, r); c0 = Math.min(c0, c); c1 = Math.max(c1, c); } }));
+    const w = (c1 - c0 + 1) * ms, h = (r1 - r0 + 1) * ms;
+    const ox = bx + (bw - w) / 2, oy = by + (bh - h) / 2;
+    ctx.fillStyle = COLORS[type];
+    m.forEach((row, r) => row.forEach((v, c) => { if (v) ctx.fillRect(ox + (c - c0) * ms + 0.5, oy + (r - r0) * ms + 0.5, ms - 1, ms - 1); }));
+  }
+
+  function drawBoard(s, B, th2, isP1) {
+    const bs = B.bs, w = COLS * bs, h = ROWS * bs;
+    ctx.save();
+    ctx.translate(B.x, B.y);
+    ctx.shadowBlur = 12; ctx.shadowColor = th2.glow; ctx.fillStyle = th2.board;
+    rr(0, 0, w, h, 4); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.save();
+    rr(0, 0, w, h, 4); ctx.clip();
+    ctx.strokeStyle = th2.grid; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let c = 1; c < COLS; c++) { ctx.moveTo(c * bs + 0.5, 0); ctx.lineTo(c * bs + 0.5, h); }
+    for (let r = 1; r < ROWS; r++) { ctx.moveTo(0, r * bs + 0.5); ctx.lineTo(w, r * bs + 0.5); }
+    ctx.stroke();
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (s.board[r][c]) drawBlock(c, r, bs, s.board[r][c], false);
+    if (s.piece && s.alive) {
+      let gy = s.piece.y;
+      while (!collides(s.board, s.piece.matrix, s.piece.x, gy + 1)) gy++;
+      s.piece.matrix.forEach((row, r) => row.forEach((v, c) => {
+        if (!v) return;
+        drawBlock(s.piece.x + c, gy + r, bs, s.piece.color, true);
+        drawBlock(s.piece.x + c, s.piece.y + r, bs, s.piece.color, false);
+      }));
+    }
+    s.particles.forEach((p) => { ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color; const z = Math.max(2, p.size * bs); ctx.fillRect(p.x * bs, p.y * bs, z, z); });
+    ctx.globalAlpha = 1;
+    s.floats.forEach((f) => {
+      ctx.globalAlpha = Math.max(0, f.life);
+      ctx.font = "900 " + Math.max(10, Math.floor(bs * 0.55)) + "px " + FONT;
+      ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = f.color; ctx.fillText(f.text, f.x * bs, f.y * bs);
+    });
+    ctx.globalAlpha = 1;
+    if (!s.alive) { ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.fillRect(0, 0, w, h); }
+    ctx.restore();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = th2.border;
+    rr(0, 0, w, h, 4); ctx.stroke();
+    ctx.restore();
+  }
+
+  function iconBtn(r, label, th2, on) {
+    rr(r.x, r.y, r.w, r.h, 8);
+    ctx.fillStyle = on ? th2.accent : "rgba(255,255,255,0.08)"; ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = th2.border; ctx.stroke();
+    ctx.fillStyle = on ? "#050812" : th2.text;
+    if (label === "||") { // ikon jeda digambar sendiri (glyph ⏸ tidak ada di semua font)
+      const bw2 = Math.round(r.w * 0.11), bh2 = Math.round(r.h * 0.38), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+      rr(cx - bw2 * 1.7, cy - bh2 / 2, bw2, bh2, 2); ctx.fill();
+      rr(cx + bw2 * 0.7, cy - bh2 / 2, bw2, bh2, 2); ctx.fill();
+      return;
+    }
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = "800 " + Math.round(Math.min(r.h * 0.4, r.w * (label.length > 1 ? 0.3 : 0.5))) + "px " + FONT;
+    ctx.fillText(label, r.x + r.w / 2, r.y + r.h / 2 + 1);
+  }
+
+  function drawHUD(th2, Lt) {
+    ctx.fillStyle = th2.bar; ctx.fillRect(0, 0, W, Lt.hudH);
+    ctx.fillStyle = th2.border; ctx.fillRect(0, Lt.hudH - 1, W, 1.5);
+    const lf = Math.round(clamp(9 * hu, 8, 10)), vf = Math.round(clamp(15 * hu, 12, 17));
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+    const stat = (label, val, y) => {
+      ctx.font = "800 " + lf + "px " + FONT; ctx.fillStyle = th2.muted; ctx.fillText(label, Lt.pad + 2, y);
+      const lw = ctx.measureText(label + " ").width;
+      ctx.font = "800 " + vf + "px " + FONT; ctx.fillStyle = th2.accent;
+      let t = String(val);
+      while (t.length > 1 && lw + ctx.measureText(t).width > Lt.sw) t = t.slice(0, -1);
+      ctx.fillText(t, Lt.pad + 2 + lw, y);
+    };
+    stat("SKOR", p1.score, Lt.hudH / 2 - 2);
+    stat("LV", p1.level, Lt.hudH / 2 + vf + 1);
+    // hold & next
+    ctx.font = "800 7px " + FONT; ctx.fillStyle = th2.muted; ctx.textAlign = "left";
+    ctx.fillText("HOLD", Lt.hold.x + 1, Lt.hold.y - 3);
+    ctx.fillText("NEXT", Lt.next.x + 1, Lt.next.y - 3);
+    [Lt.hold, Lt.next].forEach((b) => { rr(b.x, b.y, b.w, b.h, 5); ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = th2.border; ctx.stroke(); });
+    if (p1.holdType) drawMini(p1.holdType, Lt.hold.x, Lt.hold.y, Lt.hold.w, Lt.hold.h, Lt.ms);
+    for (let i = 0; i < Lt.next.n; i++) drawMini(p1.nextQueue[i], Lt.next.x + i * Lt.slotW, Lt.next.y, Lt.slotW, Lt.next.h, Lt.ms);
+    iconBtn(Lt.snd, snd ? "🔊" : "🔇", th2, false);
+    iconBtn(Lt.pause, paused ? "▶" : "||", th2, false);
+  }
+
+  function draw() {
+    if (!ctx || !LAY || !p1) return;
+    const th2 = THEMES[themeIdx], Lt = LAY;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, th2.bg1); g.addColorStop(1, th2.bg2);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    if (shakeT > 0) { const a = (shakeT / 12) * 3; ctx.translate((Math.random() - 0.5) * 2 * a, (Math.random() - 0.5) * 2 * a); }
+    drawBoard(p1, Lt.bd.p1, th2, true);
+    if (gmode === "duel") {
+      drawBoard(ai, Lt.bd.ai, th2, false);
+      const tf = Math.max(10, Math.round(11 * hu));
+      ctx.font = "800 " + tf + "px " + FONT; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+      ctx.fillStyle = th2.accent; ctx.fillText("KAMU", Lt.bd.p1.x + 2, Lt.bd.p1.y - 5);
+      ctx.fillStyle = "#fbbf24"; ctx.fillText(ai.mood + " Si Budi AI " + ai.score, Lt.bd.ai.x + 2, Lt.bd.ai.y - 5);
+      if (bubble) {
+        const a = Math.min(1, bubble.t / 18);
+        ctx.globalAlpha = a;
+        ctx.font = "800 " + Math.max(10, Math.round(10 * hu)) + "px " + FONT;
+        const tw = ctx.measureText(bubble.text).width + 16, bx = Lt.bd.ai.x + (COLS * Lt.bd.ai.bs - tw) / 2, byy = Lt.bd.ai.y + 8;
+        rr(bx, byy, tw, 20, 10); ctx.fillStyle = "#ffffff"; ctx.fill();
+        ctx.fillStyle = "#0f172a"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(bubble.text, bx + tw / 2, byy + 11);
+        ctx.globalAlpha = 1;
+      }
+    }
+    ctx.restore();
+    drawHUD(th2, Lt);
+    Lt.btns.forEach((b) => iconBtn(b, b.label, th2, !!pressed[b.id]));
+    if (banner) {
+      ctx.globalAlpha = Math.min(1, banner.t / 25);
+      ctx.font = "900 " + Math.round(clamp(W * 0.055, 15, 26)) + "px " + FONT;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const bw = ctx.measureText(banner.text).width + 28, by0 = Lt.play.y + Lt.play.h * 0.38;
+      rr(W / 2 - bw / 2, by0 - 20, bw, 40, 20); ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fill();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = th2.border; ctx.stroke();
+      ctx.fillStyle = th2.text; ctx.fillText(banner.text, W / 2, by0 + 1);
+      ctx.globalAlpha = 1;
+    }
+    if (gameState === "over") {
+      ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(0, Lt.hudH, W, H - Lt.hudH);
+      ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = "900 " + Math.round(clamp(W * 0.08, 22, 40)) + "px " + FONT;
+      ctx.fillText(pending === "win" ? "MENANG!" : "GAME OVER", W / 2, Lt.play.y + Lt.play.h / 2);
+    }
+    if (paused) {
+      ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = "900 " + Math.round(clamp(W * 0.08, 22, 40)) + "px " + FONT;
+      ctx.fillText("JEDA", W / 2, H / 2 - 8);
+      ctx.font = "600 " + Math.round(clamp(W * 0.035, 11, 15)) + "px " + FONT;
+      ctx.fillText("Ketuk layar atau tekan P untuk lanjut", W / 2, H / 2 + 22);
+      iconBtn(Lt.pause, "▶", th2, false);
+    }
+  }
+
+  function togglePause() { if (gameState === "playing") { paused = !paused; if (paused) { th.left = th.right = th.down = false; touch = {}; pressed = {}; } } }
+  function toggleSnd() { snd = !snd; sv("snd", snd); if (snd) initAudio(); }
+
+  /* ---------- Layar ---------- */
+  function render() {
+    if (st.view !== "game") stopLoop();
+    if (st.view === "home") renderHome();
+    else if (st.view === "game") renderGame();
+    else renderOver();
+    window.scrollTo(0, 0);
+  }
+
+  function renderHome() {
+    const M = MODES[st.mode];
+    app.innerHTML = `<div class="view">
+      ${top("Tetris Retro", false)}
+      <p class="desc">Susun balok, hapus baris, dan kejar skor. Tampilannya berganti lima tema seiring naiknya level.</p>
+      <div class="card pad">
+        <div class="f wide"><label>Mode main</label><div class="seg">${Object.keys(MODES).map((k) => `<button data-act="mode" data-m="${k}" class="${k === st.mode ? "on" : ""}">${MODES[k].n}</button>`).join("")}</div></div>
+        <p class="hint" style="margin:8px 2px 0">${esc(M.ket)}</p>
+        <div class="chips"><span class="chip">Rekor Solo <b>${fmt(hi.solo, 0)}</b></span><span class="chip">Rekor Duel <b>${fmt(hi.duel, 0)}</b></span><span class="chip">Menang duel <b>${hi.menang}</b></span></div>
+      </div>
+      <div class="acts"><button class="pill pri" data-act="start" style="min-height:48px;font-size:15px">🎮 Mulai main</button></div>
+      <div class="grp">Lima tema</div>
+      <div class="chips" style="margin-top:0">${THEMES.map((t) => `<span class="chip"><i class="tt-dot" style="background:${t.accent}"></i>${esc(t.name)}</span>`).join("")}</div>
+      <div class="grp">Cara main</div>
+      <div class="card pad"><ul class="tt-how">
+        <li>⌨️ <b>PC:</b> panah atau A/D untuk geser, ↑/W/X putar, Z putar balik, ↓/S turun cepat, Spasi jatuhkan, C atau Shift simpan balok, P jeda.</li>
+        <li>📱 <b>HP:</b> pakai deretan tombol di bawah. Tahan ◀ ▶ ▼ untuk bergerak terus.</li>
+        <li>🧱 Balok datang acak dari satu kantong berisi 7 bentuk (7-bag). Garis bayangan menunjukkan tempat jatuhnya.</li>
+        <li>🔥 Hapus beberapa baris sekaligus atau beruntun untuk skor combo. Level naik tiap 6 baris dan temanya berganti.</li>
+        <li>🤖 Mode Duel: hapus 2 baris atau lebih untuk mengirim sampah ke Si Budi AI, dan sebaliknya.</li>
+      </ul></div>
+      <div class="foot">Tetris Retro 1.0.0 · dibuat oleh Al-May Abyan Izzy Burhani</div></div>`;
+  }
+
+  function renderGame() {
+    app.innerHTML = `<div class="view">
+      ${top("Tetris Retro", true)}
+      <div class="tt-stage"><canvas id="cv" class="tt-cv"></canvas></div></div>`;
+    cv = $("#cv");
+    ctx = cv.getContext("2d");
+    W = 0; H = 0;
+    fitCanvas();
+    const pt = (e) => { const r = cv.getBoundingClientRect(); return { x: ((e.clientX - r.left) * W) / r.width, y: ((e.clientY - r.top) * H) / r.height }; };
+    const inR = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+    const release = (pid) => {
+      const id = touch[pid];
+      if (!id) return;
+      delete touch[pid];
+      pressed[id] = Math.max(0, (pressed[id] || 0) - 1);
+      if (!pressed[id]) { delete pressed[id]; if (id === "left" || id === "right" || id === "down") th[id] = false; }
+    };
+    cv.addEventListener("pointerdown", (e) => {
+      initAudio();
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      if (gameState !== "playing") return;
+      const p = pt(e), Lt = LAY;
+      if (inR(p, Lt.pause)) { togglePause(); return; }
+      if (inR(p, Lt.snd)) { toggleSnd(); return; }
+      if (paused) { paused = false; return; }
+      const b = Lt.btns.find((x) => inR(p, x));
+      if (!b) return;
+      touch[e.pointerId] = b.id;
+      pressed[b.id] = (pressed[b.id] || 0) + 1;
+      if (b.id === "left") { th.left = true; dasT = 0; arrT = 0; moveP1(-1); }
+      else if (b.id === "right") { th.right = true; dasT = 0; arrT = 0; moveP1(1); }
+      else if (b.id === "down") { th.down = true; sdT = 0; softDropP1(); }
+      else if (b.id === "rot") rotateP1(1);
+      else if (b.id === "drop") hardDropP1();
+      else if (b.id === "hold") holdP1();
+    });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach((n) => cv.addEventListener(n, (e) => release(e.pointerId)));
+    // ResizeObserver: tunda ke frame berikutnya supaya tidak memicu "loop completed with undelivered notifications"
+    if (window.ResizeObserver) {
+      let pend = 0;
+      new ResizeObserver(() => {
+        if (pend) return;
+        pend = requestAnimationFrame(() => { pend = 0; if (st.view === "game") fitCanvas(); });
+      }).observe(cv.parentElement);
+    }
+  }
+
+  function renderOver() {
+    const r = st.res, duel = r.mode === "duel";
+    const row = (n, v) => `<div class="r"><div class="rn"><b>${n}</b></div><div class="rq"><b>${v}</b></div></div>`;
+    const ic = duel ? (r.win ? "🏆" : "😅") : "💥";
+    const ttl = duel ? (r.win ? "Kamu menang!" : "Kalah duel") : "Permainan selesai";
+    const sub = duel ? (r.win ? "Si Budi AI berhasil dikalahkan" : "Coba lagi dan kirim serangan 2 baris atau lebih") : "Balok menyentuh batas atas";
+    app.innerHTML = `<div class="view">${top(duel ? "Hasil duel" : "Hasil main", true)}
+      <div class="card tt-over"><span class="ic">${ic}</span><h2>${ttl}</h2><p>${sub} · Tema ${esc(r.tema.name)}</p>${r.rec && r.score > 0 ? `<span class="tt-rec">🏆 Rekor baru!</span>` : ""}</div>
+      <div class="res"><h3><span>Ringkasan</span><span>${MODES[r.mode].n}</span></h3>
+        ${row("Skor akhir", fmt(r.score, 0))}${row("Rekor " + MODES[r.mode].n, fmt(r.best, 0))}${row("Level dicapai", r.level)}${row("Baris dihapus", r.lines)}${duel ? row("Skor Si Budi AI", fmt(r.aiScore, 0)) : ""}
+      </div>
+      <div class="acts"><button class="pill pri" data-act="start" style="min-height:46px">Main lagi</button><button class="pill" data-act="back" style="min-height:46px">Menu</button></div></div>`;
+  }
+
+  /* ---------- Peristiwa ---------- */
+  app.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-act]");
+    if (!t) return;
+    switch (t.dataset.act) {
+      case "mode": st.mode = t.dataset.m; renderHome(); break;
+      case "start": startGame(); break;
+      case "back": leaveGame(); break;
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (st.view !== "game") return;
+    const c = e.code;
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(c)) e.preventDefault();
+    if (c === "KeyP") { if (!e.repeat) togglePause(); return; }
+    if (gameState !== "playing" || paused) return;
+    initAudio();
+    if (e.repeat && (c === "ArrowLeft" || c === "ArrowRight" || c === "ArrowDown" || c === "KeyA" || c === "KeyD" || c === "KeyS")) return;
+    if (c === "ArrowLeft" || c === "KeyA") { kh.left = true; dasT = 0; arrT = 0; moveP1(-1); }
+    else if (c === "ArrowRight" || c === "KeyD") { kh.right = true; dasT = 0; arrT = 0; moveP1(1); }
+    else if (c === "ArrowDown" || c === "KeyS") { kh.down = true; sdT = 0; softDropP1(); }
+    else if (c === "ArrowUp" || c === "KeyW" || c === "KeyX") rotateP1(1);
+    else if (c === "KeyZ") rotateP1(-1);
+    else if (c === "Space" && !e.repeat) hardDropP1();
+    else if ((c === "KeyC" || c === "ShiftLeft" || c === "ShiftRight") && !e.repeat) holdP1();
+  });
+  window.addEventListener("keyup", (e) => {
+    if (e.code === "ArrowLeft" || e.code === "KeyA") kh.left = false;
+    if (e.code === "ArrowRight" || e.code === "KeyD") kh.right = false;
+    if (e.code === "ArrowDown" || e.code === "KeyS") kh.down = false;
+  });
+  window.addEventListener("blur", () => {
+    kh.left = kh.right = kh.down = false; th.left = th.right = th.down = false; touch = {}; pressed = {};
+    if (st.view === "game" && gameState === "playing") paused = true;
+  });
+  window.addEventListener("resize", () => { if (st.view === "game") requestAnimationFrame(fitCanvas); });
+
+  load().then(render);
+})();
+</script>
+</body>
+</html>
