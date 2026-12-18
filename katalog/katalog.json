@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-18T06:57:19Z",
+  "updated": "2026-12-18T09:01:02Z",
   "tools": [
     {
       "id": "aset",
@@ -287,6 +287,31 @@
       "file": "tetris-retro/tetris-retro-1.0.0.html",
       "sha256": "7f22ecc62d89c6c913058e5e42d424d73a3fc32e29dd09bbbb77937cd5fc319d",
       "size": 50562
+    },
+    {
+      "id": "ular-matematika",
+      "name": "Ular Matematika",
+      "short": "Ular Mate",
+      "subtitle": "Makan jawaban benar, ular makin panjang",
+      "kategori": "Game",
+      "desc": "Game ular yang melatih hitungan. Arahkan ular ke bola berisi jawaban yang benar, jawaban salah mengurangi nyawa. Ada tiga tingkat kesulitan (tambah, kurang, kali, bagi), mode tembus dinding atau klasik, kombo, level, bintang bonus, dan nyawa tambahan. Di PC papan melebar dengan panel soal di samping dan bisa dibuka layar penuh, di HP dimainkan dengan geser jari atau tombol arah.",
+      "version": "1.0.0",
+      "min_app": "0.16.1",
+      "author": "Al-May Abyan Izzy Burhani",
+      "g": [
+        "#34d399",
+        "#0891b2"
+      ],
+      "platform": [
+        "pc",
+        "hp"
+      ],
+      "wide": true,
+      "svg": "<path d=\"M12 46c0-8 6-10 14-10h12c6 0 8-3 8-7s-3-7-8-7H22\" stroke=\"#fff\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"20\" cy=\"22\" r=\"2.6\" fill=\"#fff\"/><circle cx=\"48\" cy=\"46\" r=\"5\" fill=\"#fde68a\"/>",
+      "notes": "Rilis perdana: game ular dengan soal matematika (tambah, kurang, kali, bagi)\nTiga tingkat kesulitan dan dua mode dinding: tembus atau klasik\nKombo sampai x10, level tiap 4 jawaban benar, bintang bonus dan nyawa tambahan\nPapan menyesuaikan ukuran: di PC panel soal ada di samping, di HP ada di atas dengan tombol arah\nTombol layar penuh untuk PC, papan jadi jauh lebih luas\nRekor tersimpan per tingkat dan mode, hasil akhir menampilkan soal yang meleset",
+      "file": "ular-matematika/ular-matematika-1.0.0.html",
+      "sha256": "7bf71129311d9731ac7ac790941e6b6577648bc85d8baed3b6367b01e1e0faff",
+      "size": 57599
     }
   ]
 }
