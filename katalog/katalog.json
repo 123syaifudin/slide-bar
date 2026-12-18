@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-18T05:32:39Z",
+  "updated": "2026-12-18T06:57:19Z",
   "tools": [
     {
       "id": "aset",
@@ -262,6 +262,31 @@
           "sha256": "7e9cb74aa4dfbab1510ac250d35e958c7f0425a1619c07411d14e1bf5db6107c"
         }
       ]
+    },
+    {
+      "id": "tetris-retro",
+      "name": "Tetris Retro",
+      "short": "Tetris",
+      "subtitle": "Tetris solo dan duel lawan AI",
+      "kategori": "Game",
+      "desc": "Tetris klasik dengan 7-bag, bayangan jatuh, hold, dan wall kick. Main Solo untuk mengejar skor atau Duel lawan Si Budi AI dan saling kirim sampah. Tampilan berganti lima tema seiring naiknya level, lengkap dengan combo, efek ledakan baris, dan suara retro. Papan mengisi layar di PC maupun HP, dengan tombol sentuh yang nyaman.",
+      "version": "1.0.0",
+      "min_app": "0.16.1",
+      "author": "Al-May Abyan Izzy Burhani",
+      "g": [
+        "#c084fc",
+        "#7c3aed"
+      ],
+      "platform": [
+        "pc",
+        "hp"
+      ],
+      "wide": false,
+      "svg": "<rect x=\"9.5\" y=\"3.5\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"4.5\" y=\"8.5\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"9.5\" y=\"8.5\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"14.5\" y=\"8.5\" width=\"5\" height=\"5\" rx=\"1\"/><path d=\"M3.5 19.5h17\"/>",
+      "notes": "Rilis perdana: Tetris klasik dengan 7-bag, bayangan jatuh, hold, dan wall kick\nDua mode: Solo dan Duel lawan Si Budi AI dengan serangan sampah\nLima tema otomatis (Arcade, Gameboy, Frost, Lava, Cyber) yang berganti tiap dua level\nSemua tampil dalam satu layar kanvas: skor, hold, next, papan, dan tombol sentuh\nRekor Solo dan Duel tersimpan, termasuk jumlah kemenangan duel\nUkuran papan menyesuaikan lebar 300 sampai 760 px, tombol sentuh minimal 40 px",
+      "file": "tetris-retro/tetris-retro-1.0.0.html",
+      "sha256": "7f22ecc62d89c6c913058e5e42d424d73a3fc32e29dd09bbbb77937cd5fc319d",
+      "size": 50562
     }
   ]
 }
