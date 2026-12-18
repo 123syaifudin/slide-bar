@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ular Matematika</title>
+<style>
+/* ================================================================
+   TEMPLATE UI ALAT SLIDE BAR — JANGAN ubah bagian "DASAR" ini.
+   Ubah/ tambah gaya khusus alat Anda di bagian "KHUSUS ALAT" di bawah.
+   ================================================================ */
+/* ---------- DASAR: warna (otomatis terang/gelap) ---------- */
+:root{--tx:#1d1d1f;--sub:#6e6e73;--mute:#8e8e93;--card:#fff;--fill:rgba(118,118,128,.1);--fill2:rgba(118,118,128,.16);--line:rgba(0,0,0,.07);--accent:#0a84ff;--ok:#34c759;--warn:#ff9500;--bad:#ff3b30;--res:#f2f7f2;--res-b:rgba(52,140,70,.14);--res-t:#2f6b3a;--sh:0 1px 2px rgba(0,0,0,.04);color-scheme:light}
+html[data-mode="dark"]{--tx:#f5f5f7;--sub:#a1a1a6;--mute:#8e8e93;--card:#2c2c2e;--fill:rgba(118,118,128,.2);--fill2:rgba(118,118,128,.28);--line:rgba(255,255,255,.08);--res:rgba(52,199,89,.1);--res-b:rgba(52,199,89,.22);--res-t:#7fd18f;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:transparent;color:var(--tx);font:13px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:0 14px 18px;overflow-x:hidden}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.28);border-radius:8px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+/* ---------- DASAR: judul atas (menempel saat digulir) ---------- */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;margin:0 -14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+html[data-mode="light"] .top{background:rgba(246,246,248,.82)}html[data-mode="dark"] .top{background:rgba(38,38,40,.86)}
+.top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back,.ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+.back{background:var(--fill)}.ib{color:var(--sub)}.ib:hover{background:var(--fill)}
+.back svg,.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- DASAR: kartu, judul kelompok, deskripsi ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.pad{padding:12px}
+.grp{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;margin:14px 4px 6px}
+.desc{color:var(--sub);font-size:12px;margin:0 2px 10px;line-height:1.45}
+.hint{font-size:11px;color:var(--mute);margin-top:2px}
+/* ---------- DASAR: tombol ---------- */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;border-radius:999px;font-weight:600;font-size:12.5px;background:var(--fill);color:var(--accent);white-space:nowrap;transition:transform .15s,background .15s}
+.pill:hover{background:var(--fill2)}.pill:active{transform:scale(.96)}
+.pill.pri{background:var(--accent);color:#fff}.pill.danger{background:var(--bad);color:#fff}
+.pill:disabled{opacity:.45;pointer-events:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.acts .pill{flex:1}
+/* ---------- DASAR: menu pilihan (kotak 2 kolom) ---------- */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cat{display:flex;align-items:center;gap:9px;padding:8px 8px 8px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;min-width:0;transition:transform .15s,border-color .15s}
+.cat:hover{border-color:rgba(10,132,255,.35)}.cat:active{transform:scale(.98)}
+.cat .ce{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--fill);font-size:15px;flex:none}
+.cat b{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat .chev{color:var(--mute);font-size:15px}
+/* ---------- DASAR: isian ---------- */
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}.f.wide{grid-column:1/-1}
+.f label{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inp{display:flex;align-items:center;background:var(--fill);border-radius:9px;border:1px solid transparent;transition:border-color .15s,background .15s}
+.inp:focus-within{border-color:var(--accent);background:transparent}
+.inp input{flex:1;min-width:0;width:100%;border:0;background:transparent;padding:7px 4px 7px 9px;outline:0;font-variant-numeric:tabular-nums}
+.inp span{padding-right:9px;color:var(--mute);font-size:11.5px;white-space:nowrap}
+.f select,.txt{width:100%;border:1px solid transparent;background:var(--fill);border-radius:9px;padding:7px 9px;outline:0;font-size:12.5px}
+textarea.txt{min-height:70px;resize:vertical}
+.f select:focus,.txt:focus{border-color:var(--accent);background:transparent}
+.f select option{background:var(--card);color:var(--tx)}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{flex:1;min-width:max-content;padding:5px 8px;border-radius:7px;font-size:12px;font-weight:550;color:var(--sub);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:12.5px;cursor:pointer;user-select:none;grid-column:1/-1}
+.chk input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+/* ---------- DASAR: kotak hasil ---------- */
+.res{margin-top:12px;border-radius:14px;background:var(--res);border:1px solid var(--res-b);padding:12px}
+.res h3{margin:0 0 8px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--res-t);display:flex;justify-content:space-between;gap:8px}
+.big{font-size:26px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.big small{font-size:13px;font-weight:600;color:var(--sub);margin-left:3px}
+.r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--res-b)}.r:first-child{border-top:0;padding-top:2px}
+.r .rn{flex:1;min-width:0}.r .rn b{display:block;font-size:12.5px;font-weight:600;word-break:break-word}.r .rn small{display:block;font-size:11px;color:var(--sub)}
+.r .rq{text-align:right;flex:none;font-variant-numeric:tabular-nums}.r .rq b{font-size:17px;font-weight:700}.r .rq span{font-size:11.5px;color:var(--sub);margin-left:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{font-size:11px;padding:4px 8px;border-radius:999px;background:var(--fill);color:var(--sub)}.chip b{color:var(--tx);font-weight:600}
+.warn{margin-top:8px;font-size:11.5px;color:var(--warn)}
+.empty{color:var(--sub);font-size:12px;padding:6px 0}
+/* ---------- DASAR: daftar item ---------- */
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}.list .it:first-child{border-top:0}
+.it .itx{flex:1;min-width:0}.it .itx b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .itx small{display:block;font-size:11px;color:var(--mute)}
+/* ---------- DASAR: lembar konfirmasi (pengganti confirm/prompt) ---------- */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .2s}
+.sheet .box{width:100%;max-width:420px;margin:10px;border-radius:16px;background:var(--card);padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.sheet h4{margin:0 0 10px;font-size:14px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(20px);opacity:0}}
+.view{animation:vin .28s cubic-bezier(.2,.8,.2,1)}@keyframes vin{from{opacity:0;transform:translateX(10px)}}
+.foot{margin-top:16px;text-align:center;color:var(--mute);font-size:10.5px;line-height:1.5}
+/* ---------- DASAR: responsif (ikuti lebar panel) ---------- */
+@media (max-width:340px){body{padding:0 10px 14px}.top{margin:0 -10px;padding-left:10px;padding-right:10px}.cats{grid-template-columns:1fr}.big{font-size:22px}}
+@media (min-width:560px){.cats{grid-template-columns:repeat(3,1fr)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.layout .res{margin-top:0;position:sticky;top:56px}}
+@media (min-width:860px){.cats{grid-template-columns:repeat(4,1fr)}}
+
+/* ================================================================
+   KHUSUS ALAT — tambahkan gaya Anda di sini (pakai var(--...) di atas)
+   ================================================================ */
+/* ---------- Ular Matematika: warna UI lewat var(--...) ---------- */
+.sn-stage{position:relative;overflow:hidden;border-radius:14px}
+.sn-cv{display:block;width:100%;border-radius:14px;border:1px solid var(--line);touch-action:none;cursor:default}
+.sn-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.sn-over{text-align:center;padding:14px 8px 6px}
+.sn-over .ic{font-size:52px;line-height:1;display:block}
+.sn-over h2{margin:8px 0 2px;font-size:21px;letter-spacing:-.3px}
+.sn-over p{margin:0;color:var(--sub);font-size:12px}
+.sn-rec{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;background:var(--fill);color:var(--warn);font-size:12px;font-weight:700}
+.sn-how{margin:0;padding:0}
+.sn-how li{list-style:none;padding:7px 0;border-top:1px solid var(--line);font-size:12.5px;line-height:1.45}
+.sn-how li:first-child{border-top:0}
+.sn-hero{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.sn-hero .em{font-size:38px;line-height:1}
+.sn-hero b{display:block;font-size:15px}
+.sn-hero small{color:var(--sub);font-size:12px;line-height:1.4}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+  /* ================================================================
+     DASAR: jembatan ke Slide Bar (window.SBX).
+     Saat dibuka langsung di browser untuk uji coba, dipakai cadangan
+     localStorage supaya alat tetap jalan.
+     ================================================================ */
+  const api = window.SBX || {
+    get: async (k) => { try { return JSON.parse(localStorage.getItem("dev:" + k)); } catch (_) { return null; } },
+    set: async (k, v) => localStorage.setItem("dev:" + k, JSON.stringify(v)),
+    toast: async (t) => console.log("[toast]", t),
+    copy: async (t) => navigator.clipboard && navigator.clipboard.writeText(t),
+    pdf: async (doc) => { console.log("[pdf]", doc); return "Laporan.pdf"; },
+    open: async () => {}, reveal: async () => {}, info: async () => ({ version: "dev" }), onTheme: () => {},
+  };
+  if (!window.SBX && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.mode = "dark";
+  if (!document.documentElement.dataset.mode) document.documentElement.dataset.mode = "light";
+
+  /* ---------- DASAR: bantuan ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  // Angka gaya Indonesia: "2,5" dan "1.250" sama-sama terbaca benar
+  function num(s) {
+    let t = String(s ?? "").trim().replace(/\s/g, "");
+    if (!t) return 0;
+    if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+    else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "");
+    const v = parseFloat(t);
+    return isFinite(v) ? v : 0;
+  }
+  const fmt = (n, d = 2) => Number(n || 0).toLocaleString("id-ID", { maximumFractionDigits: d });
+  const app = $("#app");
+
+  function top(title, back, extra) {
+    return `<div class="top">${back ? `<button class="back" data-act="back" title="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>` : ""}<h1>${esc(title)}</h1>${extra || ""}</div>`;
+  }
+  // Lembar konfirmasi/isian (window.confirm & prompt TIDAK bisa dipakai di Slide Bar)
+  function sheet(title, body, okLabel, onOk, danger) {
+    const s = document.createElement("div");
+    s.className = "sheet";
+    s.innerHTML = `<div class="box"><h4>${esc(title)}</h4>${body}<div class="acts" style="margin-bottom:0"><button class="pill" data-x="no">Batal</button><button class="pill ${danger ? "danger" : "pri"}" data-x="ok">${esc(okLabel)}</button></div></div>`;
+    document.body.append(s);
+    s.addEventListener("click", (e) => {
+      if (e.target === s || e.target.dataset.x === "no") s.remove();
+      if (e.target.dataset.x === "ok") (onOk(), s.remove());
+    });
+  }
+
+  /* ================================================================
+     ISI ALAT — ULAR MATEMATIKA
+     Arahkan ular memakan bola yang berisi jawaban benar. Gerakan
+     halus, papan menyesuaikan ukuran layar (HP sampai layar penuh PC),
+     level, kombo, bonus, dan rekor per mode. Rekor lewat api.get/set.
+     ================================================================ */
+
+  const FONT = '"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif';
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const sv = (k, v) => Promise.resolve(api.set(k, v)).catch(() => {}); // simpan tanpa membuat game rusak
+
+  const DIFF = {
+    easy: { n: "Mudah", ops: "+  −", base: 0.16, count: 3, ket: "Tambah dan kurang. 3 pilihan jawaban, ular berjalan pelan." },
+    medium: { n: "Sedang", ops: "+  −  ×", base: 0.14, count: 4, ket: "Tambah, kurang, dan perkalian sampai 9 × 9. 4 pilihan jawaban." },
+    hard: { n: "Sulit", ops: "+  −  ×  ÷", base: 0.125, count: 4, ket: "Semua operasi, perkalian sampai 12 × 12, dan pembagian. Ular lebih cepat." },
+  };
+  const WALL = {
+    wrap: { n: "Tembus dinding", ket: "Ular muncul di sisi seberang. Hanya tubuh sendiri yang berbahaya." },
+    classic: { n: "Klasik (mentok)", ket: "Menabrak dinding membuat ular mati. Lebih menantang." },
+  };
+  const ACC = ["#34d399", "#22d3ee", "#a78bfa", "#f472b6", "#fbbf24"]; // warna aksen arena per level
+  const ORB = [["#67e8f9", "#0891b2"], ["#fcd34d", "#d97706"], ["#c4b5fd", "#7c3aed"], ["#f9a8d4", "#db2777"]];
+
+  /* ---------- Data & status ---------- */
+  let st = { view: "home", diff: "easy", wall: "wrap", res: null };
+  let hi = { easy: { wrap: 0, classic: 0 }, medium: { wrap: 0, classic: 0 }, hard: { wrap: 0, classic: 0 } };
+  let snd = true, canFull = false, isFull = false;
+
+  async function load() {
+    const h = await api.get("hi");
+    if (h && typeof h === "object") Object.keys(hi).forEach((d) => ["wrap", "classic"].forEach((w) => { const v = Number(h[d] && h[d][w]); if (isFinite(v) && v > 0) hi[d][w] = Math.floor(v); }));
+    snd = (await api.get("snd")) !== false;
+    try { const i = await api.info(); canFull = !!(i && i.canFull); isFull = !!(i && i.full); } catch (_) {}
+  }
+
+  /* ---------- Variabel permainan ---------- */
+  let cv = null, ctx = null, W = 0, H = 0, dpr = 1, hs = 1, LAY = null;
+  let gameState = "menu", paused = false, raf = 0, lastT = 0, animT = 0;
+  let COLS = 20, ROWS = 14, cell = 28, offX = 0, offY = 0;
+  let snake = [], prevPts = [], dir = { x: 1, y: 0 }, queue = [], grow = 0, tickAcc = 0;
+  let score = 0, combo = 0, bestCombo = 0, lives = 3, correct = 0, wrong = 0, level = 1;
+  let question = null, orbs = [], item = null, missed = [], hintT = 0;
+  let parts = [], floats = [], rings = [], banner = null, shakeT = 0, countdown = 0, overT = 0, dead = false;
+  let bgDots = [], swipe = null, pressedKey = "";
+
+  /* ---------- Suara (Web Audio, aman bila diblokir) ---------- */
+  let ac = null;
+  function initAudio() {
+    try {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      if (!ac) ac = new C();
+      if (ac.state === "suspended") ac.resume().catch(() => {});
+    } catch (_) {}
+  }
+  function tone(wave, f0, f1, dur, vol, delay) {
+    const t = ac.currentTime + (delay || 0), o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    o.type = wave;
+    o.frequency.setValueAtTime(f0, t);
+    if (f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur + 0.02);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function playSound(type, n) {
+    if (!snd || !ac) return;
+    try {
+      if (type === "correct") { const b = 420 + Math.min(n || 0, 10) * 35; tone("triangle", b, b * 1.25, 0.09, 0.11); tone("sine", b * 1.25, b * 1.6, 0.14, 0.12, 0.065); }
+      else if (type === "wrong") { tone("sawtooth", 210, 120, 0.16, 0.11); tone("sawtooth", 145, 75, 0.22, 0.12, 0.09); }
+      else if (type === "over") { tone("sawtooth", 280, 180, 0.18, 0.1); tone("sawtooth", 180, 110, 0.22, 0.1, 0.15); tone("sawtooth", 110, 58, 0.32, 0.11, 0.3); }
+      else if (type === "start") { tone("triangle", 392, 523, 0.1, 0.1); tone("sine", 523, 659, 0.14, 0.11, 0.08); }
+      else if (type === "tick") tone("square", 520, 0, 0.06, 0.04);
+      else if (type === "item") { tone("sine", 660, 990, 0.12, 0.1); tone("sine", 990, 1320, 0.14, 0.1, 0.09); }
+      else if (type === "level") { tone("triangle", 523, 659, 0.1, 0.1); tone("triangle", 659, 784, 0.1, 0.1, 0.1); tone("triangle", 784, 1046, 0.18, 0.11, 0.2); }
+    } catch (_) {}
+  }
+
+  /* ---------- Soal ---------- */
+  function genQuestion() {
+    const d = st.diff;
+    const ops = d === "easy" ? ["+", "-"] : d === "medium" ? ["+", "-", "×"] : ["+", "-", "×", "÷"];
+    const op = ops[Math.floor(Math.random() * ops.length)];
+    let a, b, ans;
+    if (op === "+") { const m = d === "easy" ? 15 : d === "medium" ? 35 : 60; a = randInt(2, m); b = randInt(2, m); ans = a + b; }
+    else if (op === "-") { const m = d === "easy" ? 20 : d === "medium" ? 40 : 75; a = randInt(6, m); b = randInt(2, a - 1); ans = a - b; }
+    else if (op === "×") { const m = d === "medium" ? 9 : 12; a = randInt(2, m); b = randInt(2, m); ans = a * b; }
+    else { b = randInt(2, 12); ans = randInt(2, 12); a = b * ans; }
+    return { text: a + " " + (op === "-" ? "−" : op) + " " + b + " = ?", answer: ans, a, b, op };
+  }
+  function distractors(q, n) {
+    const cand = [];
+    const add = (v) => { if (Number.isInteger(v) && v >= 0 && v !== q.answer && !cand.includes(v)) cand.push(v); };
+    [1, -1, 2, -2, 3, -3, 5, -5].forEach((k) => add(q.answer + k));
+    if (q.answer >= 20) { add(q.answer + 10); add(q.answer - 10); }
+    if (q.op === "×") { add((q.a + 1) * q.b); add((q.a - 1) * q.b); add(q.a * (q.b + 1)); add(q.a * (q.b - 1)); }
+    for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
+    const out = cand.slice(0, n);
+    for (let k = 1; out.length < n; k++) if (!out.includes(q.answer + 6 + k)) out.push(q.answer + 6 + k);
+    return out;
+  }
+  const busy = (x, y) => snake.some((s) => s.x === x && s.y === y) || orbs.some((o) => o.x === x && o.y === y) || (item && item.x === x && item.y === y);
+  function freeCell() {
+    const h = snake[0];
+    for (let i = 0; i < 400; i++) {
+      const x = randInt(1, COLS - 2), y = randInt(1, ROWS - 2);
+      if (!busy(x, y) && Math.abs(x - h.x) + Math.abs(y - h.y) > 3) return { x, y };
+    }
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (!busy(x, y)) return { x, y };
+    return { x: 1, y: 1 };
+  }
+  function newQuestion() {
+    question = genQuestion();
+    const vals = [question.answer].concat(distractors(question, DIFF[st.diff].count - 1));
+    for (let i = vals.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [vals[i], vals[j]] = [vals[j], vals[i]]; }
+    orbs = [];
+    vals.forEach((v, i) => { const c = freeCell(); orbs.push({ x: c.x, y: c.y, value: v, ok: v === question.answer, col: ORB[i % ORB.length], ph: i * 1.4, born: animT }); });
+    hintT = 0;
+  }
+
+  /* ---------- Efek (satuan kotak, supaya ikut ukuran layar) ---------- */
+  function burst(gx, gy, color, n) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 1.6 + Math.random() * 5.5;
+      parts.push({ x: gx + 0.5, y: gy + 0.5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, size: 0.08 + Math.random() * 0.14, life: 1, color });
+    }
+    rings.push({ x: gx + 0.5, y: gy + 0.5, r: 0.3, life: 1, color });
+  }
+  const addFloat = (gx, gy, text, color) => floats.push({ x: gx + 0.5, y: gy + 0.3, text, color, life: 1 });
+  const showBanner = (text, color) => { banner = { text, color, t: 1.6 }; };
+
+  /* ---------- Alur permainan ---------- */
+  function startGame() {
+    initAudio();
+    st.view = "game"; st.res = null;
+    renderGame();
+    // ukuran papan ditentukan sekali per permainan, mengikuti ruang yang tersedia
+    const A = LAY.arena;
+    const ct = clamp(Math.round(Math.min(A.w, A.h) / 15), 22, 44);
+    COLS = clamp(Math.floor(A.w / ct), 12, 30);
+    ROWS = clamp(Math.floor(A.h / ct), 10, 22);
+    placeBoard();
+    const sx = Math.floor(COLS / 2), sy = Math.floor(ROWS / 2);
+    snake = []; for (let i = 0; i < 5; i++) snake.push({ x: sx - i, y: sy });
+    prevPts = snake.map((s) => ({ x: s.x, y: s.y }));
+    dir = { x: 1, y: 0 }; queue = []; grow = 0; tickAcc = 0;
+    score = 0; combo = 0; bestCombo = 0; lives = 3; correct = 0; wrong = 0; level = 1;
+    missed = []; item = null; parts = []; floats = []; rings = []; banner = null; shakeT = 0; dead = false; overT = 0;
+    paused = false; swipe = null; pressedKey = "";
+    newQuestion();
+    gameState = "playing"; countdown = 2.4;
+    startLoop();
+  }
+  function stopLoop() { if (raf) cancelAnimationFrame(raf); raf = 0; lastT = 0; }
+  function startLoop() { stopLoop(); raf = requestAnimationFrame(frame); }
+  function frame(t) {
+    raf = requestAnimationFrame(frame);
+    if (!lastT) lastT = t;
+    const dt = Math.min(0.05, (t - lastT) / 1000);
+    lastT = t;
+    update(dt);
+    draw();
+  }
+  function leaveGame() { gameState = "menu"; stopLoop(); st.view = "home"; render(); }
+  const stepInterval = () => Math.max(0.075, DIFF[st.diff].base - Math.min(0.05, (level - 1) * 0.008));
+
+  function gameOver(reason) {
+    if (dead) return;
+    dead = true; gameState = "over"; overT = 1.1;
+    playSound("over"); shakeT = 0.5;
+    const rec = score > hi[st.diff][st.wall];
+    if (rec) { hi[st.diff][st.wall] = score; sv("hi", hi); }
+    st.res = { diff: st.diff, wall: st.wall, score, len: snake.length, correct, wrong, bestCombo, level, rec, best: hi[st.diff][st.wall], missed: missed.slice(), reason };
+  }
+  function showResult() {
+    stopLoop();
+    st.view = "over";
+    render();
+    if (st.res.rec && st.res.score > 0) api.toast("Rekor baru!");
+  }
+
+  function setDirection(dx, dy) {
+    if (gameState !== "playing" || paused || countdown > 0) return;
+    const last = queue.length ? queue[queue.length - 1] : dir;
+    if ((dx === last.x && dy === last.y) || (dx === -last.x && dy === -last.y)) return;
+    if (queue.length < 2) queue.push({ x: dx, y: dy });
+  }
+
+  function stepSnake() {
+    if (queue.length) dir = queue.shift();
+    const head = snake[0];
+    let nx = head.x + dir.x, ny = head.y + dir.y;
+    if (st.wall === "wrap") { nx = (nx + COLS) % COLS; ny = (ny + ROWS) % ROWS; }
+    else if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) { gameOver("Ular menabrak dinding pada mode Klasik."); return; }
+    const lim = grow > 0 ? snake.length : snake.length - 1;
+    for (let i = 0; i < lim; i++) if (snake[i].x === nx && snake[i].y === ny) { gameOver("Ular menabrak tubuhnya sendiri."); return; }
+    prevPts = snake.map((s) => ({ x: s.x, y: s.y }));
+    snake.unshift({ x: nx, y: ny });
+    const oi = orbs.findIndex((o) => o.x === nx && o.y === ny);
+    if (oi !== -1) {
+      const o = orbs[oi];
+      if (o.ok) {
+        combo++; correct++; bestCombo = Math.max(bestCombo, combo);
+        const gain = 10 + Math.min(combo, 10) * 5 + (level - 1) * 2;
+        score += gain; grow += 3;
+        playSound("correct", combo);
+        burst(o.x, o.y, "#34d399", 20);
+        addFloat(o.x, o.y, "+" + gain, "#6ee7b7");
+        if (combo >= 3) addFloat(o.x, o.y + 0.9, "KOMBO x" + combo, "#fbbf24");
+        const nl = 1 + Math.floor(correct / 4);
+        if (nl > level) { level = nl; showBanner("LEVEL " + level, ACC[(level - 1) % ACC.length]); playSound("level"); }
+        if (!item && Math.random() < (lives < 3 ? 0.3 : 0.2)) {
+          const c = freeCell();
+          item = { type: lives < 3 && Math.random() < 0.5 ? "heart" : "star", x: c.x, y: c.y, t: 8, life: 8 };
+        }
+        newQuestion();
+      } else {
+        lives--; combo = 0; wrong++; shakeT = 0.35; hintT = 1.8;
+        playSound("wrong");
+        burst(o.x, o.y, "#f43f5e", 16);
+        addFloat(o.x, o.y, "SALAH!", "#fda4af");
+        if (!missed.some((m) => m.q === question.text)) missed.push({ q: question.text.replace("?", question.answer), ate: o.value });
+        orbs.splice(oi, 1);
+        if (lives <= 0) { gameOver("Nyawa habis karena memakan jawaban salah."); return; }
+      }
+    } else if (item && item.x === nx && item.y === ny) {
+      if (item.type === "star") { score += 30; addFloat(nx, ny, "+30 ⭐", "#fde047"); }
+      else { lives = Math.min(3, lives + 1); addFloat(nx, ny, "+1 NYAWA", "#fda4af"); }
+      burst(nx, ny, item.type === "star" ? "#fde047" : "#fb7185", 16);
+      playSound("item");
+      item = null;
+    }
+    if (grow > 0) grow--; else snake.pop();
+  }
+
+  function update(dt) {
+    animT += dt;
+    if (shakeT > 0) shakeT = Math.max(0, shakeT - dt);
+    if (hintT > 0) hintT = Math.max(0, hintT - dt);
+    if (banner && (banner.t -= dt) <= 0) banner = null;
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.97; p.vy *= 0.97; p.life -= dt * 1.9; if (p.life <= 0) parts.splice(i, 1); }
+    for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.y -= dt * 1.4; f.life -= dt * 1.0; if (f.life <= 0) floats.splice(i, 1); }
+    for (let i = rings.length - 1; i >= 0; i--) { const r = rings[i]; r.r += dt * 3.2; r.life -= dt * 2.2; if (r.life <= 0) rings.splice(i, 1); }
+    bgDots.forEach((d) => { d.y -= d.s * dt; if (d.y < -0.02) { d.y = 1.02; d.x = Math.random(); } });
+    if (gameState === "over") { if ((overT -= dt) <= 0 && st.view === "game") showResult(); return; }
+    if (gameState !== "playing" || paused) return;
+    if (countdown > 0) {
+      const before = Math.ceil(countdown);
+      countdown -= dt;
+      if (Math.ceil(countdown) !== before && countdown > 0) playSound("tick");
+      if (countdown <= 0) { countdown = 0; playSound("start"); }
+      return;
+    }
+    if (item && (item.t -= dt) <= 0) item = null;
+    tickAcc += dt;
+    const si = stepInterval();
+    let n = 0;
+    while (tickAcc >= si && n < 4 && gameState === "playing") { tickAcc -= si; stepSnake(); n++; }
+    if (n === 4) tickAcc = 0;
+  }
+
+  /* ---------- Tata letak ---------- */
+  function fitCanvas() {
+    if (!cv || !cv.parentElement) return;
+    const tb = $(".top");
+    const nw = Math.max(260, Math.round(cv.parentElement.clientWidth));
+    const nh = Math.max(340, Math.round(window.innerHeight - (tb ? tb.offsetHeight : 50) - 24));
+    if (nw === W && nh === H) return; // tidak berubah: jangan menyentuh kanvas (mencegah loop ResizeObserver)
+    W = nw; H = nh;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    cv.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    LAY = layout();
+    if (snake.length) placeBoard();
+  }
+  function layout() {
+    const wide = W >= 680;
+    const coarse = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches);
+    let L;
+    if (wide) {
+      hs = clamp(Math.min(W * 0.27 / 300, H / 560), 0.7, 1.35);
+      const pad = Math.round(8 * hs), sw = clamp(Math.round(W * 0.27), 230, 400);
+      const side = { x: W - sw - pad, y: pad, w: sw, h: H - pad * 2 };
+      const ibs = Math.max(40, Math.round(40 * hs)), by = side.y + side.h - ibs;
+      L = { wide, pad, side, arena: { x: pad, y: pad, w: W - sw - pad * 3, h: H - pad * 2 } };
+      L.btns = { pause: { x: side.x, y: by, w: ibs, h: ibs }, snd: { x: side.x + ibs + 6, y: by, w: ibs, h: ibs } };
+      if (canFull || isFull) L.btns.full = { x: side.x + (ibs + 6) * 2, y: by, w: ibs, h: ibs };
+      L.sideBottom = by - 8;
+      if (coarse) {
+        const bs = Math.round(clamp(48 * hs, 44, 60)), g = 6, cx = side.x + side.w - bs * 3 - g * 2, cy = by - bs * 2 - g - 8;
+        L.dpad = dpadRects(cx, cy, bs, g);
+        L.sideBottom = cy - 8;
+      }
+    } else {
+      hs = clamp(W / 400, 0.8, 1.15);
+      const pad = Math.round(8 * hs), qH = Math.round(42 * hs), sH = Math.max(44, Math.round(46 * hs));
+      const bs = Math.round(clamp(52 * hs, 46, 62)), g = 6, dw = bs * 3 + g * 2, dh = bs * 2 + g;
+      const dpad = dpadRects(Math.round((W - dw) / 2), H - pad - dh, bs, g);
+      const ay = pad + qH + 6 + sH + 6;
+      L = { wide, pad, qRow: { x: pad, y: pad, w: W - pad * 2, h: qH }, sRow: { x: pad, y: pad + qH + 6, w: W - pad * 2, h: sH }, dpad };
+      L.arena = { x: pad, y: ay, w: W - pad * 2, h: H - pad - dh - 8 - ay };
+      const ib = 40, iy = L.sRow.y + Math.round((sH - ib) / 2);
+      L.btns = { pause: { x: W - pad - ib, y: iy, w: ib, h: ib }, snd: { x: W - pad - ib * 2 - 4, y: iy, w: ib, h: ib } };
+      if (canFull || isFull) L.btns.full = { x: W - pad - ib * 3 - 8, y: iy, w: ib, h: ib };
+    }
+    const pw = Math.min(W - 32, 320), ph = 200, px = Math.round((W - pw) / 2), py = Math.round((H - ph) / 2);
+    L.pcard = { x: px, y: py, w: pw, h: ph };
+    L.pbtn = { resume: { x: px + 20, y: py + 92, w: pw - 40, h: 48 }, menu: { x: px + 20, y: py + 146, w: pw - 40, h: 40 } };
+    if (!bgDots.length) for (let i = 0; i < 36; i++) bgDots.push({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.6, s: 0.01 + Math.random() * 0.03, a: 0.1 + Math.random() * 0.35 });
+    return L;
+  }
+  function dpadRects(x, y, bs, g) {
+    return { up: { x: x + bs + g, y, w: bs, h: bs }, left: { x, y: y + bs + g, w: bs, h: bs }, down: { x: x + bs + g, y: y + bs + g, w: bs, h: bs }, right: { x: x + (bs + g) * 2, y: y + bs + g, w: bs, h: bs } };
+  }
+  function placeBoard() {
+    const A = LAY.arena;
+    cell = Math.max(10, Math.floor(Math.min(A.w / COLS, A.h / ROWS)));
+    offX = Math.round(A.x + (A.w - cell * COLS) / 2);
+    offY = Math.round(A.y + (A.h - cell * ROWS) / 2);
+  }
+
+  /* ---------- Menggambar ---------- */
+  function rr(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function txt(s, x, y, size, color, align, weight) {
+    ctx.font = (weight || 800) + " " + size + "px " + FONT;
+    ctx.fillStyle = color; ctx.textAlign = align || "left"; ctx.textBaseline = "middle";
+    ctx.fillText(s, x, y);
+  }
+  function fitSize(s, maxW, size, min) {
+    ctx.font = "800 " + size + "px " + FONT;
+    while (size > min && ctx.measureText(s).width > maxW) { size--; ctx.font = "800 " + size + "px " + FONT; }
+    return size;
+  }
+  function heart(cx, cy, r) {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + r * 0.9);
+    ctx.bezierCurveTo(cx - r * 1.3, cy + r * 0.1, cx - r * 0.9, cy - r * 0.9, cx, cy - r * 0.35);
+    ctx.bezierCurveTo(cx + r * 0.9, cy - r * 0.9, cx + r * 1.3, cy + r * 0.1, cx, cy + r * 0.9);
+    ctx.closePath();
+  }
+  function star(cx, cy, r) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rad = i % 2 ? r * 0.45 : r; ctx[i ? "lineTo" : "moveTo"](cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); }
+    ctx.closePath();
+  }
+  const hit = (p, r) => !!r && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+
+  function iconBtn(r, kind, on) {
+    rr(r.x, r.y, r.w, r.h, 10);
+    ctx.fillStyle = on ? "rgba(52,211,153,0.35)" : "rgba(255,255,255,0.08)"; ctx.fill();
+    ctx.lineWidth = 1.2; ctx.strokeStyle = on ? "#34d399" : "rgba(255,255,255,0.22)"; ctx.stroke();
+    const cx = r.x + r.w / 2, cy = r.y + r.h / 2, u = r.h * 0.2;
+    ctx.fillStyle = "#f1f5f9"; ctx.strokeStyle = "#f1f5f9"; ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    if (kind === "pause") { rr(cx - u * 1.1, cy - u, u * 0.8, u * 2, 2); ctx.fill(); rr(cx + u * 0.3, cy - u, u * 0.8, u * 2, 2); ctx.fill(); }
+    else if (kind === "play") { ctx.beginPath(); ctx.moveTo(cx - u * 0.8, cy - u * 1.1); ctx.lineTo(cx + u * 1.2, cy); ctx.lineTo(cx - u * 0.8, cy + u * 1.1); ctx.closePath(); ctx.fill(); }
+    else if (kind === "snd") txt(snd ? "🔊" : "🔇", cx, cy + 1, Math.round(r.h * 0.42), "#fff", "center", 400);
+    else if (kind === "full") {
+      ctx.beginPath();
+      ctx.moveTo(cx - u * 1.3, cy - u * 0.4); ctx.lineTo(cx - u * 1.3, cy - u * 1.3); ctx.lineTo(cx - u * 0.4, cy - u * 1.3);
+      ctx.moveTo(cx + u * 1.3, cy - u * 0.4); ctx.lineTo(cx + u * 1.3, cy - u * 1.3); ctx.lineTo(cx + u * 0.4, cy - u * 1.3);
+      ctx.moveTo(cx - u * 1.3, cy + u * 0.4); ctx.lineTo(cx - u * 1.3, cy + u * 1.3); ctx.lineTo(cx - u * 0.4, cy + u * 1.3);
+      ctx.moveTo(cx + u * 1.3, cy + u * 0.4); ctx.lineTo(cx + u * 1.3, cy + u * 1.3); ctx.lineTo(cx + u * 0.4, cy + u * 1.3);
+      ctx.stroke();
+    }
+  }
+  function dpadBtn(r, key) {
+    const on = pressedKey === key;
+    rr(r.x, r.y, r.w, r.h, 12);
+    ctx.fillStyle = on ? "rgba(52,211,153,0.4)" : "rgba(15,20,34,0.85)"; ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = on ? "#34d399" : "rgba(255,255,255,0.2)"; ctx.stroke();
+    const cx = r.x + r.w / 2, cy = r.y + r.h / 2, u = r.h * 0.17, v = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[key];
+    ctx.fillStyle = "#f8fafc"; ctx.beginPath();
+    ctx.moveTo(cx + v[0] * u * 1.3, cy + v[1] * u * 1.3);
+    ctx.lineTo(cx - v[0] * u * 0.9 + v[1] * u * 1.3, cy - v[1] * u * 0.9 + v[0] * u * 1.3);
+    ctx.lineTo(cx - v[0] * u * 0.9 - v[1] * u * 1.3, cy - v[1] * u * 0.9 - v[0] * u * 1.3);
+    ctx.closePath(); ctx.fill();
+  }
+
+  function drawBackground() {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#0d1322"); g.addColorStop(1, "#06080f");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const acc = ACC[(level - 1) % ACC.length];
+    let rg = ctx.createRadialGradient(W * 0.15, H * 0.1, 0, W * 0.15, H * 0.1, Math.max(W, H) * 0.6);
+    rg.addColorStop(0, acc + "26"); rg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    rg = ctx.createRadialGradient(W * 0.9, H * 0.95, 0, W * 0.9, H * 0.95, Math.max(W, H) * 0.55);
+    rg.addColorStop(0, "rgba(34,211,238,0.12)"); rg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    bgDots.forEach((d) => { ctx.globalAlpha = d.a; ctx.fillStyle = "#cbd5e1"; ctx.beginPath(); ctx.arc(d.x * W, d.y * H, d.r, 0, 6.2832); ctx.fill(); });
+    ctx.globalAlpha = 1;
+  }
+
+  function drawArena() {
+    const bw = COLS * cell, bh = ROWS * cell, acc = ACC[(level - 1) % ACC.length];
+    ctx.save();
+    ctx.shadowBlur = 26; ctx.shadowColor = st.wall === "wrap" ? "rgba(34,211,238,0.35)" : "rgba(244,63,94,0.4)";
+    rr(offX, offY, bw, bh, 12); ctx.fillStyle = "#080d19"; ctx.fill();
+    ctx.restore();
+    ctx.save();
+    rr(offX, offY, bw, bh, 12); ctx.clip();
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if ((x + y) % 2 === 0) { ctx.fillStyle = "rgba(255,255,255,0.028)"; ctx.fillRect(offX + x * cell, offY + y * cell, cell, cell); }
+    const vg = ctx.createRadialGradient(offX + bw / 2, offY + bh / 2, Math.min(bw, bh) * 0.35, offX + bw / 2, offY + bh / 2, Math.max(bw, bh) * 0.75);
+    vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.45)");
+    ctx.fillStyle = vg; ctx.fillRect(offX, offY, bw, bh);
+    ctx.restore();
+    ctx.lineWidth = 2.5;
+    if (st.wall === "wrap") { ctx.setLineDash([cell * 0.45, cell * 0.3]); ctx.lineDashOffset = -animT * 18; ctx.strokeStyle = "rgba(34,211,238,0.55)"; }
+    else { ctx.strokeStyle = "rgba(244,63,94,0.75)"; }
+    rr(offX, offY, bw, bh, 12); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineWidth = 1; ctx.strokeStyle = acc + "55"; rr(offX + 4, offY + 4, bw - 8, bh - 8, 9); ctx.stroke();
+  }
+
+  function drawOrb(o) {
+    const age = clamp((animT - o.born) / 0.35, 0, 1), pop = 1 - Math.pow(1 - age, 3) + Math.sin(age * Math.PI) * 0.12;
+    const cx = offX + (o.x + 0.5) * cell, cy = offY + (o.y + 0.5) * cell + Math.sin(animT * 3 + o.ph) * cell * 0.035;
+    const r = cell * 0.44 * pop * (1 + Math.sin(animT * 4.5 + o.ph) * 0.03);
+    if (r <= 0) return;
+    if (hintT > 0 && o.ok) {
+      ctx.save(); ctx.globalAlpha = Math.min(1, hintT) * (0.5 + 0.5 * Math.sin(animT * 12)); ctx.lineWidth = 3; ctx.strokeStyle = "#34d399";
+      ctx.beginPath(); ctx.arc(cx, cy, r + cell * 0.22, 0, 6.2832); ctx.stroke(); ctx.restore();
+    }
+    ctx.save();
+    ctx.shadowColor = o.col[0]; ctx.shadowBlur = cell * 0.5;
+    const g = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
+    g.addColorStop(0, o.col[0]); g.addColorStop(1, o.col[1]);
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.2832); ctx.fillStyle = g; ctx.fill();
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.74, 0, 6.2832); ctx.fillStyle = "rgba(7,11,20,0.74)"; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx - r * 0.32, cy - r * 0.55, r * 0.34, r * 0.16, -0.5, 0, 6.2832); ctx.fillStyle = "rgba(255,255,255,0.4)"; ctx.fill();
+    const s = String(o.value);
+    const fs = Math.floor(Math.min(r * 0.95, (r * 1.2) / (s.length * 0.6)));
+    txt(s, cx, cy + 1, Math.max(9, fs), "#f8fafc", "center");
+  }
+  function drawItem() {
+    if (!item) return;
+    const cx = offX + (item.x + 0.5) * cell, cy = offY + (item.y + 0.5) * cell, r = cell * 0.4 * (1 + Math.sin(animT * 6) * 0.08), frac = item.t / item.life;
+    ctx.save();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = "rgba(255,255,255,0.5)";
+    ctx.beginPath(); ctx.arc(cx, cy, cell * 0.52, -Math.PI / 2, -Math.PI / 2 + frac * 6.2832); ctx.stroke();
+    ctx.shadowBlur = cell * 0.6;
+    if (item.type === "star") { ctx.shadowColor = "#fde047"; ctx.fillStyle = "#facc15"; star(cx, cy, r * 1.15); }
+    else { ctx.shadowColor = "#fb7185"; ctx.fillStyle = "#f43f5e"; heart(cx, cy, r); }
+    ctx.fill(); ctx.restore();
+  }
+
+  function drawSnake() {
+    const a = gameState === "playing" && !paused && countdown <= 0 ? clamp(tickAcc / stepInterval(), 0, 1) : 1;
+    const len = snake.length, pts = [];
+    for (let i = 0; i < len; i++) {
+      const c = snake[i], p = prevPts[Math.min(i, prevPts.length - 1)] || c;
+      const jump = Math.abs(c.x - p.x) > 1.5 || Math.abs(c.y - p.y) > 1.5;
+      const x = jump ? c.x : p.x + (c.x - p.x) * a, y = jump ? c.y : p.y + (c.y - p.y) * a;
+      pts.push({ x: offX + (x + 0.5) * cell, y: offY + (y + 0.5) * cell, jump: jump || (i > 0 && (Math.abs(snake[i].x - snake[i - 1].x) > 1 || Math.abs(snake[i].y - snake[i - 1].y) > 1)) });
+    }
+    ctx.save();
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    const flash = dead && Math.floor(animT * 10) % 2 === 0;
+    for (let i = len - 1; i > 0; i--) {
+      if (pts[i].jump) continue;
+      const t = i / Math.max(1, len - 1), w = cell * (0.8 - t * 0.24);
+      ctx.strokeStyle = flash ? "#fb7185" : "hsl(" + (152 + t * 115) + ",82%," + (56 - t * 14) + "%)";
+      ctx.lineWidth = w;
+      ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i - 1].x, pts[i - 1].y); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,0.16)"; ctx.lineWidth = w * 0.3;
+      ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y - w * 0.18); ctx.lineTo(pts[i - 1].x, pts[i - 1].y - w * 0.18); ctx.stroke();
+      if (i % 2 === 0) { ctx.fillStyle = "rgba(0,0,0,0.16)"; ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, w * 0.18, 0, 6.2832); ctx.fill(); }
+    }
+    // kepala
+    const h = pts[0], r = cell * 0.5, v = queue.length && a > 0.5 ? queue[0] : dir;
+    ctx.shadowColor = "#34d399"; ctx.shadowBlur = cell * 0.7;
+    const hg = ctx.createRadialGradient(h.x - r * 0.3, h.y - r * 0.35, r * 0.1, h.x, h.y, r);
+    hg.addColorStop(0, flash ? "#fecdd3" : "#86efac"); hg.addColorStop(1, flash ? "#e11d48" : "#10b981");
+    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(h.x, h.y, r, 0, 6.2832); ctx.fill();
+    ctx.shadowBlur = 0;
+    if (Math.sin(animT * 8) > 0.3) {
+      ctx.strokeStyle = "#fb7185"; ctx.lineWidth = Math.max(1.5, cell * 0.07);
+      const tx = h.x + v.x * (r + cell * 0.3), ty = h.y + v.y * (r + cell * 0.3);
+      ctx.beginPath(); ctx.moveTo(h.x + v.x * r * 0.8, h.y + v.y * r * 0.8); ctx.lineTo(tx, ty);
+      ctx.moveTo(tx, ty); ctx.lineTo(tx + v.x * cell * 0.1 + v.y * cell * 0.09, ty + v.y * cell * 0.1 + v.x * cell * 0.09);
+      ctx.moveTo(tx, ty); ctx.lineTo(tx + v.x * cell * 0.1 - v.y * cell * 0.09, ty + v.y * cell * 0.1 - v.x * cell * 0.09);
+      ctx.stroke();
+    }
+    const ex = v.x * cell * 0.14, ey = v.y * cell * 0.14, px = -v.y * cell * 0.19, py = v.x * cell * 0.19, er = Math.max(2.4, cell * 0.12);
+    [[1, 1], [-1, -1]].forEach((s) => {
+      const x = h.x + ex + px * s[0], y = h.y + ey + py * s[1];
+      ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(x, y, er, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "#071019"; ctx.beginPath(); ctx.arc(x + v.x * er * 0.35, y + v.y * er * 0.35, er * 0.58, 0, 6.2832); ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  function drawEffects() {
+    rings.forEach((r) => { ctx.globalAlpha = Math.max(0, r.life); ctx.lineWidth = 3 * r.life + 1; ctx.strokeStyle = r.color; ctx.beginPath(); ctx.arc(offX + r.x * cell, offY + r.y * cell, r.r * cell, 0, 6.2832); ctx.stroke(); });
+    parts.forEach((p) => { ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color; const z = Math.max(2, p.size * cell); ctx.fillRect(offX + p.x * cell - z / 2, offY + p.y * cell - z / 2, z, z); });
+    ctx.globalAlpha = 1;
+    floats.forEach((f) => { ctx.globalAlpha = Math.max(0, f.life); txt(f.text, offX + f.x * cell, offY + f.y * cell, Math.round(clamp(cell * 0.6, 12, 22)), f.color, "center"); });
+    ctx.globalAlpha = 1;
+  }
+
+  function card(x, y, w, h) {
+    rr(x, y, w, h, 14 * hs);
+    ctx.fillStyle = "rgba(15,20,34,0.82)"; ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.stroke();
+  }
+  function hearts(x, y, r, gap) {
+    for (let i = 0; i < 3; i++) {
+      heart(x + i * gap, y, r);
+      if (i < lives) { ctx.fillStyle = "#f43f5e"; ctx.shadowColor = "#f43f5e"; ctx.shadowBlur = 8; ctx.fill(); ctx.shadowBlur = 0; }
+      else { ctx.lineWidth = 1.6; ctx.strokeStyle = "rgba(255,255,255,0.3)"; ctx.stroke(); }
+    }
+  }
+  function comboBar(x, y, w, h) {
+    const n = 10, g = 3, sw = (w - g * (n - 1)) / n;
+    for (let i = 0; i < n; i++) {
+      rr(x + i * (sw + g), y, sw, h, 3);
+      ctx.fillStyle = i < Math.min(combo, n) ? "hsl(" + (40 - i * 3) + ",95%,58%)" : "rgba(255,255,255,0.1)"; ctx.fill();
+    }
+  }
+
+  function drawHUD() {
+    const L = LAY, acc = ACC[(level - 1) % ACC.length];
+    if (L.wide) {
+      const s = L.side, pd = Math.round(14 * hs);
+      // kartu soal
+      const qh = Math.round(128 * hs);
+      card(s.x, s.y, s.w, qh);
+      txt("SOAL", s.x + pd, s.y + 18 * hs, Math.round(11 * hs), "#6ee7b7", "left");
+      const q = question ? question.text : "";
+      const fs = fitSize(q, s.w - pd * 2, Math.round(40 * hs), 16);
+      txt(q, s.x + s.w / 2, s.y + qh * 0.5 + 4 * hs, fs, "#ecfdf5", "center");
+      txt("Makan bola yang bernilai BENAR", s.x + s.w / 2, s.y + qh - 16 * hs, Math.round(10.5 * hs), "#94a3b8", "center", 600);
+      // statistik
+      const sy = s.y + qh + 8, sh = Math.round(112 * hs);
+      card(s.x, sy, s.w, sh);
+      const cw = (s.w - pd * 2) / 2, rowH = sh / 2;
+      [["SKOR", score, "#22d3ee"], ["REKOR", Math.max(score, hi[st.diff][st.wall]), "#a78bfa"], ["PANJANG", snake.length, "#34d399"], ["LEVEL", level, acc]].forEach((it, i) => {
+        const cx = s.x + pd + (i % 2) * cw, cy = sy + Math.floor(i / 2) * rowH;
+        txt(it[0], cx, cy + rowH * 0.32, Math.round(9.5 * hs), "#94a3b8", "left");
+        txt(String(it[1]), cx, cy + rowH * 0.68, fitSize(String(it[1]), cw - 6, Math.round(24 * hs), 12), it[2], "left");
+      });
+      // kombo & nyawa
+      const ky = sy + sh + 8, kh = Math.round(86 * hs);
+      card(s.x, ky, s.w, kh);
+      txt("KOMBO", s.x + pd, ky + 17 * hs, Math.round(9.5 * hs), "#94a3b8", "left");
+      txt("x" + combo, s.x + s.w - pd, ky + 17 * hs, Math.round(14 * hs), "#fbbf24", "right");
+      comboBar(s.x + pd, ky + 29 * hs, s.w - pd * 2, 8 * hs);
+      txt("NYAWA", s.x + pd, ky + 56 * hs, Math.round(9.5 * hs), "#94a3b8", "left");
+      hearts(s.x + s.w - pd - 2 * 24 * hs - 9 * hs, ky + 58 * hs, 9 * hs, 24 * hs);
+      // petunjuk
+      const hy = ky + kh + 14;
+      if (hy + 16 < L.sideBottom) txt(L.dpad ? "Geser layar atau pakai tombol arah" : "Panah / WASD · P untuk jeda", s.x + s.w / 2, Math.min(hy + 6, L.sideBottom - 8), Math.round(10.5 * hs), "#64748b", "center", 600);
+      Object.keys(L.btns).forEach((k) => iconBtn(L.btns[k], k === "pause" ? (paused ? "play" : "pause") : k, false));
+    } else {
+      const q = L.qRow, sr = L.sRow;
+      rr(q.x, q.y, q.w, q.h, 14 * hs);
+      const g = ctx.createLinearGradient(q.x, q.y, q.x + q.w, q.y);
+      g.addColorStop(0, "rgba(16,185,129,0.28)"); g.addColorStop(1, "rgba(34,211,238,0.22)");
+      ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(52,211,153,0.5)"; ctx.stroke();
+      const t = question ? question.text : "";
+      txt("SOAL", q.x + 12 * hs, q.y + q.h / 2, Math.round(10 * hs), "#6ee7b7", "left");
+      txt(t, q.x + q.w / 2 + 14 * hs, q.y + q.h / 2 + 1, fitSize(t, q.w - 90 * hs, Math.round(24 * hs), 14), "#ecfdf5", "center");
+      // baris statistik
+      const bw = Object.keys(L.btns).length * 44, avail = sr.w - bw, cw = avail / 4;
+      [["SKOR", score, "#22d3ee"], ["KOMBO", "x" + combo, "#fbbf24"], ["PANJANG", snake.length, "#34d399"], ["LV", level, acc]].forEach((it, i) => {
+        const cx = sr.x + 4 + i * cw;
+        txt(it[0], cx, sr.y + sr.h * 0.3, Math.round(8.5 * hs), "#94a3b8", "left");
+        txt(String(it[1]), cx, sr.y + sr.h * 0.7, fitSize(String(it[1]), cw - 6, Math.round(17 * hs), 10), it[2], "left");
+      });
+      Object.keys(L.btns).forEach((k) => iconBtn(L.btns[k], k === "pause" ? (paused ? "play" : "pause") : k, false));
+      hearts(sr.x + sr.w - bw - 2 * 15 * hs - 6 * hs - 4, sr.y + sr.h * 0.5, 6 * hs, 15 * hs);
+    }
+    if (L.dpad) ["up", "left", "down", "right"].forEach((k) => dpadBtn(L.dpad[k], k));
+  }
+
+  function draw() {
+    if (!ctx || !LAY) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    drawBackground();
+    ctx.save();
+    if (shakeT > 0) { const a = shakeT * 14; ctx.translate((Math.random() - 0.5) * a, (Math.random() - 0.5) * a); }
+    drawArena();
+    ctx.save(); rr(offX, offY, COLS * cell, ROWS * cell, 12); ctx.clip();
+    drawItem();
+    orbs.forEach(drawOrb);
+    if (snake.length) drawSnake();
+    drawEffects();
+    ctx.restore();
+    ctx.restore();
+    drawHUD();
+    const ax = offX + (COLS * cell) / 2, ay = offY + (ROWS * cell) / 2;
+    if (banner) {
+      ctx.globalAlpha = Math.min(1, banner.t / 0.4);
+      const fs = Math.round(clamp(W * 0.06, 20, 40));
+      txt(banner.text, ax, offY + ROWS * cell * 0.3, fs, banner.color, "center");
+      ctx.globalAlpha = 1;
+    }
+    if (countdown > 0 && gameState === "playing") {
+      const n = Math.ceil(countdown), fr = countdown - Math.floor(countdown), big = n > 0 && countdown > 0.0;
+      ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(offX, offY, COLS * cell, ROWS * cell);
+      ctx.globalAlpha = 0.4 + 0.6 * (fr || 1);
+      txt(n > 3 ? "3" : String(n), ax, ay, Math.round(cell * 3.2 * (0.85 + 0.3 * (fr || 1))), "#ecfdf5", "center");
+      ctx.globalAlpha = 1;
+      txt("Siap-siap! Arahkan ular ke jawaban yang benar", ax, ay + cell * 2.6, Math.round(clamp(cell * 0.5, 11, 16)), "#a7f3d0", "center", 600);
+    }
+    if (gameState === "over") {
+      ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fillRect(0, 0, W, H);
+      txt("GAME OVER", W / 2, H / 2, Math.round(clamp(W * 0.07, 22, 44)), "#ffffff", "center");
+    }
+    if (paused) {
+      ctx.fillStyle = "rgba(4,7,14,0.72)"; ctx.fillRect(0, 0, W, H);
+      const c = LAY.pcard;
+      card(c.x, c.y, c.w, c.h);
+      txt("JEDA", W / 2, c.y + 40, 30, "#ffffff", "center");
+      txt("Tekan P atau Lanjut untuk meneruskan", W / 2, c.y + 68, 12, "#94a3b8", "center", 600);
+      const b1 = LAY.pbtn.resume, b2 = LAY.pbtn.menu;
+      rr(b1.x, b1.y, b1.w, b1.h, 14); const g = ctx.createLinearGradient(b1.x, 0, b1.x + b1.w, 0); g.addColorStop(0, "#34d399"); g.addColorStop(1, "#22d3ee"); ctx.fillStyle = g; ctx.fill();
+      txt("▶  Lanjut", b1.x + b1.w / 2, b1.y + b1.h / 2 + 1, 16, "#04130f", "center");
+      rr(b2.x, b2.y, b2.w, b2.h, 12); ctx.fillStyle = "rgba(255,255,255,0.07)"; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.stroke();
+      txt("Kembali ke menu", b2.x + b2.w / 2, b2.y + b2.h / 2 + 1, 13, "#e2e8f0", "center");
+    }
+  }
+
+  function togglePause() { if (gameState === "playing") { paused = !paused; swipe = null; pressedKey = ""; } }
+  function toggleSnd() { snd = !snd; sv("snd", snd); if (snd) initAudio(); }
+  function openFull() { if (gameState === "playing" && !paused) togglePause(); Promise.resolve(api.full && api.full()).catch(() => {}); }
+
+  /* ---------- Layar ---------- */
+  function render() {
+    if (st.view !== "game") stopLoop();
+    if (st.view === "home") renderHome();
+    else if (st.view === "game") renderGame();
+    else renderOver();
+    window.scrollTo(0, 0);
+  }
+  const fullBtn = () => (canFull || isFull) && typeof api.full === "function"
+    ? `<button class="ib" data-act="full" title="${isFull ? "Keluar layar penuh" : "Layar penuh"}"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>` : "";
+
+  function renderHome() {
+    const D = DIFF[st.diff], Wm = WALL[st.wall];
+    app.innerHTML = `<div class="view">
+      ${top("Ular Matematika", false, fullBtn())}
+      <div class="layout">
+        <div>
+          <div class="card pad">
+            <div class="sn-hero"><span class="em">🐍</span><div><b>Makan jawaban yang benar</b><small>Setiap jawaban benar membuat ular tumbuh 3 segmen. Salah makan, nyawa berkurang.</small></div></div>
+            <div class="f wide"><label>Tingkat kesulitan</label><div class="seg">${Object.keys(DIFF).map((k) => `<button data-act="diff" data-d="${k}" class="${k === st.diff ? "on" : ""}">${DIFF[k].n}</button>`).join("")}</div></div>
+            <p class="hint" style="margin:8px 2px 12px">${esc(DIFF[st.diff].ops)} — ${esc(D.ket)}</p>
+            <div class="f wide"><label>Mode dinding</label><div class="seg">${Object.keys(WALL).map((k) => `<button data-act="wall" data-w="${k}" class="${k === st.wall ? "on" : ""}">${WALL[k].n}</button>`).join("")}</div></div>
+            <p class="hint" style="margin:8px 2px 0">${esc(Wm.ket)}</p>
+            <div class="chips">${Object.keys(DIFF).map((k) => `<span class="chip">${DIFF[k].n} <b>${fmt(hi[k][st.wall], 0)}</b></span>`).join("")}</div>
+          </div>
+          <div class="acts"><button class="pill pri" data-act="start" style="min-height:48px;font-size:15px">🐍 Mulai main</button></div>
+        </div>
+        <div>
+          <div class="card pad"><ul class="sn-how">
+            <li>⌨️ <b>PC:</b> panah atau WASD untuk belok, P atau Spasi untuk jeda. Bisa menekan dua arah berurutan dengan cepat.</li>
+            <li>📱 <b>HP:</b> geser jari di layar atau pakai tombol arah di bawah.</li>
+            <li>🔥 Jawaban benar beruntun membuat kombo. Skor makin besar sampai kombo x10.</li>
+            <li>⭐ Bintang memberi bonus skor, ❤️ menambah satu nyawa. Keduanya hilang kalau tidak segera dimakan.</li>
+            <li>🚀 Level naik tiap 4 jawaban benar dan ular makin cepat.</li>
+            ${canFull || isFull ? `<li>🖥️ Ketuk ikon di pojok kanan atas untuk layar penuh. Papan jadi jauh lebih luas.</li>` : ""}
+          </ul></div>
+        </div>
+      </div>
+      <div class="foot">Ular Matematika 1.0.0 · dibuat oleh Al-May Abyan Izzy Burhani</div></div>`;
+  }
+
+  function renderGame() {
+    app.innerHTML = `<div class="view">
+      ${top("Ular Matematika", true, fullBtn())}
+      <div class="sn-stage"><canvas id="cv" class="sn-cv"></canvas></div></div>`;
+    cv = $("#cv");
+    ctx = cv.getContext("2d");
+    W = 0; H = 0; LAY = null;
+    fitCanvas();
+    const pt = (e) => { const r = cv.getBoundingClientRect(); return { x: ((e.clientX - r.left) * W) / r.width, y: ((e.clientY - r.top) * H) / r.height }; };
+    cv.addEventListener("pointerdown", (e) => {
+      initAudio();
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      if (gameState === "over") return;
+      const p = pt(e), L = LAY;
+      if (paused) {
+        if (hit(p, L.pbtn.resume)) paused = false;
+        else if (hit(p, L.pbtn.menu)) leaveGame();
+        return;
+      }
+      if (hit(p, L.btns.pause)) { togglePause(); return; }
+      if (hit(p, L.btns.snd)) { toggleSnd(); return; }
+      if (hit(p, L.btns.full)) { openFull(); return; }
+      if (L.dpad) for (const k of ["up", "left", "down", "right"]) if (hit(p, L.dpad[k])) {
+        pressedKey = k; setDirection(k === "left" ? -1 : k === "right" ? 1 : 0, k === "up" ? -1 : k === "down" ? 1 : 0); return;
+      }
+      swipe = { id: e.pointerId, x: p.x, y: p.y };
+    });
+    cv.addEventListener("pointermove", (e) => {
+      if (!swipe || swipe.id !== e.pointerId || paused) return;
+      const p = pt(e), dx = p.x - swipe.x, dy = p.y - swipe.y, thr = Math.max(16, cell * 0.7);
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < thr) return;
+      if (Math.abs(dx) > Math.abs(dy)) setDirection(dx > 0 ? 1 : -1, 0); else setDirection(0, dy > 0 ? 1 : -1);
+      swipe.x = p.x; swipe.y = p.y;
+    });
+    ["pointerup", "pointercancel"].forEach((n) => cv.addEventListener(n, (e) => { if (swipe && swipe.id === e.pointerId) swipe = null; pressedKey = ""; }));
+    // ResizeObserver: tunda ke frame berikutnya supaya tidak memicu "loop completed with undelivered notifications"
+    if (window.ResizeObserver) {
+      let pend = 0;
+      new ResizeObserver(() => {
+        if (pend) return;
+        pend = requestAnimationFrame(() => { pend = 0; if (st.view === "game") fitCanvas(); });
+      }).observe(cv.parentElement);
+    }
+  }
+
+  function renderOver() {
+    const r = st.res, D = DIFF[r.diff], tot = r.correct + r.wrong, acc = tot ? Math.round((r.correct / tot) * 100) : 0;
+    const row = (n, v) => `<div class="r"><div class="rn"><b>${n}</b></div><div class="rq"><b>${v}</b></div></div>`;
+    app.innerHTML = `<div class="view">${top("Permainan selesai", true)}
+      <div class="card sn-over"><span class="ic">🐍</span><h2>Ularmu berhenti</h2><p>${esc(r.reason)}</p><p style="margin-top:4px">${esc(D.n)} · ${esc(WALL[r.wall].n)}</p>${r.rec && r.score > 0 ? `<span class="sn-rec">🏆 Rekor baru!</span>` : ""}</div>
+      <div class="res"><h3><span>Hasil</span><span>${esc(D.n)}</span></h3>
+        ${row("Skor akhir", fmt(r.score, 0))}${row("Rekor mode ini", fmt(r.best, 0))}${row("Panjang ular", r.len)}${row("Level dicapai", r.level)}${row("Jawaban benar", r.correct)}${row("Ketepatan", acc + "%")}${row("Kombo terbaik", "x" + r.bestCombo)}
+      </div>
+      ${r.missed.length ? `<div class="grp">Soal yang meleset</div><div class="card list">${r.missed.map((m) => `<div class="it"><div class="itx"><b>${esc(m.q)}</b><small>kamu memakan ${esc(m.ate)}</small></div></div>`).join("")}</div>` : ""}
+      <div class="acts"><button class="pill pri" data-act="start" style="min-height:46px">Main lagi</button><button class="pill" data-act="back" style="min-height:46px">Menu</button></div></div>`;
+  }
+
+  /* ---------- Peristiwa ---------- */
+  app.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-act]");
+    if (!t) return;
+    switch (t.dataset.act) {
+      case "diff": st.diff = t.dataset.d; renderHome(); break;
+      case "wall": st.wall = t.dataset.w; renderHome(); break;
+      case "start": startGame(); break;
+      case "back": leaveGame(); break;
+      case "full": openFull(); break;
+    }
+  });
+  window.addEventListener("keydown", (e) => {
+    if (st.view !== "game") return;
+    const c = e.code;
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(c)) e.preventDefault();
+    if (c === "KeyP" || c === "Space" || c === "Escape") { if (!e.repeat) togglePause(); return; }
+    initAudio();
+    if (c === "ArrowUp" || c === "KeyW") setDirection(0, -1);
+    else if (c === "ArrowDown" || c === "KeyS") setDirection(0, 1);
+    else if (c === "ArrowLeft" || c === "KeyA") setDirection(-1, 0);
+    else if (c === "ArrowRight" || c === "KeyD") setDirection(1, 0);
+  });
+  window.addEventListener("blur", () => { if (st.view === "game" && gameState === "playing" && !paused) paused = true; });
+  window.addEventListener("resize", () => { if (st.view === "game") requestAnimationFrame(fitCanvas); });
+
+  load().then(render);
+})();
+</script>
+</body>
+</html>
