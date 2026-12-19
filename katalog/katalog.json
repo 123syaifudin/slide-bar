@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-19T16:23:22Z",
+  "updated": "2026-12-19T21:27:24Z",
   "tools": [
     {
       "id": "aset",
@@ -218,6 +218,31 @@
           "sha256": "3c0ede86033a9b76d22d31ba59070e8494857552b76607f817d829c4243050d6"
         }
       ]
+    },
+    {
+      "id": "mesin-ketik",
+      "name": "Mesin Ketik",
+      "short": "Mesin Ketik",
+      "subtitle": "Quotes bergaya kertas mesin ketik",
+      "kategori": "Kreatif",
+      "desc": "Buat gambar quotes bergaya mesin ketik jadul. Ketik langsung di atas kertas, pilih kertas, tinta, huruf, dan rasio (1:1, 4:5, 9:16, 16:9, A4). Teks otomatis mengecil agar selalu muat, ada suara ketikan, mode fokus, dan layar penuh. Hasilnya bisa disimpan sebagai PNG atau PDF.",
+      "version": "1.0.0",
+      "min_app": "0.16.1",
+      "author": "XYZ Institut",
+      "g": [
+        "#e0b973",
+        "#8a5a20"
+      ],
+      "platform": [
+        "pc",
+        "hp"
+      ],
+      "wide": true,
+      "svg": "<path d=\"M4 20l3 0\" /><path d=\"M14 20l7 0\" /><path d=\"M6.9 15l6.9 0\" /><path d=\"M10.2 6.3l5.8 13.7\" /><path d=\"M5 20l6 -16l2 0l7 16\" />",
+      "notes": "Rilis perdana: quotes bergaya kertas mesin ketik, teks diketik langsung di atas desain\nTeks otomatis mengecil bila penuh, jadi saat mengetik seluruh kertas tetap terlihat tanpa menggulir\nLima rasio kanvas: 1:1, 4:5, 9:16, 16:9, dan A4\nEnam kertas, empat warna tinta, tiga huruf, tinta pudar, serat kertas, bingkai, dan tanggal otomatis\nMode fokus dan layar penuh di PC, tampilan HP dengan menu bawah dan bilah pintas saat mengetik\nSuara ketikan mesin tanpa berkas luar, bisa dimatikan\nEkspor PNG atau PDF, draf tersimpan otomatis",
+      "file": "mesin-ketik/mesin-ketik-1.0.0.html",
+      "sha256": "3212c15070efe477cc1ee51cb70f84a8244fbcf0a5abb644a73463be076881ff",
+      "size": 41613
     },
     {
       "id": "riko-rubah",
