@@ -1,4 +1,4 @@
-## 1.0.0
+## 1.0.1
 - Rilis perdana: game ular dengan soal matematika (tambah, kurang, kali, bagi)
 - Tiga tingkat kesulitan dan dua mode dinding: tembus atau klasik
 - Kombo sampai x10, level tiap 4 jawaban benar, bintang bonus dan nyawa tambahan
