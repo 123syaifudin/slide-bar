@@ -1,4 +1,4 @@
-## 1.0.0
+## 1.0.1
 - Rilis pertama: game arcade matematika dengan tiga tingkat kesulitan dan enam zona.
 - Combo, power-up Shield dan Slow, rekor terpisah per tingkat kesulitan.
 - Jawaban benar ditampilkan saat salah, dan soal yang meleset diulas di akhir misi.
