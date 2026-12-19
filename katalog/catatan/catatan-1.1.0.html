@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catatan</title>
+<style>
+
+/* ================================================================
+   TEMPLATE UI ALAT SLIDE BAR — JANGAN ubah bagian "DASAR" ini.
+   Ubah/ tambah gaya khusus alat Anda di bagian "KHUSUS ALAT" di bawah.
+   ================================================================ */
+/* ---------- DASAR: warna (otomatis terang/gelap) ---------- */
+:root{--tx:#1d1d1f;--sub:#6e6e73;--mute:#8e8e93;--card:#fff;--fill:rgba(118,118,128,.1);--fill2:rgba(118,118,128,.16);--line:rgba(0,0,0,.07);--accent:#0a84ff;--ok:#34c759;--warn:#ff9500;--bad:#ff3b30;--res:#f2f7f2;--res-b:rgba(52,140,70,.14);--res-t:#2f6b3a;--sh:0 1px 2px rgba(0,0,0,.04);color-scheme:light}
+html[data-mode="dark"]{--tx:#f5f5f7;--sub:#a1a1a6;--mute:#8e8e93;--card:#2c2c2e;--fill:rgba(118,118,128,.2);--fill2:rgba(118,118,128,.28);--line:rgba(255,255,255,.08);--res:rgba(52,199,89,.1);--res-b:rgba(52,199,89,.22);--res-t:#7fd18f;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:transparent;color:var(--tx);font:13px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:0 14px 18px;overflow-x:hidden}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.28);border-radius:8px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+/* ---------- DASAR: judul atas (menempel saat digulir) ---------- */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;margin:0 -14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+html[data-mode="light"] .top{background:rgba(246,246,248,.82)}html[data-mode="dark"] .top{background:rgba(38,38,40,.86)}
+.top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back,.ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+.back{background:var(--fill)}.ib{color:var(--sub)}.ib:hover{background:var(--fill)}
+.back svg,.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- DASAR: kartu, judul kelompok, deskripsi ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.pad{padding:12px}
+.grp{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;margin:14px 4px 6px}
+.desc{color:var(--sub);font-size:12px;margin:0 2px 10px;line-height:1.45}
+.hint{font-size:11px;color:var(--mute);margin-top:2px}
+/* ---------- DASAR: tombol ---------- */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;border-radius:999px;font-weight:600;font-size:12.5px;background:var(--fill);color:var(--accent);white-space:nowrap;transition:transform .15s,background .15s}
+.pill:hover{background:var(--fill2)}.pill:active{transform:scale(.96)}
+.pill.pri{background:var(--accent);color:#fff}.pill.danger{background:var(--bad);color:#fff}
+.pill:disabled{opacity:.45;pointer-events:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.acts .pill{flex:1}
+/* ---------- DASAR: menu pilihan (kotak 2 kolom) ---------- */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cat{display:flex;align-items:center;gap:9px;padding:8px 8px 8px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;min-width:0;transition:transform .15s,border-color .15s}
+.cat:hover{border-color:rgba(10,132,255,.35)}.cat:active{transform:scale(.98)}
+.cat .ce{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--fill);font-size:15px;flex:none}
+.cat b{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat .chev{color:var(--mute);font-size:15px}
+/* ---------- DASAR: isian ---------- */
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}.f.wide{grid-column:1/-1}
+.f label{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inp{display:flex;align-items:center;background:var(--fill);border-radius:9px;border:1px solid transparent;transition:border-color .15s,background .15s}
+.inp:focus-within{border-color:var(--accent);background:transparent}
+.inp input{flex:1;min-width:0;width:100%;border:0;background:transparent;padding:7px 4px 7px 9px;outline:0;font-variant-numeric:tabular-nums}
+.inp span{padding-right:9px;color:var(--mute);font-size:11.5px;white-space:nowrap}
+.f select,.txt{width:100%;border:1px solid transparent;background:var(--fill);border-radius:9px;padding:7px 9px;outline:0;font-size:12.5px}
+textarea.txt{min-height:70px;resize:vertical}
+.f select:focus,.txt:focus{border-color:var(--accent);background:transparent}
+.f select option{background:var(--card);color:var(--tx)}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{flex:1;min-width:max-content;padding:5px 8px;border-radius:7px;font-size:12px;font-weight:550;color:var(--sub);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:12.5px;cursor:pointer;user-select:none;grid-column:1/-1}
+.chk input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+/* ---------- DASAR: kotak hasil ---------- */
+.res{margin-top:12px;border-radius:14px;background:var(--res);border:1px solid var(--res-b);padding:12px}
+.res h3{margin:0 0 8px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--res-t);display:flex;justify-content:space-between;gap:8px}
+.big{font-size:26px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.big small{font-size:13px;font-weight:600;color:var(--sub);margin-left:3px}
+.r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--res-b)}.r:first-child{border-top:0;padding-top:2px}
+.r .rn{flex:1;min-width:0}.r .rn b{display:block;font-size:12.5px;font-weight:600;word-break:break-word}.r .rn small{display:block;font-size:11px;color:var(--sub)}
+.r .rq{text-align:right;flex:none;font-variant-numeric:tabular-nums}.r .rq b{font-size:17px;font-weight:700}.r .rq span{font-size:11.5px;color:var(--sub);margin-left:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{font-size:11px;padding:4px 8px;border-radius:999px;background:var(--fill);color:var(--sub)}.chip b{color:var(--tx);font-weight:600}
+.warn{margin-top:8px;font-size:11.5px;color:var(--warn)}
+.empty{color:var(--sub);font-size:12px;padding:6px 0}
+/* ---------- DASAR: daftar item ---------- */
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}.list .it:first-child{border-top:0}
+.it .itx{flex:1;min-width:0}.it .itx b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .itx small{display:block;font-size:11px;color:var(--mute)}
+/* ---------- DASAR: lembar konfirmasi (pengganti confirm/prompt) ---------- */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .2s}
+.sheet .box{width:100%;max-width:420px;margin:10px;border-radius:16px;background:var(--card);padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.sheet h4{margin:0 0 10px;font-size:14px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(20px);opacity:0}}
+.view{animation:vin .28s cubic-bezier(.2,.8,.2,1)}@keyframes vin{from{opacity:0;transform:translateX(10px)}}
+.foot{margin-top:16px;text-align:center;color:var(--mute);font-size:10.5px;line-height:1.5}
+/* ---------- DASAR: responsif (ikuti lebar panel) ---------- */
+@media (max-width:340px){body{padding:0 10px 14px}.top{margin:0 -10px;padding-left:10px;padding-right:10px}.cats{grid-template-columns:1fr}.big{font-size:22px}}
+@media (min-width:560px){.cats{grid-template-columns:repeat(3,1fr)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.layout .res{margin-top:0;position:sticky;top:56px}}
+@media (min-width:860px){.cats{grid-template-columns:repeat(4,1fr)}}
+
+
+/* ================================================================
+   KHUSUS ALAT — Catatan bergaya Keep
+   ================================================================ */
+:root{--nb:var(--card)}
+[data-c="red"]{--nb:#faafa8}[data-c="orange"]{--nb:#f39f76}[data-c="yellow"]{--nb:#fff8b8}[data-c="green"]{--nb:#e2f6d3}
+[data-c="teal"]{--nb:#b4ddd3}[data-c="sky"]{--nb:#d4e4ed}[data-c="blue"]{--nb:#aeccdc}[data-c="purple"]{--nb:#d3bfdb}
+[data-c="pink"]{--nb:#f6e2dd}[data-c="brown"]{--nb:#e9e3d4}[data-c="gray"]{--nb:#efeff1}
+html[data-mode="dark"] [data-c="red"]{--nb:#5c2b29}html[data-mode="dark"] [data-c="orange"]{--nb:#614a19}html[data-mode="dark"] [data-c="yellow"]{--nb:#635d19}
+html[data-mode="dark"] [data-c="green"]{--nb:#345920}html[data-mode="dark"] [data-c="teal"]{--nb:#16504b}html[data-mode="dark"] [data-c="sky"]{--nb:#2d555e}
+html[data-mode="dark"] [data-c="blue"]{--nb:#1e3a5f}html[data-mode="dark"] [data-c="purple"]{--nb:#42275e}html[data-mode="dark"] [data-c="pink"]{--nb:#5b2245}
+html[data-mode="dark"] [data-c="brown"]{--nb:#442f19}html[data-mode="dark"] [data-c="gray"]{--nb:#3c3f43}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top .sbox{flex:1;display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:12px;padding:0 10px;min-width:0;max-width:520px}
+.top .sbox input{flex:1;min-width:0;border:0;background:transparent;padding:8px 0;outline:0}
+.top .sbox svg{color:var(--mute)}
+.top h1{flex:none}
+.top .gap{flex:1}
+.shell{display:block}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:8px 0 10px;scrollbar-width:thin}
+.nav button{flex:none;display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:var(--fill);font-size:12.5px;font-weight:600;color:var(--sub);white-space:nowrap}
+.nav button.on{background:var(--accent);color:#fff}
+.nav small{opacity:.75;font-weight:600}
+.nav .navh{display:none}
+@media(min-width:760px){
+  .shell{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:start}
+  .nav{flex-direction:column;overflow:visible;position:sticky;top:62px;padding:8px 0}
+  .nav button{border-radius:0 999px 999px 0;margin-left:-14px;padding:9px 14px 9px 14px;background:transparent;justify-content:flex-start}
+  .nav button:hover{background:var(--fill)}
+  .nav button.on{background:rgba(10,132,255,.16);color:var(--accent)}
+  .nav button small{margin-left:auto}
+  .nav .navh{display:block;font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;margin:12px 0 2px}
+}
+.main{min-width:0}
+.comp{max-width:560px;margin:4px auto 16px}
+.comp-bar{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);color:var(--mute);text-align:left;font-size:13.5px}
+.comp-bar span{flex:1}
+.comp-bar svg{color:var(--sub)}
+.sec{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;margin:14px 4px 8px}
+.grid{columns:200px;column-gap:10px}
+.grid.list{columns:1;max-width:560px;margin:0 auto}
+.nc{display:block;break-inside:avoid;width:100%;margin:0 0 10px;background:var(--nb);border:1px solid var(--line);border-radius:14px;padding:12px 13px 8px;position:relative;box-shadow:var(--sh);text-align:left;cursor:pointer;transition:box-shadow .2s,transform .15s}
+.nc:hover{box-shadow:0 6px 22px rgba(0,0,0,.18)}
+.nc .t{font-size:14px;font-weight:700;line-height:1.3;overflow-wrap:anywhere;padding-right:24px;margin-bottom:4px}
+.nc .b{font-size:12.5px;line-height:1.45;color:var(--tx);opacity:.88;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:10;-webkit-box-orient:vertical;overflow:hidden}
+.nc .cl{display:flex;flex-direction:column;gap:2px;margin-top:2px}
+.nc .ci{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.4}
+.nc .ci input{margin:2px 0 0;width:15px;height:15px;accent-color:var(--accent);flex:none}
+.nc .ci span{overflow-wrap:anywhere}
+.nc .ci.d span{text-decoration:line-through;opacity:.55}
+.nc .more{font-size:11px;color:var(--sub);margin:2px 0 0 23px}
+.nc .chips{margin:8px 0 2px}
+.nc .chip{display:inline-flex;align-items:center;gap:4px;background:rgba(128,128,128,.18);color:var(--tx)}
+.nc .chip svg{width:12px;height:12px}
+.nc .chip.late{color:var(--bad)}
+.nc .pinb{position:absolute;right:7px;top:7px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--sub);opacity:0;transition:opacity .15s,background .15s}
+.nc:hover .pinb,.nc .pinb.on{opacity:1}
+.nc .pinb:hover{background:rgba(128,128,128,.2)}
+.nc .pinb.on{color:var(--accent)}
+.nc .tools{display:flex;gap:2px;margin:6px -6px 0;opacity:0;transition:opacity .15s;height:30px}
+.nc:hover .tools,.nc:focus-within .tools{opacity:1}
+@media(hover:none){.nc .tools,.nc .pinb{opacity:1}}
+.nc .tools button,.ed .tb button:not(.pill){width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--sub)}
+.nc .tools button:hover,.ed .tb button:not(.pill):hover{background:rgba(128,128,128,.2);color:var(--tx)}
+.empty-big{display:flex;flex-direction:column;align-items:center;gap:10px;padding:46px 10px;color:var(--mute);text-align:center}
+.empty-big svg{width:62px;height:62px;stroke-width:1.2;opacity:.6}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:15;display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px 12px;overflow:auto;animation:fade .15s}
+.ed{width:100%;max-width:560px;background:var(--nb);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.3);padding:12px 14px 8px;position:relative;animation:up .22s cubic-bezier(.2,.8,.2,1)}
+.ed.inl{box-shadow:var(--sh);animation:none}
+.ed .ti{width:100%;border:0;background:transparent;outline:0;font-size:16px;font-weight:700;padding:4px 30px 6px 0}
+.ed .bo{width:100%;border:0;background:transparent;outline:0;resize:none;font-size:13.5px;line-height:1.5;min-height:90px;max-height:50vh;padding:2px 0 6px}
+.ed .pinx{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--sub)}
+.ed .pinx.on{color:var(--accent)}
+.ed .pinx:hover{background:rgba(128,128,128,.2)}
+.ed .rows{display:flex;flex-direction:column;gap:2px;margin:2px 0 6px;max-height:46vh;overflow:auto}
+.ed .row{display:flex;align-items:center;gap:8px}
+.ed .row input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);flex:none;margin:0}
+.ed .row input[type=text]{flex:1;min-width:0;border:0;background:transparent;outline:0;padding:5px 0;font-size:13.5px}
+.ed .row.d input[type=text]{text-decoration:line-through;opacity:.55}
+.ed .row .x{opacity:0;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--sub);flex:none}
+.ed .row:hover .x{opacity:1}
+@media(hover:none){.ed .row .x{opacity:1}}
+.ed .addrow{display:flex;align-items:center;gap:8px;color:var(--mute);padding:4px 0;font-size:13px}
+.ed .addrow input{flex:1;border:0;background:transparent;outline:0;font-size:13.5px}
+.ed .meta{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
+.ed .meta .chip{background:rgba(128,128,128,.18);color:var(--tx);display:inline-flex;align-items:center;gap:5px}
+.ed .meta .chip button{display:grid;place-items:center;color:var(--sub)}
+.ed .meta .chip svg{width:12px;height:12px}
+.ed .meta .late{color:var(--bad)}
+.ed .tb{display:flex;align-items:center;gap:2px;margin:0 -6px;flex-wrap:wrap}
+.ed .tb .sps{flex:1}
+.ed .tb .pill{padding:6px 14px}
+.ed .tb button.on{color:var(--accent)}
+.pop{margin:6px 0;padding:10px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:28px;height:28px;border-radius:50%;background:var(--nb);border:1.5px solid rgba(128,128,128,.4);display:grid;place-items:center}
+.sw button.on{border-color:var(--accent);border-width:2px}
+.sw button svg{width:14px;height:14px;stroke-width:3}
+.qk{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.qk button{padding:5px 10px;border-radius:999px;background:var(--fill);font-size:12px;font-weight:600}
+.qk button:hover{background:var(--fill2)}
+.lbs{display:flex;flex-direction:column;gap:2px;max-height:180px;overflow:auto}
+.lbs label{display:flex;align-items:center;gap:8px;padding:5px 4px;border-radius:8px;cursor:pointer}
+.lbs label:hover{background:var(--fill)}
+.lbs input{accent-color:var(--accent);margin:0}
+.pk{display:flex;flex-direction:column;gap:6px}
+.pk .nv{display:flex;align-items:center;justify-content:space-between;font-size:12.5px}
+.pk .nv button{width:26px;height:26px;border-radius:50%;background:var(--fill);font-size:16px}
+.pk .wk,.pk .gd{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.pk .wk span{font-size:10px;color:var(--mute);font-weight:600}
+.pk .gd button{height:28px;width:28px;margin:0 auto;border-radius:50%;font-size:12px}
+.pk .gd button.out{opacity:.45}.pk .gd button.past{opacity:.22;pointer-events:none}
+.pk .gd button.today{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.pk .gd button.sel{background:var(--accent);color:#fff;font-weight:700}
+.pk .gd button:not(.sel):not(.past):hover{background:var(--fill2)}
+.pk .tm{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--sub)}
+.pk .st{display:flex;align-items:center;gap:4px}
+.pk .st b{min-width:28px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums;color:var(--tx)}
+.pk .st button{width:24px;height:24px;border-radius:50%;background:var(--fill)}
+.pk .ft{display:flex;align-items:center;gap:6px}
+.pk .ft .sum{flex:1;font-size:11.5px;color:var(--sub)}.pk .ft .sum.bad{color:var(--bad)}
+.lblrow{display:flex;gap:6px;align-items:center}
+.nav .ed-l{margin-left:4px;opacity:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center}
+@media(min-width:760px){.nav .lrow:hover .ed-l{opacity:1}}
+.nav .lrow{display:flex;align-items:center}
+.nav .lrow>button:first-child{flex:1}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+  /* ================================================================
+     DASAR: jembatan ke DeckCraft (window.SBX).
+     Saat dibuka langsung di browser untuk uji coba, dipakai cadangan
+     localStorage supaya alat tetap jalan.
+     ================================================================ */
+  const api = window.SBX || {
+    get: async (k) => { try { return JSON.parse(localStorage.getItem("dev:" + k)); } catch (_) { return null; } },
+    set: async (k, v) => localStorage.setItem("dev:" + k, JSON.stringify(v)),
+    toast: async (t) => console.log("[toast]", t),
+    copy: async (t) => navigator.clipboard && navigator.clipboard.writeText(t),
+    pdf: async (doc) => { console.log("[pdf]", doc); return "Laporan.pdf"; },
+    open: async () => {}, reveal: async () => {}, info: async () => ({ version: "dev" }), onTheme: () => {},
+    remind: async (id, text, at) => { console.log("[remind]", id, text, at); return true; },
+  };
+  if (!window.SBX && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.mode = "dark";
+  if (!document.documentElement.dataset.mode) document.documentElement.dataset.mode = "light";
+
+  /* ---------- DASAR: bantuan ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
+  const app = $("#app");
+  const VERSION = "1.1.0";
+  const canRemind = typeof api.remind === "function";
+
+  /* Ikon (Tabler Icons, MIT) */
+  const P = {
+    pin: '<path d="M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5 -1.5l1.5 -4l4 -4"/><path d="M9 15l-4.5 4.5"/><path d="M14.5 4l5.5 5.5"/>',
+    archive: '<path d="M3 6a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10"/><path d="M10 12l4 0"/>',
+    trash: '<path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/>',
+    bell: '<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/>',
+    palette: '<path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25"/><path d="M8.5 10.5h.01"/><path d="M12.5 7.5h.01"/><path d="M16.5 10.5h.01"/>',
+    list: '<path d="M9.615 20h-2.615a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8"/><path d="M14 19l2 2l4 -4"/><path d="M9 8h4"/><path d="M9 12h2"/>',
+    tag: '<path d="M7.5 7.5h.01"/><path d="M3 6v5.172a2 2 0 0 0 .586 1.414l7.71 7.71a2.41 2.41 0 0 0 3.408 0l5.592 -5.592a2.41 2.41 0 0 0 0 -3.408l-7.71 -7.71a2 2 0 0 0 -1.414 -.586h-5.172a3 3 0 0 0 -3 3z"/>',
+    x: '<path d="M18 6l-12 12"/><path d="M6 6l12 12"/>',
+    plus: '<path d="M12 5l0 14"/><path d="M5 12l14 0"/>',
+    search: '<path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/>',
+    grid: '<path d="M4 4h6v6h-6z"/><path d="M14 4h6v6h-6z"/><path d="M4 14h6v6h-6z"/><path d="M14 14h6v6h-6z"/>',
+    rows: '<path d="M9 6l11 0"/><path d="M9 12l11 0"/><path d="M9 18l11 0"/><path d="M5 6l0 .01"/><path d="M5 12l0 .01"/><path d="M5 18l0 .01"/>',
+    dl: '<path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/>',
+    copy: '<path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/>',
+    undo: '<path d="M9 14l-4 -4l4 -4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/>',
+    note: '<path d="M5 5a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z"/><path d="M9 7l6 0"/><path d="M9 11l6 0"/><path d="M9 15l4 0"/>',
+    check: '<path d="M5 12l5 5l10 -10"/>',
+    edit: '<path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/>',
+  };
+  const ic = (n) => `<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
+  const COLORS = [["", "Polos"], ["red", "Merah"], ["orange", "Oranye"], ["yellow", "Kuning"], ["green", "Hijau"], ["teal", "Tosca"], ["sky", "Biru muda"], ["blue", "Biru"], ["purple", "Ungu"], ["pink", "Pink"], ["brown", "Cokelat"], ["gray", "Abu-abu"]];
+  const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+  const BL = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  const pad = (n) => String(n).padStart(2, "0");
+  const whenRem = (ts) => {
+    const d = new Date(ts), n = new Date();
+    const same = d.toDateString() === n.toDateString();
+    const tm = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1).toDateString() === d.toDateString();
+    const hm = pad(d.getHours()) + "." + pad(d.getMinutes());
+    return (same ? "Hari ini" : tm ? "Besok" : d.getDate() + " " + BL[d.getMonth()] + (d.getFullYear() !== n.getFullYear() ? " " + d.getFullYear() : "")) + ", " + hm;
+  };
+
+  // Lembar konfirmasi/isian (window.confirm & prompt TIDAK bisa dipakai di DeckCraft)
+  function sheet(title, body, okLabel, onOk, danger) {
+    const s = document.createElement("div");
+    s.className = "sheet";
+    s.style.zIndex = 40;
+    s.innerHTML = `<div class="box"><h4>${esc(title)}</h4>${body}<div class="acts" style="margin-bottom:0"><button class="pill" data-x="no">Batal</button><button class="pill ${danger ? "danger" : "pri"}" data-x="ok">${esc(okLabel)}</button></div></div>`;
+    document.body.append(s);
+    s.addEventListener("click", (e) => {
+      if (e.target === s || e.target.dataset.x === "no") s.remove();
+      if (e.target.dataset.x === "ok") (onOk(), s.remove());
+    });
+    return s;
+  }
+
+  /* ================================================================
+     ISI ALAT — Catatan (data: "notes", "folders", "prefs")
+     Catatan lama tetap terbaca; kolom baru bersifat opsional:
+       color, list[{t,d}], arch, del, rem
+     "folders" = Label.
+     ================================================================ */
+  let notes = [];
+  let folders = [];
+  let prefs = { grid: true };
+  let st = { nav: "notes", q: "", ed: null, comp: false };
+  let saveT = 0;
+  const DAY30 = 30 * 864e5;
+
+  const norm = (x) => ({
+    id: String(x.id), title: String(x.title || ""), text: String(x.text || ""), folder: x.folder || "", pin: !!x.pin,
+    at: Number(x.at) || Date.now(), color: x.color || "",
+    list: Array.isArray(x.list) ? x.list.map((i) => ({ t: String((i && i.t) || ""), d: !!(i && i.d) })) : null,
+    arch: !!x.arch, del: Number(x.del) || 0, rem: Number(x.rem) || 0,
+  });
+  async function load() {
+    const [n, f, p] = await Promise.all([api.get("notes"), api.get("folders"), api.get("prefs")]);
+    notes = Array.isArray(n) ? n.filter((x) => x && x.id).map(norm) : [];
+    folders = Array.isArray(f) ? f.filter((x) => typeof x === "string" && x) : [];
+    if (p && typeof p === "object") prefs = { ...prefs, ...p };
+    const before = notes.length;
+    notes = notes.filter((x) => !x.del || Date.now() - x.del < DAY30); // sampah otomatis kosong setelah 30 hari
+    if (notes.length !== before) persist();
+  }
+  function persist() {
+    clearTimeout(saveT);
+    saveT = setTimeout(flush, 350);
+  }
+  async function flush() {
+    clearTimeout(saveT);
+    try {
+      await api.set("notes", notes);
+      await api.set("folders", folders);
+      await api.set("prefs", prefs);
+    } catch (_) { api.toast("Gagal menyimpan"); }
+  }
+  const first = (t) => String(t || "").split("\n").find((x) => x.trim()) || "";
+  const titleOf = (n) => n.title || first(n.text) || (n.list && (n.list.find((i) => i.t) || {}).t) || "Tanpa judul";
+  const empty = (n) => !n.title.trim() && !n.text.trim() && !(n.list && n.list.some((i) => i.t.trim()));
+  const inNav = (n, nav) => {
+    if (nav === "trash") return !!n.del;
+    if (n.del) return false;
+    if (nav === "arch") return n.arch;
+    if (n.arch) return false;
+    if (nav === "rem") return !!n.rem;
+    if (nav.startsWith("l:")) return n.folder === nav.slice(2);
+    return true;
+  };
+  const count = (nav) => notes.filter((n) => inNav(n, nav)).length;
+  const hay = (n) => (n.title + " " + n.text + " " + (n.list ? n.list.map((i) => i.t).join(" ") : "") + " " + n.folder).toLowerCase();
+  const visible = () => {
+    const q = st.q.trim().toLowerCase();
+    return notes.filter((n) => inNav(n, st.nav) && (!q || hay(n).includes(q))).sort((a, b) => (st.nav === "rem" ? a.rem - b.rem : (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.at - a.at));
+  };
+  const touch = (n) => { n.at = Date.now(); persist(); };
+  async function setRemind(n, at) {
+    n.rem = at || 0;
+    touch(n);
+    if (canRemind) { try { await api.remind(n.id, titleOf(n), n.rem); } catch (e) { api.toast(String((e && e.message) || "Pengingat gagal")); } }
+  }
+  const dropRemind = (n) => { if (n.rem) setRemind(n, 0); };
+
+  /* ---------- Pemilih tanggal & jam (digambar sendiri, tanpa popup sistem) ---------- */
+  function mountPicker(host, value, onPick, onCancel) {
+    const s0 = new Date(value || Date.now() + 3600e3);
+    let day = new Date(s0.getFullYear(), s0.getMonth(), s0.getDate()), h = s0.getHours(), m = Math.round(s0.getMinutes() / 5) * 5;
+    if (m === 60) { m = 0; h = (h + 1) % 24; }
+    let view = new Date(day.getFullYear(), day.getMonth(), 1);
+    const root = document.createElement("div");
+    root.className = "pk";
+    host.replaceChildren(root);
+    function draw() {
+      const n = new Date();
+      const tm = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+      const lead = (new Date(view.getFullYear(), view.getMonth(), 1).getDay() + 6) % 7;
+      let cells = "";
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(view.getFullYear(), view.getMonth(), 1 - lead + i), mid = d.getTime();
+        const c = [d.getMonth() !== view.getMonth() ? "out" : "", mid === tm ? "today" : "", mid === day.getTime() ? "sel" : "", mid < tm ? "past" : ""].join(" ");
+        cells += `<button type="button" class="${c}" data-t="${mid}">${d.getDate()}</button>`;
+      }
+      root.innerHTML = `<div class="nv"><button type="button" data-nav="-1">‹</button><b>${BULAN[view.getMonth()]} ${view.getFullYear()}</b><button type="button" data-nav="1">›</button></div>
+        <div class="wk">${["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((x) => `<span>${x}</span>`).join("")}</div><div class="gd">${cells}</div>
+        <div class="tm">Jam <span class="st"><button type="button" data-h="-1">−</button><b>${pad(h)}</b><button type="button" data-h="1">+</button></span>:<span class="st"><button type="button" data-m="-5">−</button><b>${pad(m)}</b><button type="button" data-m="5">+</button></span></div>
+        <div class="ft"><span class="sum">${day.getDate()} ${BULAN[day.getMonth()]} ${day.getFullYear()}, ${pad(h)}.${pad(m)}</span><button type="button" class="pill" data-k="no">Batal</button><button type="button" class="pill pri" data-k="ok">Simpan</button></div>`;
+    }
+    root.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      e.stopPropagation();
+      if (b.dataset.nav) view = new Date(view.getFullYear(), view.getMonth() + Number(b.dataset.nav), 1);
+      else if (b.dataset.t) { day = new Date(Number(b.dataset.t)); if (day.getMonth() !== view.getMonth()) view = new Date(day.getFullYear(), day.getMonth(), 1); }
+      else if (b.dataset.h) h = (h + Number(b.dataset.h) + 24) % 24;
+      else if (b.dataset.m) { m += Number(b.dataset.m); if (m >= 60) { m -= 60; h = (h + 1) % 24; } if (m < 0) { m += 60; h = (h + 23) % 24; } }
+      else if (b.dataset.k === "no") return onCancel();
+      else if (b.dataset.k === "ok") {
+        const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m).getTime();
+        if (at <= Date.now()) { const s = root.querySelector(".sum"); s.textContent = "Pilih waktu yang akan datang"; s.classList.add("bad"); return; }
+        return onPick(at);
+      }
+      draw();
+    });
+    draw();
+  }
+
+  /* ---------- Penyunting (dipakai untuk catatan baru di bar atas & catatan yang dibuka) ---------- */
+  function editor(n, o) {
+    const isNew = !!o.isNew;
+    const el = document.createElement("div");
+    el.className = "ed" + (o.inline ? " inl" : "");
+    if (n.color) el.dataset.c = n.color;
+    let pop = ""; // "", "color", "label", "rem"
+    let focusLast = false;
+
+    const changed = () => {
+      n.at = Date.now();
+      if (isNew && !empty(n) && !notes.includes(n)) notes.unshift(n);
+      persist();
+    };
+    function draw() {
+      el.dataset.c = n.color || "";
+      if (!n.color) delete el.dataset.c;
+      const chips = [];
+      if (n.folder) chips.push(`<span class="chip">${ic("tag")}${esc(n.folder)}<button data-a="nolabel" title="Lepas label">${ic("x")}</button></span>`);
+      if (n.rem) chips.push(`<span class="chip ${n.rem < Date.now() ? "late" : ""}">${ic("bell")}${esc(whenRem(n.rem))}<button data-a="norem" title="Hapus pengingat">${ic("x")}</button></span>`);
+      const trashed = !!n.del;
+      let body;
+      if (n.list) {
+        const open = n.list.map((it, i) => [it, i]).filter(([it]) => !it.d);
+        const done = n.list.map((it, i) => [it, i]).filter(([it]) => it.d);
+        const row = ([it, i]) => `<div class="row ${it.d ? "d" : ""}" data-i="${i}"><input type="checkbox" ${it.d ? "checked" : ""} data-ck="${i}"><input type="text" value="${esc(it.t)}" data-it="${i}" maxlength="300" placeholder="Butir"><button class="x" data-del="${i}" title="Hapus butir">${ic("x")}</button></div>`;
+        body = `<div class="rows">${open.map(row).join("")}</div><div class="addrow">${ic("plus")}<input data-new placeholder="Tambah butir"></div>${done.length ? `<div class="sec" style="margin:8px 0 4px">${done.length} selesai</div><div class="rows">${done.map(row).join("")}</div>` : ""}`;
+      } else {
+        body = `<textarea class="bo" data-e="text" placeholder="Tulis catatan…">${esc(n.text)}</textarea>`;
+      }
+      let panel = "";
+      if (pop === "color") panel = `<div class="pop"><div class="sw">${COLORS.map(([c, nm]) => `<button data-col="${c}" ${c ? `data-c="${c}"` : ""} class="${n.color === c ? "on" : ""}" title="${nm}">${n.color === c ? ic("check") : ""}</button>`).join("")}</div></div>`;
+      if (pop === "label") panel = `<div class="pop"><div class="lbs">${folders.length ? folders.map((f, i) => `<label><input type="radio" name="lb" data-lb="${i}" ${n.folder === f ? "checked" : ""}> ${esc(f)}</label>`).join("") : '<span class="hint">Belum ada label.</span>'}</div><div class="acts" style="margin:8px 0 0"><button class="pill" data-a="newlabel">${ic("plus")} Label baru</button>${n.folder ? '<button class="pill" data-a="nolabel">Tanpa label</button>' : ""}</div></div>`;
+      if (pop === "rem") panel = `<div class="pop"><div class="qk">${[["Nanti 1 jam", Date.now() + 3600e3], ["Hari ini 17.00", at(17, 0, 0)], ["Besok 09.00", at(9, 0, 1)], ["Senin depan 09.00", nextMon()]].filter((x) => x[1] > Date.now() + 60e3).map(([l, v]) => `<button data-q="${v}">${l}</button>`).join("")}${n.rem ? '<button data-a="norem" style="color:var(--bad)">Hapus pengingat</button>' : ""}</div><div data-picker></div></div>`;
+      el.innerHTML = `${!trashed ? `<button class="pinx ${n.pin ? "on" : ""}" data-a="pin" title="${n.pin ? "Lepas sematan" : "Sematkan"}">${ic("pin")}</button>` : ""}
+        <input class="ti" data-e="title" placeholder="Judul" maxlength="120" value="${esc(n.title)}" ${trashed ? "readonly" : ""}>
+        ${body}
+        ${chips.length ? `<div class="meta">${chips.join("")}</div>` : ""}${panel}
+        <div class="tb">${trashed
+          ? `<button data-a="restore" title="Pulihkan">${ic("undo")}</button><button data-a="purge" title="Hapus permanen">${ic("trash")}</button>`
+          : `${canRemind ? `<button data-a="p-rem" class="${pop === "rem" ? "on" : ""}" title="Ingatkan saya">${ic("bell")}</button>` : ""}<button data-a="p-color" class="${pop === "color" ? "on" : ""}" title="Warna">${ic("palette")}</button><button data-a="p-label" class="${pop === "label" ? "on" : ""}" title="Label">${ic("tag")}</button><button data-a="list" class="${n.list ? "on" : ""}" title="${n.list ? "Ubah jadi teks" : "Ubah jadi daftar centang"}">${ic("list")}</button><button data-a="copy" title="Salin isi">${ic("copy")}</button>${isNew ? "" : `<button data-a="arch" title="${n.arch ? "Keluarkan dari arsip" : "Arsipkan"}">${ic("archive")}</button><button data-a="trash" title="Pindahkan ke sampah">${ic("trash")}</button>`}`}
+          <span class="sps"></span><button class="pill pri" data-a="close">Selesai</button></div>`;
+      const pk = el.querySelector("[data-picker]");
+      if (pk) mountPicker(pk, n.rem, async (v) => { await setRemind(n, v); pop = ""; draw(); api.toast("Pengingat: " + whenRem(v)); }, () => { pop = ""; draw(); });
+      const ta = el.querySelector("textarea.bo");
+      if (ta) { grow(ta); }
+      if (focusLast) { focusLast = false; const nw = el.querySelector("[data-new]"); if (nw) nw.focus(); }
+    }
+    const at = (h, m, add) => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + add, h, m).getTime(); };
+    const nextMon = () => { const d = new Date(); const add = ((8 - d.getDay()) % 7) || 7; return at(9, 0, add); };
+    const grow = (ta) => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, window.innerHeight * 0.5) + "px"; };
+
+    el.addEventListener("input", (e) => {
+      const t = e.target;
+      if (t.dataset.e) { n[t.dataset.e] = t.value; if (t.tagName === "TEXTAREA") grow(t); changed(); }
+      else if (t.dataset.it !== undefined) { n.list[Number(t.dataset.it)].t = t.value; changed(); }
+    });
+    el.addEventListener("keydown", (e) => {
+      const t = e.target;
+      if (t.dataset.new !== undefined && e.key === "Enter") {
+        e.preventDefault();
+        const v = t.value.trim();
+        if (v) { n.list.push({ t: v, d: false }); changed(); focusLast = true; draw(); }
+      } else if (t.dataset.it !== undefined) {
+        const i = Number(t.dataset.it);
+        if (e.key === "Enter") { e.preventDefault(); n.list.splice(i + 1, 0, { t: "", d: false }); changed(); draw(); const r = el.querySelector(`[data-it="${i + 1}"]`); if (r) r.focus(); }
+        else if (e.key === "Backspace" && !t.value && n.list.length > 1) { e.preventDefault(); n.list.splice(i, 1); changed(); draw(); const r = el.querySelector(`[data-it="${Math.max(0, i - 1)}"]`); if (r) r.focus(); }
+      }
+    });
+    el.addEventListener("change", (e) => {
+      const t = e.target;
+      if (t.dataset.ck !== undefined) { n.list[Number(t.dataset.ck)].d = t.checked; changed(); draw(); }
+      else if (t.dataset.lb !== undefined) { n.folder = folders[Number(t.dataset.lb)]; changed(); pop = ""; draw(); }
+    });
+    el.addEventListener("click", async (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.col !== undefined) { n.color = b.dataset.col; changed(); return draw(); }
+      if (b.dataset.q) { await setRemind(n, Number(b.dataset.q)); pop = ""; draw(); return api.toast("Pengingat: " + whenRem(n.rem)); }
+      if (b.dataset.del !== undefined) { n.list.splice(Number(b.dataset.del), 1); if (!n.list.length) n.list.push({ t: "", d: false }); changed(); return draw(); }
+      switch (b.dataset.a) {
+        case "pin": n.pin = !n.pin; changed(); draw(); break;
+        case "p-color": pop = pop === "color" ? "" : "color"; draw(); break;
+        case "p-label": pop = pop === "label" ? "" : "label"; draw(); break;
+        case "p-rem": pop = pop === "rem" ? "" : "rem"; draw(); break;
+        case "nolabel": n.folder = ""; changed(); pop = ""; draw(); break;
+        case "norem": await setRemind(n, 0); draw(); break;
+        case "newlabel":
+          sheet("Label baru", `<div class="f"><label>Nama label</label><input class="txt" id="nf" maxlength="40" placeholder="mis. Proyek, Ide, Belanja"></div>`, "Buat", () => {
+            const v = ($("#nf").value || "").trim().slice(0, 40);
+            if (!v) return;
+            if (!folders.includes(v)) folders.push(v);
+            n.folder = v; changed(); pop = ""; draw();
+          });
+          setTimeout(() => $("#nf") && $("#nf").focus(), 60);
+          break;
+        case "list":
+          if (n.list) { n.text = n.list.map((i) => i.t).filter(Boolean).join("\n"); n.list = null; }
+          else { const rows = n.text.split("\n").map((x) => x.trim()).filter(Boolean).map((t) => ({ t, d: false })); n.list = rows.length ? rows : [{ t: "", d: false }]; n.text = ""; }
+          changed(); draw(); break;
+        case "copy": await api.copy((n.title ? n.title + "\n\n" : "") + (n.list ? n.list.map((i) => (i.d ? "[x] " : "[ ] ") + i.t).join("\n") : n.text)); api.toast("Disalin"); break;
+        case "arch": n.arch = !n.arch; if (n.arch) dropRemind(n); touch(n); o.close(); api.toast(n.arch ? "Dipindahkan ke arsip" : "Dikeluarkan dari arsip"); break;
+        case "trash": n.del = Date.now(); n.pin = false; dropRemind(n); touch(n); o.close(); api.toast("Dipindahkan ke sampah (dihapus otomatis setelah 30 hari)"); break;
+        case "restore": n.del = 0; touch(n); o.close(); api.toast("Catatan dipulihkan"); break;
+        case "purge": sheet("Hapus permanen?", `<p class="desc" style="margin:0">“${esc(titleOf(n))}” tidak bisa dikembalikan.</p>`, "Hapus", () => { notes = notes.filter((x) => x !== n); persist(); o.close(); }, true); break;
+        case "close": o.close(); break;
+      }
+    });
+    draw();
+    if (isNew) setTimeout(() => { const t = el.querySelector(".ti"); if (t) t.focus(); }, 40);
+    return el;
+  }
+  const blank = () => ({ id: uid(), title: "", text: "", folder: st.nav.startsWith("l:") ? st.nav.slice(2) : "", pin: false, at: Date.now(), color: "", list: null, arch: false, del: 0, rem: 0 });
+
+  /* ---------- Tampilan ---------- */
+  function navItems() {
+    const it = (id, label, icon, n) => `<button data-nav="${esc(id)}" class="${st.nav === id ? "on" : ""}">${ic(icon)}<span>${esc(label)}</span>${n ? `<small>${n}</small>` : ""}</button>`;
+    return [
+      it("notes", "Catatan", "note", count("notes")),
+      canRemind || count("rem") ? it("rem", "Pengingat", "bell", count("rem")) : "",
+      '<div class="navh">Label</div>',
+      ...folders.map((f, i) => `<div class="lrow">${it("l:" + f, f, "tag", count("l:" + f))}<button class="ed-l" data-editlabel="${i}" title="Ubah label">${ic("edit")}</button></div>`),
+      `<button data-act="newlabel">${ic("plus")}<span>Label baru</span></button>`,
+      '<div class="navh"></div>',
+      it("arch", "Arsip", "archive", count("arch")),
+      it("trash", "Sampah", "trash", count("trash")),
+    ].join("");
+  }
+  function card(n) {
+    const chips = [];
+    if (n.folder) chips.push(`<span class="chip">${ic("tag")}${esc(n.folder)}</span>`);
+    if (n.rem) chips.push(`<span class="chip ${n.rem < Date.now() ? "late" : ""}">${ic("bell")}${esc(whenRem(n.rem))}</span>`);
+    let body = "";
+    if (n.list) {
+      const shown = n.list.map((i, k) => [i, k]).filter(([i]) => i.t).slice(0, 8);
+      body = `<div class="cl">${shown.map(([i, k]) => `<label class="ci ${i.d ? "d" : ""}"><input type="checkbox" data-ck="${k}" ${i.d ? "checked" : ""} ${n.del ? "disabled" : ""}><span>${esc(i.t)}</span></label>`).join("")}</div>${n.list.filter((i) => i.t).length > 8 ? `<div class="more">+ ${n.list.filter((i) => i.t).length - 8} butir lagi</div>` : ""}`;
+    } else if (n.text.trim()) body = `<div class="b">${esc(n.text)}</div>`;
+    const c = n.color ? ` data-c="${n.color}"` : "";
+    return `<div class="nc"${c} data-open="${n.id}" tabindex="0">${n.title ? `<div class="t">${esc(n.title)}</div>` : ""}${body}${chips.length ? `<div class="chips">${chips.join("")}</div>` : ""}
+      ${n.del ? "" : `<button class="pinb ${n.pin ? "on" : ""}" data-pin="${n.id}" title="${n.pin ? "Lepas sematan" : "Sematkan"}">${ic("pin")}</button>`}
+      <div class="tools">${n.del ? `<button data-restore="${n.id}" title="Pulihkan">${ic("undo")}</button><button data-purge="${n.id}" title="Hapus permanen">${ic("trash")}</button>` : `<button data-arch="${n.id}" title="${n.arch ? "Keluarkan dari arsip" : "Arsipkan"}">${ic("archive")}</button><button data-trash="${n.id}" title="Pindahkan ke sampah">${ic("trash")}</button>`}</div></div>`;
+  }
+  function gridHtml() {
+    const list = visible();
+    if (!list.length) {
+      const msg = { notes: ["note", "Catatan yang Anda tambahkan muncul di sini"], rem: ["bell", "Belum ada catatan dengan pengingat"], arch: ["archive", "Catatan yang diarsipkan muncul di sini"], trash: ["trash", "Sampah kosong. Catatan di sini dihapus otomatis setelah 30 hari"] }[st.nav] || ["tag", "Belum ada catatan dengan label ini"];
+      return `<div class="empty-big">${ic(msg[0])}<div>${st.q ? "Tidak ada catatan yang cocok" : msg[1]}</div></div>`;
+    }
+    const cls = "grid" + (prefs.grid ? "" : " list");
+    const pins = st.nav === "notes" ? list.filter((n) => n.pin) : [];
+    if (pins.length) {
+      const rest = list.filter((n) => !n.pin);
+      return `<div class="sec">Disematkan</div><div class="${cls}">${pins.map(card).join("")}</div>${rest.length ? `<div class="sec">Lainnya</div><div class="${cls}">${rest.map(card).join("")}</div>` : ""}`;
+    }
+    return `<div class="${cls}">${list.map(card).join("")}</div>`;
+  }
+
+  function render() {
+    const keep = $("[data-q]") ? $("[data-q]").selectionStart : 0;
+    app.innerHTML = `<div class="view">
+      <div class="top"><h1>Catatan</h1><div class="sbox">${ic("search")}<input data-q placeholder="Cari catatan…" value="${esc(st.q)}" aria-label="Cari catatan"></div><span class="gap"></span>
+        <button class="ib" data-act="view" title="${prefs.grid ? "Tampilan daftar" : "Tampilan kartu"}">${ic(prefs.grid ? "rows" : "grid")}</button>
+        <button class="ib" data-act="export" title="Salin semua (JSON)">${ic("dl")}</button></div>
+      <div class="shell"><nav class="nav" id="nav">${navItems()}</nav>
+        <div class="main">
+          ${st.nav === "trash" && count("trash") ? `<div class="acts" style="margin:6px 0"><button class="pill danger" data-act="empty" style="flex:none">Kosongkan sampah</button></div>` : ""}
+          ${["notes"].includes(st.nav) || st.nav.startsWith("l:") ? `<div class="comp" id="comp">${st.comp ? "" : `<button class="comp-bar" data-act="comp"><span>Tulis catatan…</span>${ic("list")}</button>`}</div>` : ""}
+          <div id="grid">${gridHtml()}</div>
+        </div></div>
+      <div class="foot">Catatan ${VERSION} · ${notes.filter((n) => !n.del).length} catatan · tersinkron PC ↔ HP</div></div>`;
+    const qi = $("[data-q]");
+    qi.addEventListener("input", () => { st.q = qi.value; $("#grid").innerHTML = gridHtml(); });
+    if (st.comp) openComposer();
+  }
+  function openComposer() {
+    const host = $("#comp");
+    if (!host) return;
+    const n = blank();
+    const close = () => { st.comp = false; if (!empty(n)) { if (!notes.includes(n)) notes.unshift(n); flush(); } render(); };
+    host.replaceChildren(editor(n, { isNew: true, inline: true, close }));
+  }
+  function openEditor(n) {
+    const ov = document.createElement("div");
+    ov.className = "ov";
+    const close = () => { document.removeEventListener("keydown", onKey); ov.remove(); flush(); render(); };
+    const onKey = (e) => { if (e.key === "Escape" && !document.querySelector(".sheet")) close(); };
+    ov.addEventListener("mousedown", (e) => { if (e.target === ov) close(); });
+    ov.append(editor(n, { close }));
+    document.body.append(ov);
+    document.addEventListener("keydown", onKey);
+  }
+
+  app.addEventListener("click", async (e) => {
+    const t = e.target.closest("[data-nav],[data-act],[data-open],[data-pin],[data-arch],[data-trash],[data-restore],[data-purge],[data-editlabel],[data-ck]");
+    if (!t) return;
+    const find = (id) => notes.find((x) => x.id === id);
+    if (t.dataset.ck !== undefined) {
+      const n = find(t.closest("[data-open]").dataset.open);
+      if (n && !n.del) { n.list[Number(t.dataset.ck)].d = t.checked; touch(n); render(); }
+      return;
+    }
+    if (t.dataset.nav) { st.nav = t.dataset.nav; st.comp = false; return render(); }
+    if (t.dataset.pin) { e.stopPropagation(); const n = find(t.dataset.pin); n.pin = !n.pin; touch(n); return render(); }
+    if (t.dataset.arch) { e.stopPropagation(); const n = find(t.dataset.arch); n.arch = !n.arch; if (n.arch) dropRemind(n); touch(n); api.toast(n.arch ? "Dipindahkan ke arsip" : "Dikeluarkan dari arsip"); return render(); }
+    if (t.dataset.trash) { e.stopPropagation(); const n = find(t.dataset.trash); n.del = Date.now(); n.pin = false; dropRemind(n); touch(n); api.toast("Dipindahkan ke sampah"); return render(); }
+    if (t.dataset.restore) { e.stopPropagation(); const n = find(t.dataset.restore); n.del = 0; touch(n); return render(); }
+    if (t.dataset.purge) {
+      e.stopPropagation();
+      const n = find(t.dataset.purge);
+      return sheet("Hapus permanen?", `<p class="desc" style="margin:0">“${esc(titleOf(n))}” tidak bisa dikembalikan.</p>`, "Hapus", () => { notes = notes.filter((x) => x !== n); persist(); render(); }, true);
+    }
+    if (t.dataset.open) { const n = find(t.dataset.open); return n && openEditor(n); }
+    if (t.dataset.editlabel !== undefined) {
+      const i = Number(t.dataset.editlabel), old = folders[i];
+      const s = sheet("Ubah label", `<div class="f"><label>Nama label</label><input class="txt" id="nf" maxlength="40" value="${esc(old)}"></div><div class="acts" style="margin:8px 0 0"><button class="pill danger" id="dl">Hapus label</button></div>`, "Simpan", () => {
+        const v = ($("#nf").value || "").trim().slice(0, 40);
+        if (!v || v === old || folders.includes(v)) return;
+        folders[i] = v; notes.forEach((n) => { if (n.folder === old) n.folder = v; });
+        if (st.nav === "l:" + old) st.nav = "l:" + v;
+        persist(); render();
+      });
+      $("#dl", s).addEventListener("click", () => { folders.splice(i, 1); notes.forEach((n) => { if (n.folder === old) n.folder = ""; }); if (st.nav === "l:" + old) st.nav = "notes"; persist(); s.remove(); render(); });
+      return;
+    }
+    switch (t.dataset.act) {
+      case "comp": st.comp = true; render(); break;
+      case "view": prefs.grid = !prefs.grid; persist(); render(); break;
+      case "newlabel":
+        sheet("Label baru", `<div class="f"><label>Nama label</label><input class="txt" id="nf" maxlength="40" placeholder="mis. Proyek, Ide, Belanja"></div>`, "Buat", () => {
+          const v = ($("#nf").value || "").trim().slice(0, 40);
+          if (!v) return;
+          if (!folders.includes(v)) folders.push(v);
+          st.nav = "l:" + v; persist(); render();
+        });
+        setTimeout(() => $("#nf") && $("#nf").focus(), 60);
+        break;
+      case "empty":
+        sheet("Kosongkan sampah?", `<p class="desc" style="margin:0">${count("trash")} catatan dihapus permanen.</p>`, "Kosongkan", () => { notes = notes.filter((n) => !n.del); persist(); render(); }, true);
+        break;
+      case "export":
+        await api.copy(JSON.stringify({ folders, notes: notes.filter((n) => !n.del) }, null, 1));
+        api.toast("Semua catatan disalin sebagai JSON");
+        break;
+    }
+  });
+  app.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList && e.target.classList.contains("nc")) e.target.click(); });
+
+  load().then(render);
+  api.onTheme && api.onTheme((m) => { document.documentElement.dataset.mode = m.mode; });
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-19T13:04:34Z",
+  "updated": "2026-12-19T16:23:22Z",
   "tools": [
     {
       "id": "aset",
@@ -8,45 +8,35 @@
       "short": "Aset",
       "subtitle": "Skrip, skill, dan template siap unduh",
       "kategori": "Utilitas",
-      "desc": "Kumpulan aset siap unduh: skrip .bat, skill, template, dan lainnya — langsung dari Slide Bar, tiap file dicek keasliannya.",
-      "version": "1.1.0",
+      "desc": "Kumpulan aset siap unduh: skrip .bat, skill, template, dan lainnya — langsung dari Slide Bar, tiap file dicek keasliannya. Tampilan ala Google Drive dengan kategori, pencarian, kisi atau daftar, dan panel rincian.",
+      "version": "1.2.0",
       "min_app": "0.11.0",
       "author": "XYZ Institut",
       "g": [
         "#7fd3ff",
         "#2f7bff"
       ],
-      "perms": [
-        "aset"
-      ],
-      "wide": true,
       "platform": [
         "pc"
       ],
-      "svg": "<path d=\"M4 7.5l8-4 8 4-8 4z\"/><path d=\"M4 12l8 4 8-4\"/><path d=\"M4 16.5l8 4 8-4\"/>",
-      "notes": "Tampilan lebih lega, ikon kategori bawaan yang otomatis menyesuaikan nama kategori, dan dukungan ikon kustom dari folder _ikon",
-      "file": "aset/aset-1.1.0.html",
-      "sha256": "f7630af07c94afbb73070a120e6e6248194516dde4a0e8e301e137f726b9781e",
-      "size": 33277,
-      "shots": [
-        {
-          "file": "aset/shots/1-semua-aset.png",
-          "sha256": "fefa4043ba361a13f3ee1a61d17da362262f7737c340fbb6649173712a93b180"
-        },
-        {
-          "file": "aset/shots/2-lihat-isi-skrip.png",
-          "sha256": "183a180f819c993b410ab5d2f5f33e9540448d18a517dfc07bd3e42af5653205"
-        }
-      ]
+      "wide": true,
+      "perms": [
+        "aset"
+      ],
+      "svg": "<path d=\"M12 4l-8 4l8 4l8 -4l-8 -4\" /><path d=\"M4 12l8 4l8 -4\" /><path d=\"M4 16l8 4l8 -4\" />",
+      "notes": "Tampilan baru ala Google Drive dan OneDrive: bilah samping kategori, kotak pencarian besar, dan jalur Aset › Kategori\nPilihan tampilan kisi atau daftar, ingatan pilihan tersimpan\nKlik berkas untuk melihat panel rincian (jenis, ukuran, status, keterangan), klik dua kali untuk membuka atau melihat isi\nPenanda hijau untuk berkas yang sudah diunduh dan oranye untuk versi baru\nKeadaan kosong kini menjelaskan cara menambah aset lewat folder aset di GitHub",
+      "file": "aset/aset-1.2.0.html",
+      "sha256": "dc49b4592b38901d4bb4932ddefa56869b2def911e6f806c7100b703b520dbcf",
+      "size": 42666
     },
     {
       "id": "catatan",
       "name": "Catatan",
       "short": "Catatan",
-      "subtitle": "Catatan berfolder, cari cepat, layar penuh",
+      "subtitle": "Catatan bergaya Keep: kartu warna, daftar centang, label, pengingat",
       "kategori": "Produktivitas",
-      "desc": "Catatan dengan kategori/folder, sematan, dan pencarian. Bisa dibuka layar penuh di laptop (tombol layar penuh di header panel) dan tersinkron ke HP lewat Telegram. Semua catatan bisa disalin sebagai JSON untuk cadangan.",
-      "version": "1.0.0",
+      "desc": "Catatan bergaya Google Keep: kartu berwarna, daftar centang, sematan, label, arsip, sampah (30 hari), pencarian, dan pengingat yang berbunyi lewat To-do. Tersinkron PC dan HP lewat Telegram. Semua catatan bisa disalin sebagai JSON untuk cadangan.",
+      "version": "1.1.0",
       "min_app": "0.16.1",
       "author": "XYZ Institut",
       "g": [
@@ -57,11 +47,11 @@
         "pc",
         "hp"
       ],
-      "svg": "<path d=\"M5 4h11l3 3v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z\"/><path d=\"M8 11h8M8 15h8M8 7h4\"/>",
-      "notes": "Rilis perdana: catatan berfolder, sematan, pencarian, salin JSON",
-      "file": "catatan/catatan-1.0.0.html",
-      "sha256": "0af5ba215767f36c7eb33d21dfef65d20991e77012c04658a91ae1c7975efddc",
-      "size": 21578,
+      "svg": "<path d=\"M5 3m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z\" />  <path d=\"M9 7l6 0\" />  <path d=\"M9 11l6 0\" />  <path d=\"M9 15l4 0\" />",
+      "notes": "Tampilan baru bergaya Google Keep: kartu berwarna, tulis cepat di bagian atas, tampilan kartu atau daftar\nDaftar centang di dalam catatan, sematan, label, arsip, dan sampah (otomatis kosong setelah 30 hari)\nPengingat catatan dengan pemilih tanggal dan jam; bunyinya lewat To-do (butuh DeckCraft 0.18.0 atau lebih baru)\nCatatan lama tetap terbaca",
+      "file": "catatan/catatan-1.1.0.html",
+      "sha256": "cd6df1d3b2d3b9a52f6d415a0d27de5fdf5532607ee50854bf8f5fa8831bac0b",
+      "size": 50664,
       "shots": [
         {
           "file": "catatan/shots/1-beranda.png",
@@ -174,7 +164,7 @@
         "pc",
         "hp"
       ],
-      "svg": "<path d=\"M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V16a2 2 0 0 1-2-2z\"/><path d=\"M7.8 12.8l2-5.3 2 5.3M8.5 11.1h2.6\"/><path d=\"M14 7.3v5.5\"/><circle cx=\"15.6\" cy=\"11.2\" r=\"1.6\"/>",
+      "svg": "<path d=\"M9 6.371c0 4.418 -2.239 6.629 -5 6.629\" />  <path d=\"M4 6.371h7\" />  <path d=\"M5 9c0 2.144 2.252 3.908 6 4\" />  <path d=\"M12 20l4 -9l4 9\" />  <path d=\"M19.1 18h-6.2\" />  <path d=\"M6.694 3l.793 .582\" />",
       "notes": "Rilis perdana: 10 kata bahasa Inggris baru setiap hari dalam 48 tema (480 kata)\nLatihan pilih arti, pasangkan kata, susun huruf, susun kalimat, lengkapi kalimat, dan dengarkan pelafalan\nStreak harian, XP, nyawa, konfeti, dan Kamus saya dengan tingkat hafalan\nLatihan ulang otomatis untuk kata yang perlu diulang (jadwal ulang bertahap)\nJalan di DeckCraft PC dan DeckCraft Lite (HP); kemajuan tersinkron",
       "file": "kosakata-harian/kosakata-harian-1.1.1.html",
       "sha256": "be09f4a8f50f2bb25123b9e374bdbc29ed0c2769ba3949fef0626d44f70d44ae",
@@ -213,7 +203,7 @@
         "hp"
       ],
       "wide": false,
-      "svg": "<path d=\"M12 2.5c3 2.4 4.5 5.6 4.5 9.5v4.5h-9V12c0-3.9 1.5-7.1 4.5-9.5z\"/><circle cx=\"12\" cy=\"9.5\" r=\"1.6\"/><path d=\"M7.5 13.5L4.5 17v2.5l3-1.5M16.5 13.5l3 3.5v2.5l-3-1.5\"/><path d=\"M10 19.5c.4 1.2 1 1.8 2 2.5 1-.7 1.6-1.3 2-2.5\"/>",
+      "svg": "<path d=\"M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3\" />  <path d=\"M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3\" />  <path d=\"M15 9m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" />",
       "notes": "Rilis pertama: game arcade matematika dengan tiga tingkat kesulitan dan enam zona.\nCombo, power-up Shield dan Slow, rekor terpisah per tingkat kesulitan.\nJawaban benar ditampilkan saat salah, dan soal yang meleset diulas di akhir misi.\nSatu layar: soal, skor, nyawa, dan semua tombol digambar di dalam kanvas game. Kotak soal jatuh dari atas tiap soal baru.\nUkuran asteroid, pesawat, HUD, dan tombol ikut lebar layar (300 sampai 760 px), asteroid lebih kecil dan tidak saling tumpuk.\nTampilan lebih hidup: asteroid berbayang dengan kawah, jejak laser, gelombang kejut saat jawaban benar.\nAngka di asteroid otomatis mengecil agar selalu muat di dalam garis tepi.\nTeks soal di kotak atas ikut mengecil otomatis agar tidak menyentuh garis kotak.\nKontrol PC (keyboard, mouse) dan HP (geser layar, tombol Tembak tahan, Auto-Fire).\nKecepatan game sama di semua layar (langkah tetap 60 kali per detik).",
       "file": "math-space-shooter/math-space-shooter-1.0.1.html",
       "sha256": "9cea6d2f382106c71b42bcd4f29c8afd80e330cd70dc6c009f5fa10e38514f5e",
@@ -248,7 +238,7 @@
         "hp"
       ],
       "wide": true,
-      "svg": "<path d=\"M14 8l10 10h16L50 8v22c0 12-8 22-18 22S14 42 14 30z\" fill=\"#fff\"/><path d=\"M14 8l10 10-8 4zM50 8L40 18l8 4z\" fill=\"#fde68a\"/><rect x=\"22\" y=\"28\" width=\"6\" height=\"6\" rx=\"1\" fill=\"#1f2937\"/><rect x=\"36\" y=\"28\" width=\"6\" height=\"6\" rx=\"1\" fill=\"#1f2937\"/><path d=\"M28 42h8l-4 5z\" fill=\"#1f2937\"/><path d=\"M10 54h44\" stroke=\"#fde68a\" stroke-width=\"5\" stroke-linecap=\"round\"/>",
+      "svg": "<path d=\"M14.7 13.5c-1.1 -2 -1.441 -2.5 -2.7 -2.5c-1.259 0 -1.736 .755 -2.836 2.747c-.942 1.703 -2.846 1.845 -3.321 3.291c-.097 .265 -.145 .677 -.143 .962c0 1.176 .787 2 1.8 2c1.259 0 3 -1 4.5 -1s3.241 1 4.5 1c1.013 0 1.8 -.823 1.8 -2c0 -.285 -.049 -.697 -.146 -.962c-.475 -1.451 -2.512 -1.835 -3.454 -3.538z\" />  <path d=\"M20.188 8.082a1.039 1.039 0 0 0 -.406 -.082h-.015c-.735 .012 -1.56 .75 -1.993 1.866c-.519 1.335 -.28 2.7 .538 3.052c.129 .055 .267 .082 .406 .082c.739 0 1.575 -.742 2.011 -1.866c.516 -1.335 .273 -2.7 -.54 -3.052z\" />  <path d=\"M9.474 9c.055 0 .109 0 .163 -.011c.944 -.128 1.533 -1.346 1.32 -2.722c-.203 -1.297 -1.047 -2.267 -1.932 -2.267c-.055 0 -.109 0 -.163 .011c-.944 .128 -1.533 1.346 -1.32 2.722c.204 1.293 1.048 2.267 1.933 2.267z\" />  <path d=\"M16.456 6.733c.214 -1.376 -.375 -2.594 -1.32 -2.722a1.164 1.164 0 0 0 -.162 -.011c-.885 0 -1.728 .97 -1.93 2.267c-.214 1.376 .375 2.594 1.32 2.722c.054 .007 .108 .011 .162 .011c.885 0 1.73 -.974 1.93 -2.267z\" />  <path d=\"M5.69 12.918c.816 -.352 1.054 -1.719 .536 -3.052c-.436 -1.124 -1.271 -1.866 -2.009 -1.866c-.14 0 -.277 .027 -.407 .082c-.816 .352 -1.054 1.719 -.536 3.052c.436 1.124 1.271 1.866 2.009 1.866c.14 0 .277 -.027 .407 -.082z\" />",
       "notes": "12 level di 4 dunia: Padang Fajar, Gua Kristal, Malam Salju, dan Gunung Api (lengkap dengan lahar)\nBos di akhir tiap dunia, gerbang terkunci sampai bos dikalahkan\nMekanik baru: pegas, platform bergerak, perisai penahan satu pukulan, bulu loncat ganda, kumbang merah yang mengejar\nLayar HP landscape lebih lebar, tombol sentuh lebih kecil dan di sudut layar\nLatar dan musik baru untuk dunia Gunung Api\nBeranda menampilkan level per dunia, ada tombol Buka semua level untuk mencoba",
       "file": "riko-rubah/riko-rubah-1.1.1.html",
       "sha256": "7746e6dc6ade0ed02c8a74e20297e5e27373dfcc24c5b978fd7531dbde9c7186",
@@ -324,7 +314,7 @@
         "hp"
       ],
       "wide": true,
-      "svg": "<rect x=\"10\" y=\"9\" width=\"20\" height=\"20\" rx=\"5\" stroke=\"#fff\" stroke-width=\"4\"/><rect x=\"34\" y=\"9\" width=\"20\" height=\"20\" rx=\"5\" fill=\"#fff\" fill-opacity=\".35\" stroke=\"#fff\" stroke-width=\"4\" stroke-dasharray=\"5 4\"/><path d=\"M44 52V36m0 0-6 7m6-7 6 7\" stroke=\"#fde68a\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"12\" y=\"38\" width=\"16\" height=\"16\" rx=\"4\" fill=\"#fff\"/>",
+      "svg": "<path d=\"M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" />  <path d=\"M12 7a5 5 0 1 0 5 5\" />  <path d=\"M13 3.055a9 9 0 1 0 7.941 7.945\" />  <path d=\"M15 6v3h3l3 -3h-3v-3z\" />  <path d=\"M15 9l-3 3\" />",
       "notes": "Rilis perdana: game kosakata bahasa Inggris, tembak balok huruf ke lubang kata\nTiga tingkat kesulitan dengan 35 kata tiap tingkat, 10 kata per permainan\nBatas waktu per kata, kombo, tiga nyawa, bonus kecepatan, dan petunjuk setelah dua salah\nKata yang selesai diucapkan lewat suara perangkat bila tersedia\nLayar hasil menampilkan daftar kata beserta artinya\nPapan menyesuaikan lebar 300 px sampai layar penuh PC, tombol minimal 40 px",
       "file": "tembak-huruf/tembak-huruf-1.0.1.html",
       "sha256": "8e448a11b50e5657b4836f2528796f86831ac09cfebba9ed7662222c3ea53837",
@@ -346,36 +336,26 @@
       "short": "Terjemah",
       "subtitle": "Terjemahkan teks dalam sekejap",
       "kategori": "Bahasa",
-      "desc": "Terjemahkan teks antar 20 bahasa — Indonesia, Inggris, Arab, Jepang, Mandarin, Korea, Jawa, Sunda, dan lainnya. Bahasa asal dideteksi otomatis, hasil bisa disalin atau didengarkan, dan riwayat terjemahan tersimpan. Gratis tanpa daftar.",
-      "version": "1.0.0",
+      "desc": "Terjemahkan teks antar 20 bahasa — Indonesia, Inggris, Arab, Jepang, Mandarin, Korea, Jawa, Sunda, dan lainnya. Tampilan dua kolom ala Google Terjemahan dan DeepL dengan tab bahasa, deteksi otomatis, dengarkan pengucapan, salin hasil, dan riwayat. Gratis tanpa daftar.",
+      "version": "1.1.0",
       "min_app": "0.12.0",
       "author": "XYZ Institut",
       "g": [
         "#6ee7b7",
         "#0e9f6e"
       ],
-      "perms": [
-        "translate"
-      ],
-      "wide": true,
       "platform": [
         "pc"
       ],
-      "svg": "<path d=\"M4 5.5h9M8.5 3.5v2M6 5.5c0 4 3 7 6.5 8M11 5.5c0 4-3.5 8-7 9.5\"/><path d=\"M12.5 20.5l4-9 4 9M14 17.5h5\"/>",
-      "notes": "Rilis perdana: 20 bahasa, deteksi otomatis, dengarkan pengucapan, riwayat, dan penghitung kuota harian",
-      "file": "terjemahan/terjemahan-1.0.0.html",
-      "sha256": "e43d07274fe697d8578b3897e2e6b10ad8c6dabdafc7b1b33effa88523ae76e0",
-      "size": 26544,
-      "shots": [
-        {
-          "file": "terjemahan/shots/1-terjemah.png",
-          "sha256": "2ae3234f6ad4fc140caf71cba7f9fdd00cec8fc8c2d697340445e669c6ac4609"
-        },
-        {
-          "file": "terjemahan/shots/2-mode-gelap.png",
-          "sha256": "7e9cb74aa4dfbab1510ac250d35e958c7f0425a1619c07411d14e1bf5db6107c"
-        }
-      ]
+      "wide": true,
+      "perms": [
+        "translate"
+      ],
+      "svg": "<path d=\"M4 5h7\" /><path d=\"M9 3v2c0 4.418 -2.239 8 -5 8\" /><path d=\"M5 9c-.003 2.144 2.952 3.908 6.7 4\" /><path d=\"M12 20l4 -9l4 9\" /><path d=\"M19.1 18h-6.2\" />",
+      "notes": "Tampilan baru ala Google Terjemahan dan DeepL: dua kolom besar, teks asal di kiri dan hasil di kanan\nTab bahasa di atas tiap kolom, bahasa yang terakhir dipakai muncul otomatis di tab\nTombol tukar bahasa di tengah, kotak teks lebih besar, hitungan karakter dan tombol Terjemahkan di bawah kolom\nRiwayat tampil sebagai kartu yang bisa diketuk untuk memuat ulang\nTampilan menyesuaikan lebar jendela dan mode terang atau gelap",
+      "file": "terjemahan/terjemahan-1.1.0.html",
+      "sha256": "7a7180591ca01e75cca3eadd0997780bc48f07554b7bf67748d8b4597464dec7",
+      "size": 28331
     },
     {
       "id": "tetris-retro",
@@ -396,7 +376,7 @@
         "hp"
       ],
       "wide": false,
-      "svg": "<rect x=\"9.5\" y=\"3.5\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"4.5\" y=\"8.5\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"9.5\" y=\"8.5\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"14.5\" y=\"8.5\" width=\"5\" height=\"5\" rx=\"1\"/><path d=\"M3.5 19.5h17\"/>",
+      "svg": "<path d=\"M14 4a1 1 0 0 1 1 -1h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1z\" />  <path d=\"M3 14h12a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h3a2 2 0 0 1 2 2v12\" />",
       "notes": "Rilis perdana: Tetris klasik dengan 7-bag, bayangan jatuh, hold, dan wall kick\nDua mode: Solo dan Duel lawan Si Budi AI dengan serangan sampah\nLima tema otomatis (Arcade, Gameboy, Frost, Lava, Cyber) yang berganti tiap dua level\nSemua tampil dalam satu layar kanvas: skor, hold, next, papan, dan tombol sentuh\nRekor Solo dan Duel tersimpan, termasuk jumlah kemenangan duel\nUkuran papan menyesuaikan lebar 300 sampai 760 px, tombol sentuh minimal 40 px",
       "file": "tetris-retro/tetris-retro-1.0.1.html",
       "sha256": "a824e517a6b8f11eef30977c7448da2bc7dcd2a0f114b6ac2d0174c64fb3d257",
@@ -431,7 +411,7 @@
         "hp"
       ],
       "wide": true,
-      "svg": "<path d=\"M12 46c0-8 6-10 14-10h12c6 0 8-3 8-7s-3-7-8-7H22\" stroke=\"#fff\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"20\" cy=\"22\" r=\"2.6\" fill=\"#fff\"/><circle cx=\"48\" cy=\"46\" r=\"5\" fill=\"#fde68a\"/>",
+      "svg": "<path d=\"M3 12l18 0\" />  <path d=\"M12 3l0 18\" />  <path d=\"M16.5 4.5l3 3\" />  <path d=\"M19.5 4.5l-3 3\" />  <path d=\"M6 4l0 4\" />  <path d=\"M4 6l4 0\" />  <path d=\"M18 16l.01 0\" />  <path d=\"M18 20l.01 0\" />  <path d=\"M4 18l4 0\" />",
       "notes": "Rilis perdana: game ular dengan soal matematika (tambah, kurang, kali, bagi)\nTiga tingkat kesulitan dan dua mode dinding: tembus atau klasik\nKombo sampai x10, level tiap 4 jawaban benar, bintang bonus dan nyawa tambahan\nPapan menyesuaikan ukuran: di PC panel soal ada di samping, di HP ada di atas dengan tombol arah\nTombol layar penuh untuk PC, papan jadi jauh lebih luas\nRekor tersimpan per tingkat dan mode, hasil akhir menampilkan soal yang meleset",
       "file": "ular-matematika/ular-matematika-1.0.1.html",
       "sha256": "aa53ce25f0f71a5504af82eea460facb6bd35e0a416e26b1b4b9f4f3e502c388",
