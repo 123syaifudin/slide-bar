@@ -1,4 +1,4 @@
-## 1.1.0
+## 1.1.1
 - Rilis perdana: 10 kata bahasa Inggris baru setiap hari dalam 48 tema (480 kata)
 - Latihan pilih arti, pasangkan kata, susun huruf, susun kalimat, lengkapi kalimat, dan dengarkan pelafalan
 - Streak harian, XP, nyawa, konfeti, dan Kamus saya dengan tingkat hafalan
