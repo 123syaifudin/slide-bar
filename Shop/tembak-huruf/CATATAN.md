@@ -1,4 +1,4 @@
-## 1.0.0
+## 1.0.1
 - Rilis perdana: game kosakata bahasa Inggris, tembak balok huruf ke lubang kata
 - Tiga tingkat kesulitan dengan 35 kata tiap tingkat, 10 kata per permainan
 - Batas waktu per kata, kombo, tiga nyawa, bonus kecepatan, dan petunjuk setelah dua salah
