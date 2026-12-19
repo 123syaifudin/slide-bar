@@ -898,7 +898,8 @@ pub fn pdf_to_images(app: AppHandle, path: String, pages: Vec<u32>, format: Stri
 // ---------------------------------------------------------------------------
 
 fn office_one(src: &str, out: &Path) -> R<()> {
-    let _ext = Path::new(src).extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+    #[cfg_attr(not(windows), allow(unused_variables))]
+    let ext = Path::new(src).extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
     #[cfg(windows)]
     {
         let esc = |s: &str| s.replace('\'', "''");
