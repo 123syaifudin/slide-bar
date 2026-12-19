@@ -1,0 +1,14 @@
+{
+  "id": "terjemahan",
+  "name": "Terjemahan",
+  "short": "Terjemah",
+  "subtitle": "Terjemahkan teks dalam sekejap",
+  "kategori": "Bahasa",
+  "desc": "Terjemahkan teks antar 20 bahasa — Indonesia, Inggris, Arab, Jepang, Mandarin, Korea, Jawa, Sunda, dan lainnya. Tampilan dua kolom ala Google Terjemahan dan DeepL dengan tab bahasa, deteksi otomatis, dengarkan pengucapan, salin hasil, dan riwayat. Gratis tanpa daftar.",
+  "version": "1.1.0",
+  "min_app": "0.12.0",
+  "author": "XYZ Institut",
+  "g": ["#6ee7b7", "#0e9f6e"],
+  "platform": ["pc"],
+  "wide": true
+}

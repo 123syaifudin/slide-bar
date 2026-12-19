@@ -1,0 +1,14 @@
+{
+  "id": "aset",
+  "name": "Aset",
+  "short": "Aset",
+  "subtitle": "Skrip, skill, dan template siap unduh",
+  "kategori": "Utilitas",
+  "desc": "Kumpulan aset siap unduh: skrip .bat, skill, template, dan lainnya — langsung dari Slide Bar, tiap file dicek keasliannya. Tampilan ala Google Drive dengan kategori, pencarian, kisi atau daftar, dan panel rincian.",
+  "version": "1.2.0",
+  "min_app": "0.11.0",
+  "author": "XYZ Institut",
+  "g": ["#7fd3ff", "#2f7bff"],
+  "platform": ["pc"],
+  "wide": true
+}

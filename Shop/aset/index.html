@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aset</title>
+<style>
+/* ================================================================
+   TEMPLATE UI ALAT SLIDE BAR — JANGAN ubah bagian "DASAR" ini.
+   Ubah/ tambah gaya khusus alat Anda di bagian "KHUSUS ALAT" di bawah.
+   ================================================================ */
+/* ---------- DASAR: warna (otomatis terang/gelap) ---------- */
+:root{--tx:#1d1d1f;--sub:#6e6e73;--mute:#8e8e93;--card:#fff;--fill:rgba(118,118,128,.1);--fill2:rgba(118,118,128,.16);--line:rgba(0,0,0,.07);--accent:#0a84ff;--ok:#34c759;--warn:#ff9500;--bad:#ff3b30;--res:#f2f7f2;--res-b:rgba(52,140,70,.14);--res-t:#2f6b3a;--sh:0 1px 2px rgba(0,0,0,.04);color-scheme:light}
+html[data-mode="dark"]{--tx:#f5f5f7;--sub:#a1a1a6;--mute:#8e8e93;--card:#2c2c2e;--fill:rgba(118,118,128,.2);--fill2:rgba(118,118,128,.28);--line:rgba(255,255,255,.08);--res:rgba(52,199,89,.1);--res-b:rgba(52,199,89,.22);--res-t:#7fd18f;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:transparent;color:var(--tx);font:13px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:0 14px 18px;overflow-x:hidden}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.28);border-radius:8px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+/* ---------- DASAR: judul atas (menempel saat digulir) ---------- */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;margin:0 -14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+html[data-mode="light"] .top{background:rgba(246,246,248,.82)}html[data-mode="dark"] .top{background:rgba(38,38,40,.86)}
+.top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back,.ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+.back{background:var(--fill)}.ib{color:var(--sub)}.ib:hover{background:var(--fill)}
+.back svg,.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- DASAR: kartu, judul kelompok, deskripsi ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.pad{padding:12px}
+.grp{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;margin:14px 4px 6px}
+.desc{color:var(--sub);font-size:12px;margin:0 2px 10px;line-height:1.45}
+.hint{font-size:11px;color:var(--mute);margin-top:2px}
+/* ---------- DASAR: tombol ---------- */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;border-radius:999px;font-weight:600;font-size:12.5px;background:var(--fill);color:var(--accent);white-space:nowrap;transition:transform .15s,background .15s}
+.pill:hover{background:var(--fill2)}.pill:active{transform:scale(.96)}
+.pill.pri{background:var(--accent);color:#fff}.pill.danger{background:var(--bad);color:#fff}
+.pill:disabled{opacity:.45;pointer-events:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.acts .pill{flex:1}
+/* ---------- DASAR: menu pilihan (kotak 2 kolom) ---------- */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cat{display:flex;align-items:center;gap:9px;padding:8px 8px 8px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;min-width:0;transition:transform .15s,border-color .15s}
+.cat:hover{border-color:rgba(10,132,255,.35)}.cat:active{transform:scale(.98)}
+.cat .ce{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--fill);font-size:15px;flex:none}
+.cat b{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat .chev{color:var(--mute);font-size:15px}
+/* ---------- DASAR: isian ---------- */
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}.f.wide{grid-column:1/-1}
+.f label{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inp{display:flex;align-items:center;background:var(--fill);border-radius:9px;border:1px solid transparent;transition:border-color .15s,background .15s}
+.inp:focus-within{border-color:var(--accent);background:transparent}
+.inp input{flex:1;min-width:0;width:100%;border:0;background:transparent;padding:7px 4px 7px 9px;outline:0;font-variant-numeric:tabular-nums}
+.inp span{padding-right:9px;color:var(--mute);font-size:11.5px;white-space:nowrap}
+.f select,.txt{width:100%;border:1px solid transparent;background:var(--fill);border-radius:9px;padding:7px 9px;outline:0;font-size:12.5px}
+textarea.txt{min-height:70px;resize:vertical}
+.f select:focus,.txt:focus{border-color:var(--accent);background:transparent}
+.f select option{background:var(--card);color:var(--tx)}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{flex:1;min-width:max-content;padding:5px 8px;border-radius:7px;font-size:12px;font-weight:550;color:var(--sub);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:12.5px;cursor:pointer;user-select:none;grid-column:1/-1}
+.chk input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+/* ---------- DASAR: kotak hasil ---------- */
+.res{margin-top:12px;border-radius:14px;background:var(--res);border:1px solid var(--res-b);padding:12px}
+.res h3{margin:0 0 8px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--res-t);display:flex;justify-content:space-between;gap:8px}
+.big{font-size:26px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.big small{font-size:13px;font-weight:600;color:var(--sub);margin-left:3px}
+.r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--res-b)}.r:first-child{border-top:0;padding-top:2px}
+.r .rn{flex:1;min-width:0}.r .rn b{display:block;font-size:12.5px;font-weight:600;word-break:break-word}.r .rn small{display:block;font-size:11px;color:var(--sub)}
+.r .rq{text-align:right;flex:none;font-variant-numeric:tabular-nums}.r .rq b{font-size:17px;font-weight:700}.r .rq span{font-size:11.5px;color:var(--sub);margin-left:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{font-size:11px;padding:4px 8px;border-radius:999px;background:var(--fill);color:var(--sub)}.chip b{color:var(--tx);font-weight:600}
+.warn{margin-top:8px;font-size:11.5px;color:var(--warn)}
+.empty{color:var(--sub);font-size:12px;padding:6px 0}
+/* ---------- DASAR: daftar item ---------- */
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}.list .it:first-child{border-top:0}
+.it .itx{flex:1;min-width:0}.it .itx b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .itx small{display:block;font-size:11px;color:var(--mute)}
+/* ---------- DASAR: lembar konfirmasi (pengganti confirm/prompt) ---------- */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .2s}
+.sheet .box{width:100%;max-width:420px;margin:10px;border-radius:16px;background:var(--card);padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.sheet h4{margin:0 0 10px;font-size:14px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(20px);opacity:0}}
+.view{animation:vin .28s cubic-bezier(.2,.8,.2,1)}@keyframes vin{from{opacity:0;transform:translateX(10px)}}
+.foot{margin-top:16px;text-align:center;color:var(--mute);font-size:10.5px;line-height:1.5}
+/* ---------- DASAR: responsif (ikuti lebar panel) ---------- */
+@media (max-width:340px){body{padding:0 10px 14px}.top{margin:0 -10px;padding-left:10px;padding-right:10px}.cats{grid-template-columns:1fr}.big{font-size:22px}}
+@media (min-width:560px){.cats{grid-template-columns:repeat(3,1fr)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.layout .res{margin-top:0;position:sticky;top:56px}}
+@media (min-width:860px){.cats{grid-template-columns:repeat(4,1fr)}}
+
+/* ================================================================
+   KHUSUS ALAT — Aset (gaya Google Drive / OneDrive)
+   ================================================================ */
+body{padding:0 0 14px}
+.top{margin:0;padding:12px 16px 10px;gap:12px}
+.top h1{flex:none;font-size:18px;display:flex;align-items:center;gap:8px}
+.top h1 svg{width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.search{flex:1;max-width:560px;display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:999px;padding:0 14px;border:1px solid transparent;transition:background .15s,border-color .15s}
+.search:focus-within{background:var(--card);border-color:var(--accent);box-shadow:0 1px 6px rgba(10,132,255,.18)}
+.search svg{width:16px;height:16px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;flex:none}
+.search input{flex:1;min-width:0;border:0;background:transparent;outline:0;padding:9px 0;font-size:13.5px}
+.ib.on{background:var(--fill2);color:var(--accent)}
+.drv{display:grid;grid-template-columns:208px minmax(0,1fr);gap:0;padding:0 8px;align-items:start}
+.drv.hasdet{grid-template-columns:208px minmax(0,1fr) 270px}
+.side{position:sticky;top:58px;display:flex;flex-direction:column;gap:2px;padding:4px 6px 0 8px;max-height:calc(100vh - 70px);overflow:auto}
+.cbtn{display:flex;align-items:center;gap:11px;padding:8px 12px;border-radius:999px;text-align:left;min-width:0;color:var(--tx);transition:background .15s}
+.cbtn:hover{background:var(--fill)}
+.cbtn.on{background:rgba(10,132,255,.14);color:var(--accent)}
+.cbtn b{flex:1;min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbtn small{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.cbtn .si{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.cbtn.on .si{opacity:1}
+.side .sp{height:1px;background:var(--line);margin:8px 10px}
+.stor{margin:8px 12px 0;font-size:11px;color:var(--sub);line-height:1.5}
+.stor .bar{height:4px;border-radius:2px;background:var(--fill2);overflow:hidden;margin-bottom:5px}.stor .bar i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.main{min-width:0;padding:2px 10px 0}
+.crumb{display:flex;align-items:center;gap:2px;margin:2px 0 8px;font-size:17px;font-weight:600;flex-wrap:wrap}
+.crumb button{padding:5px 10px;border-radius:10px;color:var(--sub);font-weight:600}
+.crumb button:hover{background:var(--fill)}
+.crumb .cur{padding:5px 10px;color:var(--tx)}
+.crumb svg{width:14px;height:14px;stroke:var(--mute);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.crumb .vt{margin-left:auto;display:flex;gap:2px}
+.sec{font-size:12.5px;font-weight:600;color:var(--sub);margin:14px 4px 8px}
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.fd{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--fill);text-align:left;min-width:0;border:1px solid transparent;transition:background .15s,border-color .15s}
+.fd:hover{background:var(--fill2)}
+.fd .fic{width:24px;height:24px;flex:none;fill:none;stroke:var(--sub);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fd b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd small{display:block;font-size:11px;color:var(--mute)}
+.fd .t{flex:1;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}
+.as{border-radius:14px;background:var(--card);border:1px solid var(--line);overflow:hidden;cursor:pointer;transition:border-color .15s,box-shadow .15s;min-width:0;position:relative}
+.as:hover{border-color:rgba(10,132,255,.35)}
+.as.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(10,132,255,.3)}
+.thumb{height:104px;display:grid;place-items:center;position:relative;overflow:hidden}
+.thumb .ft{width:56px;height:68px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;letter-spacing:.3px;text-transform:uppercase;box-shadow:0 4px 12px rgba(0,0,0,.18);position:relative}
+.thumb .ft::before{content:"";position:absolute;top:0;right:0;width:16px;height:16px;border-radius:0 9px 0 6px;background:rgba(255,255,255,.35)}
+.ft svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.thumb .stt{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--ok);color:#fff}
+.thumb .stt svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.thumb .stt.up{background:var(--warn)}
+.cap{display:flex;align-items:center;gap:9px;padding:10px 12px;border-top:1px solid var(--line)}
+.cap .mini{width:20px;height:20px;border-radius:6px;flex:none;display:grid;place-items:center;color:#fff;font-size:8px;font-weight:800;text-transform:uppercase}
+.cap .mini svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cap .tt{flex:1;min-width:0}
+.cap .tt b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap .tt small{display:block;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.risk{position:absolute;top:8px;left:8px;font-size:9.5px;font-weight:800;letter-spacing:.4px;color:#b25e00;background:rgba(255,149,0,.2);padding:2px 7px;border-radius:6px}
+.tbl{border-radius:14px;border:1px solid var(--line);background:var(--card);overflow:hidden}
+.tbl .th,.tbl .tr{display:grid;grid-template-columns:minmax(0,1fr) 130px 84px 104px;gap:12px;align-items:center;padding:0 14px}
+.tbl .th{height:36px;font-size:11.5px;font-weight:700;color:var(--mute);border-bottom:1px solid var(--line)}
+.tbl .tr{height:46px;border-top:1px solid var(--line);cursor:pointer;font-size:12.5px}
+.tbl .th+.tr{border-top:0}
+.tbl .tr:hover{background:var(--fill)}
+.tbl .tr.sel{background:rgba(10,132,255,.12)}
+.tbl .nm{display:flex;align-items:center;gap:10px;min-width:0}
+.tbl .nm b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbl .nm .mini{width:24px;height:24px;border-radius:7px;flex:none;display:grid;place-items:center;color:#fff;font-size:8.5px;font-weight:800;text-transform:uppercase}
+.tbl .nm .mini svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tbl .c{color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbl .badge{font-size:11px;font-weight:600}
+.badge.ok{color:var(--ok)}.badge.up{color:var(--warn)}.badge.no{color:var(--mute)}
+.det{position:sticky;top:58px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);padding:14px;margin:2px 4px 0 0;animation:vin .22s}
+.det .hd{display:flex;align-items:flex-start;gap:8px}
+.det .hd b{flex:1;min-width:0;font-size:14px;word-break:break-word}
+.det .pv{height:120px;border-radius:12px;display:grid;place-items:center;margin:12px 0}
+.det .pv .ft{width:62px;height:76px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;text-transform:uppercase;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.det .pv .ft svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.det dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:12px}
+.det dt{color:var(--mute)}.det dd{margin:0;text-align:right;word-break:break-word}
+.det p{font-size:12px;color:var(--sub);margin:10px 0 0;line-height:1.45}
+.det .acts{margin:14px 0 0}
+.det .acts .pill{flex:1 1 100%}
+.warnbox{margin:0 0 10px;padding:9px 11px;border-radius:10px;background:rgba(255,149,0,.14);color:var(--tx);font-size:12px;line-height:1.45}
+pre.code{margin:0 0 10px;max-height:46vh;overflow:auto;padding:10px;border-radius:10px;background:var(--fill);font:11.5px/1.5 Consolas,"Cascadia Mono",monospace;white-space:pre-wrap;word-break:break-word;user-select:text}
+.prog{width:100%;font-size:12px;color:var(--sub)}.prog .bar{height:5px;border-radius:3px;background:var(--fill2);overflow:hidden;margin-top:6px}.prog .bar i{display:block;height:100%;background:var(--accent);transition:width .2s}
+.state{text-align:center;padding:60px 20px;color:var(--sub);font-size:13px;line-height:1.55}
+.state svg{width:84px;height:84px;fill:none;stroke:var(--mute);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:10px;opacity:.7}
+.state b{display:block;font-size:16px;color:var(--tx);margin-bottom:4px}
+.state code{background:var(--fill);padding:2px 6px;border-radius:6px;font-size:12px}
+.skel{border-radius:14px;height:150px;background:linear-gradient(90deg,var(--fill),var(--fill2),var(--fill));background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.hint2{margin:18px 6px 0;font-size:11px;color:var(--mute);text-align:center}
+@media (max-width:900px){.drv.hasdet{grid-template-columns:208px minmax(0,1fr)}.det{position:fixed;left:10px;right:10px;bottom:10px;top:auto;z-index:15;margin:0;max-height:70vh;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.28)}.det .pv{height:80px}}
+@media (max-width:640px){.drv,.drv.hasdet{grid-template-columns:1fr;padding:0 4px}.side{position:static;flex-direction:row;overflow-x:auto;max-height:none;padding:2px 6px 6px;gap:6px}.side .sp,.stor{display:none}.cbtn{flex:none;background:var(--fill);padding:6px 12px}.cbtn .si{display:none}.top{flex-wrap:wrap}.search{order:3;flex-basis:100%;max-width:none}.tbl .th,.tbl .tr{grid-template-columns:minmax(0,1fr) 78px}.tbl .th>:nth-child(2),.tbl .tr>:nth-child(2),.tbl .th>:nth-child(4),.tbl .tr>:nth-child(4){display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+"use strict";
+(function () {
+  /* ---------- DASAR: jembatan ke Slide Bar ---------- */
+  const DEMO_LIST = {
+    folder: "Downloads\\Slide Bar\\Aset",
+    categories: [
+      { id: "Skrip Windows", name: "Skrip Windows", icon: "", desc: "Contoh data (dibuka di browser)", items: [
+        { id: "aset/Skrip Windows/bersihkan_temp.bat", name: "bersihkan_temp.bat", title: "bersihkan temp", desc: "Contoh aset", kind: "file", ext: "bat", size: 1840, count: 1, risky: true, status: "none" },
+        { id: "aset/Skrip Windows/info_sistem.ps1", name: "info_sistem.ps1", title: "info sistem", desc: "", kind: "file", ext: "ps1", size: 920, count: 1, risky: true, status: "ok", local: "x" } ] },
+      { id: "Template Excel", name: "Template Excel", icon: "", desc: "", items: [
+        { id: "aset/Template Excel/RAB.xlsx", name: "RAB.xlsx", title: "RAB", desc: "Rencana anggaran biaya", kind: "file", ext: "xlsx", size: 48200, count: 1, risky: false, status: "update" } ] },
+      { id: "Skill Claude", name: "Skill Claude", icon: "", desc: "", items: [
+        { id: "aset/Skill Claude/laporan", name: "laporan", title: "laporan", desc: "Paket skill", kind: "folder", ext: "folder", size: 120000, count: 4, risky: false, status: "none" } ] },
+    ],
+  };
+  const api = window.SBX || {
+    get: async (k) => { try { return JSON.parse(localStorage.getItem("dev:" + k)); } catch (_) { return null; } },
+    set: async (k, v) => localStorage.setItem("dev:" + k, JSON.stringify(v)),
+    toast: async (t) => console.log("[toast]", t), copy: async () => {}, open: async () => {}, reveal: async () => {}, onTheme: () => {}, on: () => {},
+    assets: async () => DEMO_LIST, download: async (id) => ({ path: id, risky: false }), preview: async () => "@echo off\necho contoh",
+  };
+  if (!window.SBX && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.mode = "dark";
+  if (!document.documentElement.dataset.mode) document.documentElement.dataset.mode = "light";
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const app = $("#app");
+  function sheet(title, body, okLabel, onOk, danger) {
+    const s = document.createElement("div");
+    s.className = "sheet";
+    s.innerHTML = `<div class="box"><h4>${esc(title)}</h4>${body}<div class="acts" style="margin-bottom:0"><button class="pill" data-x="no">Tutup</button>${okLabel ? `<button class="pill ${danger ? "danger" : "pri"}" data-x="ok">${esc(okLabel)}</button>` : ""}</div></div>`;
+    document.body.append(s);
+    s.addEventListener("click", (e) => {
+      if (e.target === s || e.target.dataset.x === "no") s.remove();
+      if (e.target.dataset.x === "ok") (onOk(), s.remove());
+    });
+    addEventListener("keydown", function k(e) { if (e.key === "Escape") { s.remove(); removeEventListener("keydown", k); } });
+  }
+
+  /* ================= ISI ALAT: Aset ================= */
+  const VERSION = "1.1.0";
+  const TEXT_EXT = ["bat", "cmd", "ps1", "vbs", "reg", "txt", "md", "json", "py", "js", "ini", "csv", "xml", "yml", "yaml", "html", "css", "sh"];
+  const TYPE = {
+    bat: ["Skrip Windows", "#5b5b63", "#2c2c30"], cmd: ["Skrip Windows", "#5b5b63", "#2c2c30"], ps1: ["PowerShell", "#5aa9ff", "#1f5fbf"], vbs: ["Skrip VBS", "#8e8e93", "#48484a"], reg: ["Registry", "#ff8a65", "#d84315"],
+    skill: ["Skill Claude", "#c39bff", "#7b3fe4"], folder: ["Folder", "#ffcf6b", "#f0a000"], zip: ["Arsip ZIP", "#ffd66b", "#d9a400"], rar: ["Arsip RAR", "#ffd66b", "#d9a400"], "7z": ["Arsip 7z", "#ffd66b", "#d9a400"],
+    docx: ["Word", "#5aa9ff", "#1a5dc9"], doc: ["Word", "#5aa9ff", "#1a5dc9"], xlsx: ["Excel", "#5fd47a", "#1e7e3e"], xls: ["Excel", "#5fd47a", "#1e7e3e"], pptx: ["PowerPoint", "#ffa070", "#d24a1a"],
+    pdf: ["PDF", "#ff8a80", "#d32f2f"], png: ["Gambar", "#5ee0c8", "#00a3a3"], jpg: ["Gambar", "#5ee0c8", "#00a3a3"], jpeg: ["Gambar", "#5ee0c8", "#00a3a3"], svg: ["Vektor", "#5ee0c8", "#00a3a3"],
+    ttf: ["Font", "#ff8ac8", "#d02f88"], otf: ["Font", "#ff8ac8", "#d02f88"], skp: ["SketchUp", "#ff9f9f", "#c62828"], dwg: ["AutoCAD", "#ff9f9f", "#c62828"], md: ["Catatan", "#a1a1a6", "#636366"], txt: ["Teks", "#a1a1a6", "#636366"], exe: ["Program", "#8e8e93", "#3a3a3c"],
+  };
+  const typeOf = (it) => TYPE[it.ext] || [it.ext ? it.ext.toUpperCase() : "File", "#a1a1a6", "#636366"];
+  const size = (b) => (b >= 1e9 ? (b / 1e9).toFixed(1).replace(".", ",") + " GB" : b >= 1e6 ? (b / 1e6).toFixed(1).replace(".", ",") + " MB" : b >= 1e3 ? Math.round(b / 1e3) + " KB" : (b || 0) + " B");
+  const FOLDER_SVG = '<svg viewBox="0 0 24 24"><path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2.5h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>';
+
+  /* Ikon kategori bawaan. Dipilih dari "ikon" di _info.json (nama di bawah),
+     atau otomatis dari nama kategori. Ikon kustom: aset/_ikon/<Nama Kategori>.svg|png */
+  const ICONS = {
+    skrip: ["#7d8aa3", "#3b4658", '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15h4.5"/>', "skrip script bat cmd powershell windows terminal perintah"],
+    skill: ["#c39bff", "#7b3fe4", '<path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>', "skill claude ai prompt gpt chatgpt gemini"],
+    template: ["#6fb6ff", "#1f6fe5", '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9h17M9.5 9v11.5"/>', "template templat format contoh"],
+    dokumen: ["#6fb6ff", "#1a5dc9", '<path d="M7 3.5h7l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4.5M8.5 12.5h7M8.5 16h5"/>', "dokumen word docx surat berkas laporan"],
+    excel: ["#5fd47a", "#1e7e3e", '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5V20"/>', "excel xlsx tabel spreadsheet rab anggaran hitung"],
+    presentasi: ["#ffab70", "#e0561f", '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8.5 20h7M8 12l2.5-3 2 2 3.5-4"/>', "presentasi ppt pptx slide powerpoint"],
+    pdf: ["#ff8a80", "#d32f2f", '<path d="M7 3.5h7l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4.5"/><path d="M8.5 15.5h1.2a1.3 1.3 0 0 0 0-2.6H8.5v4M13 12.9v4"/>', "pdf"],
+    font: ["#ff8ac8", "#d02f88", '<path d="M5 19.5L10.5 5h3L19 19.5M7.5 14h9"/>', "font huruf tipografi typeface"],
+    gambar: ["#5ee0c8", "#00a3a3", '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17.5l5-4.5 3.5 3 3-2.5 4.5 4"/>', "gambar foto image wallpaper ilustrasi png jpg"],
+    ikon: ["#ffd36b", "#ff9500", '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="3.5"/><rect x="4" y="13" width="7" height="7" rx="3.5"/><rect x="13" y="13" width="7" height="7" rx="2"/>', "ikon icon logo stiker"],
+    video: ["#c58bff", "#7b3fe4", '<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/>', "video film animasi mp4"],
+    musik: ["#ff7a8a", "#e0245e", '<path d="M9 18V6l11-2.5v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/>', "musik audio lagu suara sound"],
+    desain: ["#ff9f6b", "#ff3d71", '<path d="M12 19.5l7-7-3.5-3.5-7 7-1 4.5z"/><path d="M15.5 9l3.5 3.5M14 5l5 5"/>', "desain design grafis figma mockup brush"],
+    cad: ["#8fb4ff", "#3d5afe", '<path d="M3.5 20.5h17M5.5 20.5V9l6.5-5 6.5 5v11.5"/><path d="M9.5 20.5v-6h5v6"/>', "cad autocad sketchup arsitektur arsitek bangunan rumah denah dwg skp 3d revit,gambar kerja,gambar teknik"],
+    kode: ["#8e9bff", "#4f46e5", '<path d="M8.5 8l-4.5 4 4.5 4M15.5 8l4.5 4-4.5 4M13.5 5l-3 14"/>', "kode code program python javascript developer,source code"],
+    arsip: ["#ffd66b", "#d99a00", '<path d="M4 7.5l8-4 8 4v9l-8 4-8-4z"/><path d="M4 7.5l8 4 8-4M12 11.5v9"/>', "arsip zip rar paket bundle"],
+    aplikasi: ["#7fd3ff", "#2f7bff", '<path d="M14.7 6.3a4 4 0 0 0 5 5l-7.9 7.9a2.1 2.1 0 0 1-3-3z"/><path d="M5 5l3.5 3.5M4 9.5h3.5V6"/>', "aplikasi tools tool utilitas software installer"],
+    buku: ["#ffb86b", "#e07a00", '<path d="M4 5.5A2 2 0 0 1 6 3.5h13v14H6a2 2 0 0 0-2 2z"/><path d="M4 19.5a2 2 0 0 0 2 2h13v-4"/>', "panduan buku ebook materi belajar modul tutorial"],
+    keuangan: ["#6ee7a8", "#0f9d58", '<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M6.5 9.5v5M17.5 9.5v5"/>', "keuangan uang kuitansi invoice faktur pajak akuntansi"],
+    folder: ["#ffcf6b", "#f0a000", '<path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2.5h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>', ""],
+  };
+  const STAR = ["#ffcf6b", "#ff9500", '<path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/>'];
+  function pickIcon(c) {
+    if (c.icon && ICONS[c.icon.toLowerCase()]) return ICONS[c.icon.toLowerCase()];
+    const name = String(c.name || c.id).toLowerCase();
+    const all = Object.values(ICONS).filter((v) => v[3]);
+    // frasa dulu (mis. "gambar kerja"), lalu per kata dari belakang: kata terakhir biasanya paling spesifik
+    for (const v of all) if (v[3].split(",").slice(1).some((ph) => ph && name.includes(ph.trim()))) return v;
+    const words = name.split(/[^a-z0-9]+/).filter(Boolean).reverse();
+    for (const w of words) for (const v of all) if (v[3].split(",")[0].split(" ").some((k) => k && (w === k || (k.length >= 4 && w.startsWith(k))))) return v;
+    return null;
+  }
+  function catIcon(c, extra) {
+    if (c === "__all") return `<span class="ic ${extra || ""}" style="--c1:${STAR[0]};--c2:${STAR[1]}"><svg viewBox="0 0 24 24">${STAR[2]}</svg></span>`;
+    if (c.img) return `<span class="ic img ${extra || ""}"><img src="${esc(c.img)}" alt=""></span>`;
+    const named = c.icon && ICONS[c.icon.toLowerCase()];
+    if (!named && c.icon) return `<span class="ic emo ${extra || ""}">${esc(c.icon)}</span>`; // emoji dari _info.json
+    const ic = pickIcon(c);
+    const [c1, c2, svg] = ic || ICONS.folder;
+    return `<span class="ic ${extra || ""}" style="--c1:${c1};--c2:${c2}"><svg viewBox="0 0 24 24">${svg}</svg></span>`;
+  }
+
+  const IC_FILE = '<path d="M7 3.5h7l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4.5"/>';
+  const IC_HOME = '<path d="M4 11l8-6.5 8 6.5M6 9.5V19a1 1 0 0 0 1 1h3.5v-5h3v5H17a1 1 0 0 0 1-1V9.5"/>';
+  const IC_CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>', IC_UP = '<path d="M12 18V6M7 11l5-5 5 5"/>';
+  const iconOf = (c) => (pickIcon(c) || ICONS.arsip);
+  const svg = (p, cls) => `<svg class="${cls || ""}" viewBox="0 0 24 24">${p}</svg>`;
+
+  let data = null, err = "", cat = "__all", q = "", view = "grid", selId = null;
+  const busy = new Map();
+
+  async function load(force) {
+    err = "";
+    try {
+      data = await api.assets(force);
+      const [pc, pv] = await Promise.all([api.get("cat"), api.get("view")]);
+      if (pc && (pc === "__all" || data.categories.some((c) => c.id === pc))) cat = pc;
+      if (pv === "list" || pv === "grid") view = pv;
+    } catch (e) {
+      err = String(e.message || e);
+    }
+    render();
+  }
+  const allItems = () => (data ? data.categories : []).flatMap((c) => c.items.map((it) => ({ ...it, cat: c })));
+  const find = (id) => allItems().find((x) => x.id === id);
+  const fileGlyph = (it) => (it.kind === "folder" ? '<path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2.5h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>' : null);
+  const labelOf = (it) => (it.kind === "folder" ? svg(fileGlyph(it)) : esc((it.ext || "file").slice(0, 4)));
+  const miniOf = (it) => { const [, c1, c2] = typeOf(it); return `<span class="mini" style="background:linear-gradient(160deg,${c1},${c2})">${it.kind === "folder" ? svg(fileGlyph(it)) : esc((it.ext || "?").slice(0, 3))}</span>`; };
+  const statusTxt = (it) => (it.status === "ok" ? ["Diunduh", "ok"] : it.status === "update" ? ["Versi baru", "up"] : ["Di cloud", "no"]);
+
+  function listNow() {
+    const needle = q.trim().toLowerCase();
+    if (needle) return allItems().filter((it) => [it.title, it.name, it.desc, it.cat.name, typeOf(it)[0]].join(" ").toLowerCase().includes(needle));
+    return allItems().filter((it) => cat === "__all" || it.cat.id === cat);
+  }
+
+  function thumb(it) {
+    const [, c1, c2] = typeOf(it);
+    const st = it.status === "ok" ? `<span class="stt" title="Sudah diunduh">${svg(IC_CHECK)}</span>` : it.status === "update" ? `<span class="stt up" title="Ada versi baru">${svg(IC_UP)}</span>` : "";
+    return `<div class="thumb" style="background:linear-gradient(160deg,${c1}22,${c2}33)">${it.risky ? '<span class="risk">SKRIP</span>' : ""}<span class="ft" style="background:linear-gradient(160deg,${c1},${c2})">${labelOf(it)}</span>${st}</div>`;
+  }
+  function card(it) {
+    const [tname] = typeOf(it);
+    const meta = it.kind === "folder" ? `${it.count} file · ${size(it.size)}` : `${tname} · ${size(it.size)}`;
+    return `<div class="as${selId === it.id ? " sel" : ""}" data-id="${esc(it.id)}">${thumb(it)}<div class="cap">${miniOf(it)}<div class="tt"><b title="${esc(it.name)}">${esc(it.title)}</b><small>${esc(meta)}</small></div></div></div>`;
+  }
+  function row(it) {
+    const [tname] = typeOf(it);
+    const [stx, scl] = statusTxt(it);
+    return `<div class="tr${selId === it.id ? " sel" : ""}" data-id="${esc(it.id)}"><div class="nm">${miniOf(it)}<b title="${esc(it.name)}">${esc(it.title)}</b></div><span class="c">${esc(it.kind === "folder" ? "Folder" : tname)}</span><span class="c">${size(it.size)}</span><span class="badge ${scl}">${stx}</span></div>`;
+  }
+
+  function details(it) {
+    const [tname, c1, c2] = typeOf(it);
+    const b = busy.get(it.id);
+    let act;
+    if (b) {
+      const pct = b.total ? Math.round((100 * b.done) / b.total) : 0;
+      act = `<div class="prog"><span>Mengunduh… ${pct}%</span><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+    } else {
+      act = it.status === "ok"
+        ? `<button class="pill pri" data-open="${esc(it.id)}">${it.risky || it.kind === "folder" ? "Tampilkan di folder" : "Buka"}</button>${it.risky || it.kind === "folder" ? "" : `<button class="pill" data-reveal="${esc(it.id)}">Tampilkan di folder</button>`}`
+        : `<button class="pill pri" data-dl="${esc(it.id)}">${it.status === "update" ? "Perbarui" : "Unduh"}</button>`;
+    }
+    const canPrev = it.kind === "file" && TEXT_EXT.includes(it.ext) && it.size <= 65536;
+    const [stx] = statusTxt(it);
+    return `<aside class="det"><div class="hd"><b>${esc(it.name)}</b><button class="ib" data-act="closedet" title="Tutup">${svg('<path d="M6 6l12 12M18 6L6 18"/>')}</button></div>
+      <div class="pv" style="background:linear-gradient(160deg,${c1}26,${c2}38)"><span class="ft" style="background:linear-gradient(160deg,${c1},${c2})">${labelOf(it)}</span></div>
+      ${it.risky ? `<div class="warnbox">Skrip ini bisa mengubah pengaturan Windows. Baca isinya dulu. Slide Bar tidak pernah menjalankannya otomatis.</div>` : ""}
+      <dl><dt>Jenis</dt><dd>${esc(it.kind === "folder" ? "Folder" : tname)}</dd><dt>Ukuran</dt><dd>${size(it.size)}${it.kind === "folder" ? ` · ${it.count} file` : ""}</dd><dt>Kategori</dt><dd>${esc(it.cat.name)}</dd><dt>Status</dt><dd>${stx}</dd></dl>
+      ${it.desc ? `<p>${esc(it.desc)}</p>` : ""}
+      <div class="acts">${act}${canPrev ? `<button class="pill" data-prev="${esc(it.id)}">Lihat isi</button>` : ""}</div></aside>`;
+  }
+
+  function sideHtml(total) {
+    let h = `<nav class="side"><button class="cbtn${cat === "__all" && !q ? " on" : ""}" data-cat="__all">${svg(IC_HOME, "si")}<b>Beranda</b><small>${total}</small></button><div class="sp"></div>`;
+    for (const c of data.categories) h += `<button class="cbtn${cat === c.id && !q ? " on" : ""}" data-cat="${esc(c.id)}">${svg(iconOf(c)[2], "si")}<b>${esc(c.name)}</b><small>${c.items.length}</small></button>`;
+    const got = allItems().filter((i) => i.status === "ok").length;
+    h += `<div class="sp"></div><div class="stor"><div class="bar"><i style="width:${total ? Math.round((100 * got) / total) : 0}%"></i></div>${got} dari ${total} aset sudah diunduh</div></nav>`;
+    return h;
+  }
+
+  function render() {
+    const keep = document.activeElement && document.activeElement.id === "q" ? document.activeElement.selectionStart : null;
+    const top = `<div class="top"><h1>${svg('<path d="M4 7.5l8-4 8 4-8 4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16.5l8 4 8-4"/>')}Aset</h1>
+      <label class="search">${svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>')}<input id="q" placeholder="Cari di Aset" value="${esc(q)}"></label>
+      <button class="ib" data-act="folder" title="Buka folder Aset di komputer">${svg('<path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2.5h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>')}</button>
+      <button class="ib" data-act="refresh" title="Muat ulang daftar">${svg('<path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/>')}</button></div>`;
+    if (err && !data) {
+      app.innerHTML = top + `<div class="state">${svg('<path d="M3 15.5a4.5 4.5 0 0 1 1.2-8.8 6 6 0 0 1 11.5 1.3 4 4 0 0 1 .8 7.5M4 4l16 16"/>')}<b>Daftar aset belum bisa dimuat</b>${esc(err)}<div class="acts" style="justify-content:center"><button class="pill pri" data-act="refresh" style="flex:0">Coba lagi</button></div></div>`;
+      return bindSearch(keep);
+    }
+    if (!data) {
+      app.innerHTML = top + `<div class="drv"><div></div><div class="main"><div class="grid">${'<div class="skel"></div>'.repeat(6)}</div></div></div>`;
+      return bindSearch(keep);
+    }
+    const cats = data.categories, total = cats.reduce((n, c) => n + c.items.length, 0);
+    const list = listNow();
+    const sel = selId && list.find((x) => x.id === selId) ? find(selId) : null;
+    if (!sel) selId = null;
+    const c = cats.find((x) => x.id === cat);
+    let m = "";
+    if (q.trim()) m += `<div class="crumb"><button data-cat="__all">Aset</button>${svg('<path d="M9 6l6 6-6 6"/>')}<span class="cur">Hasil untuk “${esc(q.trim())}”</span></div>`;
+    else if (c) m += `<div class="crumb"><button data-cat="__all">Aset</button>${svg('<path d="M9 6l6 6-6 6"/>')}<span class="cur">${esc(c.name)}</span></div>`;
+    else m += `<div class="crumb"><span class="cur">Beranda</span></div>`;
+    const vt = `<span class="vt"><button class="ib${view === "grid" ? " on" : ""}" data-view="grid" title="Tampilan kisi">${svg('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>')}</button><button class="ib${view === "list" ? " on" : ""}" data-view="list" title="Tampilan daftar">${svg('<path d="M4 6.5h16M4 12h16M4 17.5h16"/>')}</button></span>`;
+    m = m.replace(/<\/div>$/, vt + "</div>");
+    if (!q.trim() && !c && cats.length) {
+      m += `<div class="sec">Kategori</div><div class="folders">${cats.map((x) => `<button class="fd" data-cat="${esc(x.id)}">${svg(iconOf(x)[2], "fic")}<span class="t"><b>${esc(x.name)}</b><small>${x.items.length} aset</small></span></button>`).join("")}</div><div class="sec">Semua berkas</div>`;
+    }
+    if (!list.length) {
+      const nothing = !total && !q.trim();
+      m += `<div class="state">${svg('<path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2.5h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>')}<b>${q.trim() ? "Tidak ditemukan" : "Belum ada aset"}</b>${q.trim() ? "Coba kata lain." : nothing ? `Daftar ini diambil dari folder <code>aset/</code> di GitHub Slide Bar.<br>Tambahkan berkas di <code>aset/&lt;Nama Kategori&gt;/&lt;berkas&gt;</code>, lalu tekan Muat ulang.` : "Folder ini masih kosong."}</div>`;
+    } else if (view === "list") m += `<div class="tbl"><div class="th"><span>Nama</span><span>Jenis</span><span>Ukuran</span><span>Status</span></div>${list.map(row).join("")}</div>`;
+    else m += `<div class="grid">${list.map(card).join("")}</div>`;
+    m += `<div class="hint2">Aset ${VERSION} · tersimpan di ${esc(data.folder || "Downloads\\Slide Bar\\Aset")} · klik dua kali untuk membuka</div>`;
+    app.innerHTML = top + `<div class="drv${sel ? " hasdet" : ""}">${sideHtml(total)}<div class="main">${m}</div>${sel ? details(sel) : ""}</div>`;
+    bindSearch(keep);
+  }
+
+  function bindSearch(keep) {
+    const i = $("#q");
+    if (!i) return;
+    i.addEventListener("input", () => { q = i.value; selId = null; render(); });
+    if (keep != null) { i.focus(); i.setSelectionRange(keep, keep); }
+  }
+
+  async function download(id) {
+    const it = find(id);
+    if (!it || busy.has(id)) return;
+    busy.set(id, { done: 0, total: 1 });
+    render();
+    try {
+      const r = await api.download(id);
+      for (const c of data.categories) for (const x of c.items) if (x.id === id) { x.status = "ok"; x.local = r.path; }
+      api.toast(r.risky ? `${it.name} diunduh — periksa isinya sebelum dijalankan` : `${it.name} diunduh`);
+    } catch (e) {
+      api.toast("Gagal mengunduh: " + (e.message || e));
+    }
+    busy.delete(id);
+    render();
+  }
+
+  async function preview(id) {
+    const it = find(id);
+    try {
+      const txt = await api.preview(id);
+      const warn = it.risky ? `<div class="warnbox">Ini skrip yang bisa mengubah pengaturan Windows. Baca isinya dulu. Slide Bar tidak pernah menjalankan skrip secara otomatis — setelah diunduh, jalankan sendiri dari folder bila sudah yakin.</div>` : "";
+      sheet(it.name, `${warn}<pre class="code">${esc(txt)}</pre>`, it.status === "ok" ? "" : "Unduh", () => download(id));
+    } catch (e) {
+      api.toast(String(e.message || e));
+    }
+  }
+
+  function openIt(it) {
+    if (!it || !it.local) return;
+    (it.kind === "folder" || it.risky ? api.reveal(it.local) : api.open(it.local)).catch((er) => api.toast(String(er.message || er)));
+  }
+
+  api.on("aset-progress", (p) => {
+    if (!p || !busy.has(p.id) || p.end) return;
+    busy.set(p.id, { done: p.done, total: p.total });
+    const el = document.querySelector(".det .prog");
+    if (el && selId === p.id) {
+      const pct = p.total ? Math.round((100 * p.done) / p.total) : 0;
+      el.querySelector("span").textContent = `Mengunduh… ${pct}%`;
+      el.querySelector("i").style.width = pct + "%";
+    }
+  });
+
+  app.addEventListener("dblclick", (e) => {
+    const el = e.target.closest("[data-id]");
+    if (!el) return;
+    const it = find(el.dataset.id);
+    if (!it) return;
+    if (it.status === "ok") openIt(it);
+    else if (it.kind === "file" && TEXT_EXT.includes(it.ext) && it.size <= 65536) preview(it.id);
+    else download(it.id);
+  });
+
+  app.addEventListener("click", async (e) => {
+    const t = e.target.closest("[data-act],[data-cat],[data-dl],[data-open],[data-reveal],[data-prev],[data-view],[data-id]");
+    if (!t) return;
+    const d = t.dataset;
+    if (d.cat) { cat = d.cat; q = ""; selId = null; api.set("cat", cat); render(); return scrollTo(0, 0); }
+    if (d.view) { view = d.view; api.set("view", view); return render(); }
+    if (d.dl) return download(d.dl);
+    if (d.prev) return preview(d.prev);
+    if (d.open) return openIt(find(d.open));
+    if (d.reveal) { const it = find(d.reveal); if (it && it.local) api.reveal(it.local).catch((er) => api.toast(String(er.message || er))); return; }
+    if (d.act === "closedet") { selId = null; return render(); }
+    if (d.act === "refresh") { data = null; selId = null; render(); return load(true); }
+    if (d.act === "folder" && data) {
+      const c = data.categories.find((x) => x.id === cat);
+      return api.open(c && c.items.some((i) => i.status !== "none") ? data.folder + "\\" + c.id : data.folder).catch(() => api.toast("Folder Aset dibuat setelah unduhan pertama"));
+    }
+    if (d.id) { selId = selId === d.id ? null : d.id; render(); }
+  });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && selId && !document.querySelector(".sheet")) { selId = null; render(); } });
+
+  render();
+  load(false);
+})();
+</script>
+</body>
+</html>

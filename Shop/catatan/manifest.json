@@ -2,12 +2,18 @@
   "id": "catatan",
   "name": "Catatan",
   "short": "Catatan",
-  "subtitle": "Catatan berfolder, cari cepat, layar penuh",
+  "subtitle": "Catatan bergaya Keep: kartu warna, daftar centang, label, pengingat",
   "kategori": "Produktivitas",
-  "desc": "Catatan dengan kategori/folder, sematan, dan pencarian. Bisa dibuka layar penuh di laptop (tombol layar penuh di header panel) dan tersinkron ke HP lewat Telegram. Semua catatan bisa disalin sebagai JSON untuk cadangan.",
-  "version": "1.0.0",
+  "desc": "Catatan bergaya Google Keep: kartu berwarna, daftar centang, sematan, label, arsip, sampah (30 hari), pencarian, dan pengingat yang berbunyi lewat To-do. Tersinkron PC dan HP lewat Telegram. Semua catatan bisa disalin sebagai JSON untuk cadangan.",
+  "version": "1.1.0",
   "min_app": "0.16.1",
   "author": "XYZ Institut",
-  "g": ["#ffd60a", "#e0a000"],
-  "platform": ["pc", "hp"]
+  "g": [
+    "#ffd60a",
+    "#e0a000"
+  ],
+  "platform": [
+    "pc",
+    "hp"
+  ]
 }
