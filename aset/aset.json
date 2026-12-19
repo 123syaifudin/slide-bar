@@ -1,0 +1,8 @@
+{
+  "kategori": {
+    "Panduan": { "desc": "Petunjuk memakai pustaka Aset", "icon": "dokumen" }
+  },
+  "berkas": {
+    "aset/Panduan/Cara Menambah Aset.md": "Langkah menambah berkas ke pustaka Aset lewat GitHub"
+  }
+}
