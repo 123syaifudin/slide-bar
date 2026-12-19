@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesin Ketik</title>
+<style>
+/* ================================================================
+   TEMPLATE UI ALAT SLIDE BAR — JANGAN ubah bagian "DASAR" ini.
+   Ubah/ tambah gaya khusus alat Anda di bagian "KHUSUS ALAT" di bawah.
+   ================================================================ */
+/* ---------- DASAR: warna (otomatis terang/gelap) ---------- */
+:root{--tx:#1d1d1f;--sub:#6e6e73;--mute:#8e8e93;--card:#fff;--fill:rgba(118,118,128,.1);--fill2:rgba(118,118,128,.16);--line:rgba(0,0,0,.07);--accent:#0a84ff;--ok:#34c759;--warn:#ff9500;--bad:#ff3b30;--res:#f2f7f2;--res-b:rgba(52,140,70,.14);--res-t:#2f6b3a;--sh:0 1px 2px rgba(0,0,0,.04);color-scheme:light}
+html[data-mode="dark"]{--tx:#f5f5f7;--sub:#a1a1a6;--mute:#8e8e93;--card:#2c2c2e;--fill:rgba(118,118,128,.2);--fill2:rgba(118,118,128,.28);--line:rgba(255,255,255,.08);--res:rgba(52,199,89,.1);--res-b:rgba(52,199,89,.22);--res-t:#7fd18f;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:transparent;color:var(--tx);font:13px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:0 14px 18px;overflow-x:hidden}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.28);border-radius:8px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+/* ---------- DASAR: judul atas (menempel saat digulir) ---------- */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;margin:0 -14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+html[data-mode="light"] .top{background:rgba(246,246,248,.82)}html[data-mode="dark"] .top{background:rgba(38,38,40,.86)}
+.top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back,.ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+.back{background:var(--fill)}.ib{color:var(--sub)}.ib:hover{background:var(--fill)}
+.back svg,.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- DASAR: kartu, judul kelompok, deskripsi ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.pad{padding:12px}
+.grp{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;margin:14px 4px 6px}
+.desc{color:var(--sub);font-size:12px;margin:0 2px 10px;line-height:1.45}
+.hint{font-size:11px;color:var(--mute);margin-top:2px}
+/* ---------- DASAR: tombol ---------- */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;border-radius:999px;font-weight:600;font-size:12.5px;background:var(--fill);color:var(--accent);white-space:nowrap;transition:transform .15s,background .15s}
+.pill:hover{background:var(--fill2)}.pill:active{transform:scale(.96)}
+.pill.pri{background:var(--accent);color:#fff}.pill.danger{background:var(--bad);color:#fff}
+.pill:disabled{opacity:.45;pointer-events:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.acts .pill{flex:1}
+/* ---------- DASAR: menu pilihan (kotak 2 kolom) ---------- */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cat{display:flex;align-items:center;gap:9px;padding:8px 8px 8px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;min-width:0;transition:transform .15s,border-color .15s}
+.cat:hover{border-color:rgba(10,132,255,.35)}.cat:active{transform:scale(.98)}
+.cat .ce{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--fill);font-size:15px;flex:none}
+.cat b{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat .chev{color:var(--mute);font-size:15px}
+/* ---------- DASAR: isian ---------- */
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}.f.wide{grid-column:1/-1}
+.f label{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inp{display:flex;align-items:center;background:var(--fill);border-radius:9px;border:1px solid transparent;transition:border-color .15s,background .15s}
+.inp:focus-within{border-color:var(--accent);background:transparent}
+.inp input{flex:1;min-width:0;width:100%;border:0;background:transparent;padding:7px 4px 7px 9px;outline:0;font-variant-numeric:tabular-nums}
+.inp span{padding-right:9px;color:var(--mute);font-size:11.5px;white-space:nowrap}
+.f select,.txt{width:100%;border:1px solid transparent;background:var(--fill);border-radius:9px;padding:7px 9px;outline:0;font-size:12.5px}
+textarea.txt{min-height:70px;resize:vertical}
+.f select:focus,.txt:focus{border-color:var(--accent);background:transparent}
+.f select option{background:var(--card);color:var(--tx)}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{flex:1;min-width:max-content;padding:5px 8px;border-radius:7px;font-size:12px;font-weight:550;color:var(--sub);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:12.5px;cursor:pointer;user-select:none;grid-column:1/-1}
+.chk input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+/* ---------- DASAR: kotak hasil ---------- */
+.res{margin-top:12px;border-radius:14px;background:var(--res);border:1px solid var(--res-b);padding:12px}
+.res h3{margin:0 0 8px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--res-t);display:flex;justify-content:space-between;gap:8px}
+.big{font-size:26px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.big small{font-size:13px;font-weight:600;color:var(--sub);margin-left:3px}
+.r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--res-b)}.r:first-child{border-top:0;padding-top:2px}
+.r .rn{flex:1;min-width:0}.r .rn b{display:block;font-size:12.5px;font-weight:600;word-break:break-word}.r .rn small{display:block;font-size:11px;color:var(--sub)}
+.r .rq{text-align:right;flex:none;font-variant-numeric:tabular-nums}.r .rq b{font-size:17px;font-weight:700}.r .rq span{font-size:11.5px;color:var(--sub);margin-left:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{font-size:11px;padding:4px 8px;border-radius:999px;background:var(--fill);color:var(--sub)}.chip b{color:var(--tx);font-weight:600}
+.warn{margin-top:8px;font-size:11.5px;color:var(--warn)}
+.empty{color:var(--sub);font-size:12px;padding:6px 0}
+/* ---------- DASAR: daftar item ---------- */
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}.list .it:first-child{border-top:0}
+.it .itx{flex:1;min-width:0}.it .itx b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .itx small{display:block;font-size:11px;color:var(--mute)}
+/* ---------- DASAR: lembar konfirmasi (pengganti confirm/prompt) ---------- */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .2s}
+.sheet .box{width:100%;max-width:420px;margin:10px;border-radius:16px;background:var(--card);padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.sheet h4{margin:0 0 10px;font-size:14px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(20px);opacity:0}}
+.view{animation:vin .28s cubic-bezier(.2,.8,.2,1)}@keyframes vin{from{opacity:0;transform:translateX(10px)}}
+.foot{margin-top:16px;text-align:center;color:var(--mute);font-size:10.5px;line-height:1.5}
+/* ---------- DASAR: responsif (ikuti lebar panel) ---------- */
+@media (max-width:340px){body{padding:0 10px 14px}.top{margin:0 -10px;padding-left:10px;padding-right:10px}.cats{grid-template-columns:1fr}.big{font-size:22px}}
+@media (min-width:560px){.cats{grid-template-columns:repeat(3,1fr)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.layout .res{margin-top:0;position:sticky;top:56px}}
+@media (min-width:860px){.cats{grid-template-columns:repeat(4,1fr)}}
+
+/* ================================================================
+   KHUSUS ALAT — Mesin Ketik Quotes
+   ================================================================ */
+html,body{height:100%;overflow:hidden}
+body{padding:0}
+#app{height:100vh}
+.ap{display:flex;flex-direction:column;height:100%;min-height:0}
+.ap .top{position:relative;flex:none;margin:0;padding:8px 12px;gap:8px}
+.ap .top h1{font-size:16px;display:flex;align-items:center;gap:8px}
+.ap .top h1 svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ap .top .pill{padding:7px 14px}
+.ib.on{background:var(--fill2);color:var(--accent)}
+.work{flex:1;min-height:0;display:flex}
+.stage{flex:1;min-width:0;min-height:0;position:relative;display:grid;place-items:center;padding:10px;overflow:hidden;background-image:radial-gradient(var(--fill2) 1px,transparent 1px);background-size:18px 18px}
+.pw{position:relative;box-shadow:0 18px 50px rgba(0,0,0,.35);border-radius:2px;overflow:hidden;flex:none}
+.pw #paper{position:absolute;left:0;top:0;transform-origin:0 0}
+.rail{flex:none;width:292px;border-left:1px solid var(--line);overflow-y:auto;padding:6px 14px 18px;background:var(--card)}
+.tabs{display:none}
+.panel{display:block}
+.panel>.grp:first-child{margin-top:12px}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.row>label,.lab{font-size:11.5px;color:var(--sub);flex:none;min-width:70px}
+.row input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.row .val{flex:none;width:42px;text-align:right;font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.seg.full{display:flex}.seg.full button{flex:1;min-width:0;padding:6px 4px}
+.sw{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.swb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 4px;border-radius:10px;border:2px solid transparent;background:var(--fill);font-size:10.5px;color:var(--sub);min-width:0}
+.swb i{width:100%;height:22px;border-radius:5px;border:1px solid rgba(128,128,128,.35)}
+.swb span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swb.on{border-color:var(--accent);color:var(--tx)}
+.inks{display:flex;gap:10px;margin:6px 0}
+.inkb{width:28px;height:28px;border-radius:50%;border:2px solid transparent;box-shadow:0 0 0 1px rgba(128,128,128,.4) inset;flex:none}
+.inkb.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--card) inset}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}
+.pre{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:12px;background:var(--fill);margin:0 0 6px;font-size:12px;line-height:1.4;color:var(--tx)}
+.pre b{display:block;font-size:12.5px;margin-bottom:2px}
+.pre small{display:block;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pre:hover{background:var(--fill2)}
+.kb{display:none}
+.fx{display:none;position:absolute;top:8px;right:8px;z-index:6}
+.ap.fokus .top,.ap.fokus .rail{display:none}
+.ap.fokus .fx{display:inline-flex}
+.fxb{background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.25);border:1px solid var(--line)}
+/* teks langsung di kertas */
+.ed{outline:none;cursor:text;min-width:0}
+.ed:empty::before{content:attr(data-ph);opacity:.38;pointer-events:none}
+.ed:focus{background:rgba(10,132,255,.08);box-shadow:0 0 0 2px rgba(10,132,255,.35);border-radius:3px}
+.exp img{display:block;max-width:100%;max-height:48vh;margin:0 auto 10px;border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.exp .acts .pill{flex:1 1 40%}
+.exp .path{word-break:break-all;font-size:11.5px;color:var(--sub);margin:0 0 8px}
+@media (max-width:820px){
+  .work{flex-direction:column}
+  .rail{width:auto;border-left:0;border-top:1px solid var(--line);max-height:42%;padding:0 12px 10px;flex:none;overflow-y:auto}
+  .tabs{display:flex;gap:6px;position:sticky;top:0;z-index:2;background:var(--card);padding:8px 0 6px;margin:0 -2px;overflow-x:auto}
+  .tabs button{flex:none;padding:6px 14px;border-radius:999px;background:var(--fill);font-size:12.5px;font-weight:600;color:var(--sub)}
+  .tabs button.on{background:var(--accent);color:#fff}
+  .panel{display:none}.panel.on{display:block}
+  .panel>.grp:first-child{display:none}
+  .ap.typing .rail{display:none}
+  .ap.typing .kb{display:flex;flex:none;gap:6px;padding:6px 10px;border-top:1px solid var(--line);background:var(--card);align-items:center;overflow-x:auto}
+  .kb .pill{flex:none;padding:7px 14px}
+  .ap .top h1 span{display:none}
+}
+@media (max-width:420px){.ap .top .pill{padding:7px 11px}.stage{padding:6px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+  /* ================================================================
+     DASAR: jembatan ke DeckCraft (window.SBX).
+     Saat dibuka langsung di browser untuk uji coba, dipakai cadangan
+     localStorage supaya alat tetap jalan.
+     ================================================================ */
+  function browserSave(name, data) {
+    const a = document.createElement("a");
+    a.href = data; a.download = name;
+    document.body.append(a); a.click(); a.remove();
+    return Promise.resolve(name);
+  }
+  const api = window.SBX || {
+    get: async (k) => { try { return JSON.parse(localStorage.getItem("dev:" + k)); } catch (_) { return null; } },
+    set: async (k, v) => localStorage.setItem("dev:" + k, JSON.stringify(v)),
+    toast: async (t) => console.log("[toast]", t),
+    copy: async (t) => navigator.clipboard && navigator.clipboard.writeText(t),
+    pdf: async (doc) => { console.log("[pdf]", doc); return "Laporan.pdf"; },
+    save: browserSave, full: async () => { const r = document.documentElement; if (document.fullscreenElement) await document.exitFullscreen(); else await r.requestFullscreen(); return true; },
+    open: async () => {}, reveal: async () => {}, info: async () => ({ version: "dev" }), onTheme: () => {},
+  };
+  if (!window.SBX && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.mode = "dark";
+  if (!document.documentElement.dataset.mode) document.documentElement.dataset.mode = "light";
+
+  /* ---------- DASAR: bantuan ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const app = $("#app");
+  function sheet(title, body, okLabel, onOk) {
+    const s = document.createElement("div");
+    s.className = "sheet";
+    s.innerHTML = `<div class="box"><h4>${esc(title)}</h4>${body}<div class="acts" style="margin-bottom:0"><button class="pill" data-x="no">${okLabel ? "Batal" : "Tutup"}</button>${okLabel ? `<button class="pill pri" data-x="ok">${esc(okLabel)}</button>` : ""}</div></div>`;
+    document.body.append(s);
+    s.addEventListener("click", (e) => {
+      if (e.target === s || e.target.dataset.x === "no") s.remove();
+      if (e.target.dataset.x === "ok") (onOk && onOk(), s.remove());
+    });
+    return s;
+  }
+
+  /* ================= ISI ALAT: Mesin Ketik Quotes ================= */
+  const VERSION = "1.0.0";
+  const ICO = (p) => `<svg viewBox="0 0 24 24">${p}</svg>`;
+  const I = {
+    type: '<path d="M6 8V4.5h12V8M5 8h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 14h8M7 21h10v-3H7z"/>',
+    full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    focus: '<circle cx="12" cy="12" r="3"/><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/>',
+    snd: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+    mute: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    dl: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>',
+  };
+
+  /* ---- pilihan desain ---- */
+  const RATIOS = { "1:1": { w: 540, h: 540, ex: 1080, name: "Persegi", tag: "IG Feed" }, "4:5": { w: 540, h: 675, ex: 1080, name: "Potret", tag: "IG 4:5" }, "9:16": { w: 540, h: 960, ex: 1080, name: "Story", tag: "TikTok" }, "16:9": { w: 960, h: 540, ex: 1920, name: "Lebar", tag: "Layar" }, "A4": { w: 540, h: 764, ex: 1240, name: "Surat A4", tag: "Cetak" } };
+  const PAPERS = [
+    { n: "Koran", bg: "#d8d5ce", g: 0.45 }, { n: "Krem", bg: "#efe6d2", g: 0.38 }, { n: "Abu arsip", bg: "#c9cbcc", g: 0.42 },
+    { n: "Putih tulang", bg: "#f4f1ea", g: 0.22 }, { n: "Cokelat tua", bg: "#cdb893", g: 0.5 }, { n: "Karbon", bg: "#25252a", g: 0.3, dark: true },
+  ];
+  const INKS = [{ n: "Hitam", c: "#23211d" }, { n: "Biru tua", c: "#1b2f5e" }, { n: "Sepia", c: "#5a3a1e" }, { n: "Merah pita", c: "#a3231c" }];
+  const FONTS = [
+    { n: "Klasik", f: '"Courier New", Courier, "Nimbus Mono PS", "Liberation Mono", monospace' },
+    { n: "Tebal", f: '"Lucida Console", "Lucida Sans Typewriter", Consolas, "DejaVu Sans Mono", monospace' },
+    { n: "Modern", f: '"Cascadia Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace' },
+  ];
+  const SAMPLES = [
+    { t: "Tidak semua yang pergi harus dikejar.\n\nAda yang memang ditakdirkan singgah, supaya kita belajar merawat diri sendiri.", h: "ARSIP CATATAN // NO. 01", a: "— Sytahtra" },
+    { t: "Pelan-pelan saja.\nYang penting tetap berjalan.", h: "CATATAN PAGI", a: "— penulis" },
+    { t: "Hari ini cukup.\nBesok kita coba lagi.", h: "SURAT UNTUK DIRI SENDIRI", a: "— aku" },
+    { t: "Rumah bukan tempat.\nRumah adalah orang yang membuatmu merasa pulang.", h: "KUTIPAN // 07", a: "— anonim" },
+  ];
+  const DEF = { text: SAMPLES[0].t, head: SAMPLES[0].h, auth: SAMPLES[0].a, dateOn: true, ratio: "1:1", paper: 0, ink: 0, font: 0, fs: 28, lh: 1.6, ls: 0, ta: "left", va: "center", fit: true, frame: true, grain: true, fade: 0.9, sound: true };
+  let S = { ...DEF };
+
+  /* ---- gaya kertas (dipakai di layar DAN saat ekspor gambar) ---- */
+  const PCSS = `#paper{box-sizing:border-box;position:relative;display:flex;flex-direction:column;padding:46px 42px;background:var(--bg);color:var(--ink);font-family:var(--ff);overflow:hidden;line-height:1.4}
+#paper *{box-sizing:border-box}
+#paper .grain{position:absolute;left:0;top:0;right:0;bottom:0;background-image:var(--grain);background-size:180px 180px;opacity:var(--go);pointer-events:none}
+#paper .frame{position:absolute;left:18px;top:18px;right:18px;bottom:18px;border:1px solid var(--ink);opacity:.22;pointer-events:none}
+#paper .ph,#paper .pf{position:relative;z-index:2;display:flex;justify-content:space-between;gap:12px;font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.62;min-height:26px;white-space:pre-wrap}
+#paper .ph{border-bottom:1px dashed var(--ink);padding-bottom:8px}
+#paper .pf{border-top:1px dashed var(--ink);padding-top:9px;font-size:13px;letter-spacing:.5px;text-transform:none;opacity:.72}
+#paper .pb{position:relative;z-index:2;flex:1;min-height:0;display:flex;align-items:var(--va);padding:18px 0;overflow:hidden}
+#paper .q{width:100%;font-size:var(--fs);line-height:var(--lh);letter-spacing:var(--ls);text-align:var(--ta);white-space:pre-wrap;word-break:break-word;opacity:var(--fade);text-shadow:0 0 .8px var(--ink)}
+#paper .ph>span:first-child,#paper .pf>span:first-child{flex:1;min-width:0}`;
+
+  let grainURL = "";
+  function makeGrain() {
+    const c = document.createElement("canvas");
+    c.width = c.height = 180;
+    const x = c.getContext("2d"), im = x.createImageData(180, 180), d = im.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = Math.random() * 255;
+      d[i] = d[i + 1] = d[i + 2] = v;
+      d[i + 3] = Math.random() < 0.55 ? 26 : 8;
+    }
+    x.putImageData(im, 0, 0);
+    grainURL = c.toDataURL("image/png");
+  }
+  const todayStr = () => new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }).toUpperCase();
+
+  /* ---- kerangka ---- */
+  function build() {
+    app.innerHTML = `<style id="pcss">${PCSS}</style>
+    <div class="ap" id="ap">
+      <div class="top"><h1>${ICO(I.type)}<span>Mesin Ketik</span></h1><span style="flex:1"></span>
+        <button class="ib" id="b-snd" title="Suara ketikan"></button>
+        <button class="ib" id="b-focus" title="Mode fokus (sembunyikan menu)">${ICO(I.focus)}</button>
+        <button class="ib" id="b-full" title="Layar penuh">${ICO(I.full)}</button>
+        <button class="pill pri" id="b-exp">${ICO(I.dl).replace("<svg", '<svg style="width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"')}Ekspor</button></div>
+      <div class="work">
+        <div class="stage" id="stage"><button class="pill fx fxb" id="b-unfocus">Keluar fokus</button><div class="pw" id="pw">
+          <div id="paper"><div class="grain"></div><div class="frame" id="frame"></div>
+            <div class="ph"><span class="ed" id="e-head" contenteditable="true" spellcheck="false" data-ph="Judul / nomor arsip"></span><span class="ed" id="e-date" contenteditable="true" spellcheck="false" data-ph="tanggal"></span></div>
+            <div class="pb" id="pb"><div class="q ed" id="e-q" contenteditable="true" spellcheck="false" data-ph="Ketik kalimatmu langsung di sini…"></div></div>
+            <div class="pf"><span class="ed" id="e-auth" contenteditable="true" spellcheck="false" data-ph="— nama penulis"></span></div>
+          </div></div></div>
+        <aside class="rail" id="rail">
+          <div class="tabs" id="tabs"><button data-tab="t" class="on">Teks</button><button data-tab="k">Kertas</button><button data-tab="u">Ukuran</button><button data-tab="c">Contoh</button></div>
+          <div class="panel on" data-p="t"><div class="grp">Huruf</div>
+            <div class="seg full" id="g-font">${FONTS.map((f, i) => `<button data-i="${i}">${f.n}</button>`).join("")}</div>
+            <div class="row"><label>Ukuran</label><input type="range" id="r-fs" min="14" max="64" step="1"><span class="val" id="v-fs"></span></div>
+            <div class="row"><label>Spasi baris</label><input type="range" id="r-lh" min="1.1" max="2.4" step="0.1"><span class="val" id="v-lh"></span></div>
+            <div class="row"><label>Spasi huruf</label><input type="range" id="r-ls" min="-1" max="6" step="0.5"><span class="val" id="v-ls"></span></div>
+            <div class="grp">Perataan</div>
+            <div class="seg full" id="g-ta"><button data-v="left">Kiri</button><button data-v="center">Tengah</button><button data-v="right">Kanan</button><button data-v="justify">Rata</button></div>
+            <div class="row"><label class="lab">Posisi</label><div class="seg full" id="g-va" style="flex:1"><button data-v="flex-start">Atas</button><button data-v="center">Tengah</button><button data-v="flex-end">Bawah</button></div></div>
+            <label class="chk"><input type="checkbox" id="c-fit"> Otomatis muat (huruf mengecil bila penuh)</label></div>
+          <div class="panel" data-p="k"><div class="grp">Kertas</div><div class="sw" id="g-paper"></div>
+            <div class="grp">Warna tinta</div><div class="inks" id="g-ink"></div>
+            <div class="row"><label>Tinta pudar</label><input type="range" id="r-fade" min="0.5" max="1" step="0.05"><span class="val" id="v-fade"></span></div>
+            <div class="grp">Hiasan</div>
+            <label class="chk"><input type="checkbox" id="c-frame"> Bingkai tipis</label>
+            <label class="chk"><input type="checkbox" id="c-date"> Tanggal otomatis</label>
+            <label class="chk"><input type="checkbox" id="c-grain"> Serat kertas</label></div>
+          <div class="panel" data-p="u"><div class="grp">Ukuran kanvas</div><div class="chips2" id="g-ratio"></div>
+            <p class="desc" id="resinfo" style="margin-top:10px"></p></div>
+          <div class="panel" data-p="c"><div class="grp">Contoh cepat</div>${SAMPLES.map((s, i) => `<button class="pre" data-s="${i}"><b>${esc(s.h)}</b><small>${esc(s.t.replace(/\n+/g, " "))}</small></button>`).join("")}
+            <div class="grp">Lainnya</div><button class="pill" id="b-clear" style="width:100%">Kosongkan kertas</button>
+            <div class="foot">Mesin Ketik ${VERSION}<br>Ketik langsung di kertas. Draf tersimpan otomatis.</div></div>
+        </aside>
+      </div>
+      <div class="kb" id="kb"><button class="pill" data-k="-">A−</button><button class="pill" data-k="+">A+</button><button class="pill" data-k="left">Kiri</button><button class="pill" data-k="center">Tengah</button><button class="pill pri" data-k="done">Selesai</button></div>
+    </div>`;
+  }
+
+  /* ---- penerapan ke kertas ---- */
+  let ptxt = true;
+  const el = (id) => document.getElementById(id);
+  function dim() { return RATIOS[S.ratio] || RATIOS["1:1"]; }
+  function applyDesign() {
+    const p = el("paper"), d = dim(), pp = PAPERS[S.paper] || PAPERS[0], ink = INKS[S.ink] || INKS[0];
+    p.style.width = d.w + "px"; p.style.height = d.h + "px";
+    const set = (k, v) => p.style.setProperty(k, v);
+    set("--bg", pp.bg); set("--ink", pp.dark ? "#e8e2d2" : ink.c);
+    set("--ff", (FONTS[S.font] || FONTS[0]).f); set("--fs", S.fs + "px"); set("--lh", S.lh); set("--ls", S.ls + "px");
+    set("--ta", S.ta); set("--va", S.va); set("--fade", S.fade); set("--go", S.grain ? pp.g : 0);
+    set("--grain", `url(${grainURL})`);
+    el("frame").style.display = S.frame ? "block" : "none";
+    el("resinfo").textContent = `${d.ex} × ${Math.round((d.h / d.w) * d.ex)} px · ${d.tag}`;
+    fitText(); layout();
+  }
+  function fitText() {
+    const p = el("paper"), pb = el("pb");
+    let size = S.fs;
+    p.style.setProperty("--fs", size + "px");
+    if (!S.fit) return;
+    let guard = 0;
+    while (pb.scrollHeight > pb.clientHeight + 1 && size > 11 && guard++ < 60) { size -= 1; p.style.setProperty("--fs", size + "px"); }
+  }
+  let boxW = 0, boxH = 0;
+  function layout() {
+    const st = el("stage"), pw = el("pw"), p = el("paper"), d = dim();
+    boxW = st.clientWidth - (parseFloat(getComputedStyle(st).paddingLeft) * 2 || 0);
+    boxH = st.clientHeight - (parseFloat(getComputedStyle(st).paddingTop) * 2 || 0);
+    if (boxW < 40 || boxH < 40) return;
+    const s = Math.min(boxW / d.w, boxH / d.h, 2.4);
+    pw.style.width = Math.floor(d.w * s) + "px"; pw.style.height = Math.floor(d.h * s) + "px";
+    p.style.transform = `scale(${s})`;
+  }
+  function syncUI() {
+    $$("#g-font button").forEach((b) => b.classList.toggle("on", +b.dataset.i === S.font));
+    $$("#g-ta button").forEach((b) => b.classList.toggle("on", b.dataset.v === S.ta));
+    $$("#g-va button").forEach((b) => b.classList.toggle("on", b.dataset.v === S.va));
+    $$("#g-paper .swb").forEach((b) => b.classList.toggle("on", +b.dataset.i === S.paper));
+    $$("#g-ink .inkb").forEach((b) => b.classList.toggle("on", +b.dataset.i === S.ink));
+    $$("#g-ratio button").forEach((b) => b.classList.toggle("on", b.dataset.r === S.ratio));
+    el("r-fs").value = S.fs; el("v-fs").textContent = S.fs + "px";
+    el("r-lh").value = S.lh; el("v-lh").textContent = S.lh;
+    el("r-ls").value = S.ls; el("v-ls").textContent = S.ls + "px";
+    el("r-fade").value = S.fade; el("v-fade").textContent = Math.round(S.fade * 100) + "%";
+    el("c-fit").checked = S.fit; el("c-frame").checked = S.frame; el("c-grain").checked = S.grain; el("c-date").checked = S.dateOn;
+    el("b-snd").innerHTML = ICO(S.sound ? I.snd : I.mute);
+    el("b-snd").classList.toggle("on", S.sound);
+  }
+  function fillText() {
+    el("e-q").textContent = S.text; el("e-head").textContent = S.head; el("e-auth").textContent = S.auth;
+    el("e-date").textContent = S.dateOn ? S.date || todayStr() : "";
+  }
+  function readText() {
+    S.text = el("e-q").innerText.replace(/\n$/, ""); S.head = el("e-head").innerText.replace(/\n/g, " "); S.auth = el("e-auth").innerText.replace(/\n/g, " "); S.date = el("e-date").innerText.replace(/\n/g, " ");
+  }
+  let saveT;
+  function persist() { clearTimeout(saveT); saveT = setTimeout(() => api.set("state", S).catch(() => {}), 500); }
+  const redraw = () => { applyDesign(); syncUI(); persist(); };
+
+  /* ---- suara mesin ketik (Web Audio, tanpa berkas) ---- */
+  let ac;
+  function tick(kind) {
+    if (!S.sound) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === "suspended") ac.resume();
+      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      if (kind === "bell") { o.type = "sine"; o.frequency.setValueAtTime(1760, t); g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.5); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.55); return; }
+      o.type = "square"; o.frequency.setValueAtTime(130 + Math.random() * 90, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.03);
+      g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.04);
+    } catch (_) {}
+  }
+
+  /* ---- ekspor ---- */
+  async function renderCanvas(fmt) {
+    readText();
+    const d = dim(), p = el("paper").cloneNode(true);
+    p.removeAttribute("id"); p.id = "paper";
+    p.style.transform = "none"; p.style.position = "relative";
+    $$("[contenteditable]", p).forEach((n) => n.removeAttribute("contenteditable"));
+    $$(".ed", p).forEach((n) => n.removeAttribute("data-ph"));
+    const wrap = document.createElement("div");
+    wrap.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
+    const st = document.createElement("style"); st.textContent = PCSS;
+    wrap.append(st, p);
+    const xml = new XMLSerializer().serializeToString(wrap);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${d.w}" height="${d.h}" viewBox="0 0 ${d.w} ${d.h}"><foreignObject x="0" y="0" width="${d.w}" height="${d.h}">${xml}</foreignObject></svg>`;
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error("Gambar gagal dibuat")); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); });
+    const cw = d.ex, ch = Math.round((d.h / d.w) * d.ex);
+    const c = document.createElement("canvas"); c.width = cw; c.height = ch;
+    const x = c.getContext("2d");
+    x.fillStyle = (PAPERS[S.paper] || PAPERS[0]).bg; x.fillRect(0, 0, cw, ch);
+    x.drawImage(img, 0, 0, cw, ch);
+    return c;
+  }
+  const b64bytes = (url) => { const s = atob(url.split(",")[1]); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+  function makePDF(jpg, iw, ih, pw, ph) {
+    const enc = new TextEncoder(), parts = [], offs = [];
+    let len = 0;
+    const put = (x) => { const b = typeof x === "string" ? enc.encode(x) : x; parts.push(b); len += b.length; };
+    const obj = (n, body) => { offs[n] = len; put(`${n} 0 obj\n`); put(body); put("\nendobj\n"); };
+    put("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+    obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+    obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+    obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+    offs[4] = len; put(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${iw} /Height ${ih} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); put(jpg); put("\nendstream\nendobj\n");
+    const cs = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+    obj(5, `<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+    const xr = len;
+    let t = `xref\n0 6\n0000000000 65535 f \n`;
+    for (let i = 1; i <= 5; i++) t += String(offs[i]).padStart(10, "0") + " 00000 n \n";
+    put(t + `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);
+    const out = new Uint8Array(len); let o = 0;
+    for (const b of parts) { out.set(b, o); o += b.length; }
+    return out;
+  }
+  const toDataURL = (u8, mime) => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return `data:${mime};base64,${btoa(s)}`; };
+  const stamp = () => { const n = new Date(), p = (v) => String(v).padStart(2, "0"); return `${n.getFullYear()}${p(n.getMonth() + 1)}${p(n.getDate())}-${p(n.getHours())}${p(n.getMinutes())}${p(n.getSeconds())}`; };
+
+  async function doExport(kind, sh) {
+    const btns = $$("[data-exp]", sh); btns.forEach((b) => (b.disabled = true));
+    try {
+      const c = await renderCanvas();
+      const base = "quote-" + S.ratio.replace(":", "x") + "-" + stamp();
+      let name, data, preview;
+      if (kind === "pdf") {
+        const jurl = c.toDataURL("image/jpeg", 0.93), d = dim();
+        const a4 = S.ratio === "A4", pw = a4 ? 595 : d.w, ph = a4 ? 842 : d.h;
+        data = toDataURL(makePDF(b64bytes(jurl), c.width, c.height, pw, ph), "application/pdf"); name = base + ".pdf"; preview = jurl;
+      } else { data = c.toDataURL("image/png"); name = base + ".png"; preview = data; }
+      let path = null;
+      try { path = await api.save(name, data); } catch (_) { path = null; }
+      sh.remove();
+      if (path) {
+        api.toast(kind === "pdf" ? "PDF tersimpan" : "Gambar tersimpan");
+        const s2 = sheet("Tersimpan", `<div class="exp"><img src="${preview}" alt=""><p class="path">${esc(path)}</p></div>`, window.SBX ? "Buka" : "", () => api.open(path).catch(() => {}));
+      } else {
+        sheet(kind === "pdf" ? "Gambar siap (PDF belum bisa disimpan di sini)" : "Gambar siap", `<div class="exp"><img src="${preview}" alt=""><p class="desc" style="text-align:center">Tekan lama (HP) atau klik kanan (PC) pada gambar, lalu pilih <b>Simpan gambar</b>.</p></div>`, "");
+      }
+    } catch (e) {
+      sh.remove();
+      api.toast("Gagal mengekspor: " + (e.message || e));
+    }
+  }
+  function openExport() {
+    const d = dim();
+    const sh = sheet("Ekspor desain", `<p class="desc" style="margin:0 0 10px">Ukuran ${d.ex} × ${Math.round((d.h / d.w) * d.ex)} px, sesuai rasio ${S.ratio}.</p><div class="acts exp" style="margin-top:0"><button class="pill pri" data-exp="png">Gambar PNG</button><button class="pill" data-exp="pdf">Dokumen PDF</button></div>`, "");
+    sh.addEventListener("click", (e) => { const b = e.target.closest("[data-exp]"); if (b && !b.disabled) doExport(b.dataset.exp, sh); });
+  }
+
+  /* ---- fokus & layar penuh ---- */
+  function setFocus(on) { el("ap").classList.toggle("fokus", on); el("b-focus").classList.toggle("on", on); setTimeout(layout, 30); }
+  async function toggleFull() {
+    try { await api.full(); } catch (e) { api.toast("Layar penuh tidak tersedia: " + (e.message || e)); }
+    setTimeout(layout, 200);
+  }
+
+  /* ---- peristiwa ---- */
+  function bind() {
+    const q = el("e-q");
+    q.contentEditable = "plaintext-only"; ptxt = q.contentEditable === "plaintext-only";
+    if (!ptxt) q.contentEditable = "true";
+    ["e-head", "e-auth", "e-date"].forEach((id) => { const n = el(id); n.contentEditable = "plaintext-only"; if (n.contentEditable !== "plaintext-only") n.contentEditable = "true"; });
+    $$(".ed").forEach((n) => {
+      n.addEventListener("paste", (e) => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData("text/plain"); document.execCommand("insertText", false, t); });
+      n.addEventListener("input", () => { readText(); if (n === q) fitText(); persist(); });
+    });
+    ["e-head", "e-auth", "e-date"].forEach((id) => el(id).addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); el("e-q").focus(); } }));
+    q.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") tick("bell");
+      else if (e.key.length === 1 || e.key === "Backspace") tick();
+      if (e.key === "Escape") q.blur();
+    });
+    const ap = el("ap");
+    let ft;
+    ap.addEventListener("focusin", (e) => { if (e.target.closest(".paper, #paper")) { clearTimeout(ft); ap.classList.add("typing"); setTimeout(layout, 60); } });
+    ap.addEventListener("focusout", () => { clearTimeout(ft); ft = setTimeout(() => { if (!document.activeElement || !document.activeElement.closest("#paper")) { ap.classList.remove("typing"); setTimeout(layout, 60); } }, 200); });
+    el("kb").addEventListener("mousedown", (e) => e.preventDefault());
+    el("kb").addEventListener("click", (e) => {
+      const k = e.target.closest("[data-k]"); if (!k) return;
+      const v = k.dataset.k;
+      if (v === "-") S.fs = Math.max(14, S.fs - 2); else if (v === "+") S.fs = Math.min(64, S.fs + 2);
+      else if (v === "left" || v === "center") S.ta = v; else if (v === "done") { document.activeElement && document.activeElement.blur(); }
+      redraw();
+    });
+    el("tabs").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-tab]"); if (!b) return;
+      $$("#tabs button").forEach((x) => x.classList.toggle("on", x === b));
+      $$(".panel").forEach((p) => p.classList.toggle("on", p.dataset.p === b.dataset.tab));
+      setTimeout(layout, 30);
+    });
+    $("#g-font").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { S.font = +b.dataset.i; redraw(); } });
+    $("#g-ta").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { S.ta = b.dataset.v; redraw(); } });
+    $("#g-va").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { S.va = b.dataset.v; redraw(); } });
+    $("#g-paper").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { S.paper = +b.dataset.i; if (PAPERS[S.paper].dark) S.ink = 0; redraw(); } });
+    $("#g-ink").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { S.ink = +b.dataset.i; redraw(); } });
+    $("#g-ratio").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { S.ratio = b.dataset.r; redraw(); } });
+    [["r-fs", "fs"], ["r-lh", "lh"], ["r-ls", "ls"], ["r-fade", "fade"]].forEach(([id, k]) => el(id).addEventListener("input", (e) => { S[k] = +e.target.value; redraw(); }));
+    [["c-fit", "fit"], ["c-frame", "frame"], ["c-grain", "grain"]].forEach(([id, k]) => el(id).addEventListener("change", (e) => { S[k] = e.target.checked; redraw(); }));
+    el("c-date").addEventListener("change", (e) => { S.dateOn = e.target.checked; S.date = S.dateOn ? todayStr() : ""; fillText(); redraw(); });
+    $$("[data-s]").forEach((b) => b.addEventListener("click", () => { const s = SAMPLES[+b.dataset.s]; Object.assign(S, { text: s.t, head: s.h, auth: s.a }); fillText(); redraw(); api.toast("Contoh dimuat"); }));
+    el("b-clear").addEventListener("click", () => sheet("Kosongkan kertas?", `<p class="desc" style="margin:0 0 10px">Semua teks di kertas dihapus. Pilihan desain tetap.</p>`, "Kosongkan", () => { Object.assign(S, { text: "", head: "", auth: "", date: "" }); fillText(); redraw(); el("e-q").focus(); }));
+    el("b-snd").addEventListener("click", () => { S.sound = !S.sound; syncUI(); persist(); api.toast(S.sound ? "Suara ketikan menyala" : "Suara ketikan mati"); });
+    el("b-focus").addEventListener("click", () => setFocus(true));
+    el("b-unfocus").addEventListener("click", () => setFocus(false));
+    el("b-full").addEventListener("click", toggleFull);
+    el("b-exp").addEventListener("click", openExport);
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && el("ap").classList.contains("fokus")) setFocus(false); });
+    const ro = new ResizeObserver(() => { const h = window.visualViewport ? window.visualViewport.height : innerHeight; app.style.height = h + "px"; layout(); });
+    ro.observe(el("stage")); ro.observe(document.documentElement);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", () => { app.style.height = window.visualViewport.height + "px"; layout(); });
+    api.onTheme(() => {});
+    // isi pilihan
+    el("g-paper").innerHTML = PAPERS.map((p, i) => `<button class="swb" data-i="${i}"><i style="background:${p.bg}"></i><span>${p.n}</span></button>`).join("");
+    el("g-ink").innerHTML = INKS.map((k, i) => `<button class="inkb" data-i="${i}" title="${k.n}" style="background:${k.c}"></button>`).join("");
+    el("g-ratio").innerHTML = Object.keys(RATIOS).map((r) => `<button class="pill" data-r="${r}">${r} · ${RATIOS[r].name}</button>`).join("");
+  }
+
+  async function init() {
+    makeGrain(); build();
+    let saved = null;
+    try { saved = await api.get("state"); } catch (_) {}
+    if (saved && typeof saved === "object") S = { ...DEF, ...saved };
+    if (!RATIOS[S.ratio]) S.ratio = "1:1";
+    if (S.paper >= PAPERS.length || S.paper < 0) S.paper = 0;
+    if (S.dateOn && !S.date) S.date = todayStr();
+    bind(); fillText(); syncUI(); applyDesign();
+    try { const inf = await api.info(); if (inf && (inf.mobile || inf.platform === "hp")) el("b-full").style.display = "none"; } catch (_) {}
+    setTimeout(() => { fitText(); layout(); }, 80);
+  }
+  init();
+})();
+</script>
+</body>
+</html>
