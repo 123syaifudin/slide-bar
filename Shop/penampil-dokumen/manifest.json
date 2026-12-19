@@ -1,0 +1,14 @@
+{
+  "id": "penampil-dokumen",
+  "name": "Penampil Dokumen",
+  "short": "Dokumen",
+  "subtitle": "Buka PDF, Excel, Word, PPT",
+  "kategori": "Kantor",
+  "desc": "Buka dan baca PDF, Excel, CSV, Word, dan PowerPoint dalam satu jendela bertab. Cari kata, zoom, salin teks. Semua diproses di perangkat tanpa internet.",
+  "version": "1.0.0",
+  "min_app": "0.16.1",
+  "author": "XYZ Institut",
+  "g": ["#5b8def", "#2b4fb3"],
+  "platform": ["pc"],
+  "wide": true
+}

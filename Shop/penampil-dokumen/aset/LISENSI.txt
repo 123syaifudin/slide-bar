@@ -1,0 +1,6 @@
+Pustaka pihak ketiga (versi resmi tanpa perubahan, dimuat hanya saat dibutuhkan):
+- pdf.js 3.11.174 (pdf.min.js, pdf.worker.min.js) — Apache License 2.0, Mozilla Foundation
+- SheetJS xlsx 0.18.5 (xlsx.full.min.js) — Apache License 2.0
+- mammoth 1.6.0 (mammoth.browser.min.js) — BSD 2-Clause
+- JSZip 3.10.1 (jszip.min.js) — MIT atau GPLv3
+Berkas .min.js adalah hasil build resmi pustaka tersebut. Kode alat sendiri ada di index.html dan tidak diperkecil.
