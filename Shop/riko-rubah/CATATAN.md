@@ -1,4 +1,4 @@
-## 1.1.0
+## 1.1.1
 - 12 level di 4 dunia: Padang Fajar, Gua Kristal, Malam Salju, dan Gunung Api (lengkap dengan lahar)
 - Bos di akhir tiap dunia, gerbang terkunci sampai bos dikalahkan
 - Mekanik baru: pegas, platform bergerak, perisai penahan satu pukulan, bulu loncat ganda, kumbang merah yang mengejar
