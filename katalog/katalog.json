@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-19T09:13:59Z",
+  "updated": "2026-12-19T13:03:44Z",
   "tools": [
     {
       "id": "aset",
@@ -36,6 +36,40 @@
         {
           "file": "aset/shots/2-lihat-isi-skrip.png",
           "sha256": "183a180f819c993b410ab5d2f5f33e9540448d18a517dfc07bd3e42af5653205"
+        }
+      ]
+    },
+    {
+      "id": "catatan",
+      "name": "Catatan",
+      "short": "Catatan",
+      "subtitle": "Catatan berfolder, cari cepat, layar penuh",
+      "kategori": "Produktivitas",
+      "desc": "Catatan dengan kategori/folder, sematan, dan pencarian. Bisa dibuka layar penuh di laptop (tombol layar penuh di header panel) dan tersinkron ke HP lewat Telegram. Semua catatan bisa disalin sebagai JSON untuk cadangan.",
+      "version": "1.0.0",
+      "min_app": "0.16.1",
+      "author": "XYZ Institut",
+      "g": [
+        "#ffd60a",
+        "#e0a000"
+      ],
+      "platform": [
+        "pc",
+        "hp"
+      ],
+      "svg": "<path d=\"M5 4h11l3 3v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z\"/><path d=\"M8 11h8M8 15h8M8 7h4\"/>",
+      "notes": "Rilis perdana: catatan berfolder, sematan, pencarian, salin JSON",
+      "file": "catatan/catatan-1.0.0.html",
+      "sha256": "0af5ba215767f36c7eb33d21dfef65d20991e77012c04658a91ae1c7975efddc",
+      "size": 21578,
+      "shots": [
+        {
+          "file": "catatan/shots/1-beranda.png",
+          "sha256": "31d92cfbfb89854d572b5605de6736ebcc9d33fbbba0fb05ec294bb2d18c65a2"
+        },
+        {
+          "file": "catatan/shots/2-bermain.png",
+          "sha256": "31d92cfbfb89854d572b5605de6736ebcc9d33fbbba0fb05ec294bb2d18c65a2"
         }
       ]
     },
@@ -129,7 +163,7 @@
       "subtitle": "Game belajar 10 kata bahasa Inggris setiap hari",
       "kategori": "Game",
       "desc": "Belajar bahasa Inggris sambil bermain: setiap hari 10 kata baru per tema, lengkap dengan arti dan contoh kalimat. Latihan pilihan ganda, pasangkan kata, susun huruf, susun kalimat, dan dengarkan pelafalan. Ada streak harian, XP, nyawa, dan latihan ulang otomatis untuk kata yang sering salah. 480 kata dalam 48 tema — dari salam sehari-hari sampai istilah kantor dan konstruksi.",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "min_app": "0.16.1",
       "author": "XYZ Institut",
       "g": [
@@ -141,9 +175,8 @@
         "hp"
       ],
       "svg": "<path d=\"M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V16a2 2 0 0 1-2-2z\"/><path d=\"M7.8 12.8l2-5.3 2 5.3M8.5 11.1h2.6\"/><path d=\"M14 7.3v5.5\"/><circle cx=\"15.6\" cy=\"11.2\" r=\"1.6\"/>",
-      "notes": "Rilis perdana: 10 kata bahasa Inggris baru setiap hari dalam 48 tema (480 kata)\nLatihan pilih arti, pasangkan kata, susun huruf, susun kalimat, lengkapi kalimat, dan dengarkan pelafalan\nStreak harian, XP, nyawa, konfeti, dan Kamus saya dengan tingkat hafalan\nLatihan ulang otomatis untuk kata yang perlu diulang (jadwal ulang bertahap)\nJalan di Slide Bar PC dan Slide Bar Lite (HP); kemajuan tersinkron",
-      "file": "kosakata-harian/kosakata-harian-1.1.0.html",
-      "sha256": "71f3168930980f9903aa1097c4fd72dd7dc0cfa533db4621e13a2474c45752d9",
+      "file": "kosakata-harian/kosakata-harian-1.1.1.html",
+      "sha256": "be09f4a8f50f2bb25123b9e374bdbc29ed0c2769ba3949fef0626d44f70d44ae",
       "size": 373217,
       "shots": [
         {
@@ -167,9 +200,9 @@
       "subtitle": "Tembak jawaban matematika",
       "kategori": "Pendidikan",
       "desc": "Game arcade edukasi: tembak asteroid yang berisi jawaban benar. Tiga tingkat kesulitan, enam zona galaksi, combo, dan power-up. Soal yang meleset diulas di akhir misi.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "min_app": "0.16.1",
-      "author": "Al-May Abyan Izzy Burhani",
+      "author": "XYZ Institut",
       "g": [
         "#38bdf8",
         "#6366f1"
@@ -181,9 +214,19 @@
       "wide": false,
       "svg": "<path d=\"M12 2.5c3 2.4 4.5 5.6 4.5 9.5v4.5h-9V12c0-3.9 1.5-7.1 4.5-9.5z\"/><circle cx=\"12\" cy=\"9.5\" r=\"1.6\"/><path d=\"M7.5 13.5L4.5 17v2.5l3-1.5M16.5 13.5l3 3.5v2.5l-3-1.5\"/><path d=\"M10 19.5c.4 1.2 1 1.8 2 2.5 1-.7 1.6-1.3 2-2.5\"/>",
       "notes": "Rilis pertama: game arcade matematika dengan tiga tingkat kesulitan dan enam zona.\nCombo, power-up Shield dan Slow, rekor terpisah per tingkat kesulitan.\nJawaban benar ditampilkan saat salah, dan soal yang meleset diulas di akhir misi.\nSatu layar: soal, skor, nyawa, dan semua tombol digambar di dalam kanvas game. Kotak soal jatuh dari atas tiap soal baru.\nUkuran asteroid, pesawat, HUD, dan tombol ikut lebar layar (300 sampai 760 px), asteroid lebih kecil dan tidak saling tumpuk.\nTampilan lebih hidup: asteroid berbayang dengan kawah, jejak laser, gelombang kejut saat jawaban benar.\nAngka di asteroid otomatis mengecil agar selalu muat di dalam garis tepi.\nTeks soal di kotak atas ikut mengecil otomatis agar tidak menyentuh garis kotak.\nKontrol PC (keyboard, mouse) dan HP (geser layar, tombol Tembak tahan, Auto-Fire).\nKecepatan game sama di semua layar (langkah tetap 60 kali per detik).",
-      "file": "math-space-shooter/math-space-shooter-1.0.0.html",
-      "sha256": "5db6595132a53e96e1181079996835935e4228d1443ddc31ae823384632492c7",
-      "size": 50356
+      "file": "math-space-shooter/math-space-shooter-1.0.1.html",
+      "sha256": "9cea6d2f382106c71b42bcd4f29c8afd80e330cd70dc6c009f5fa10e38514f5e",
+      "size": 50343,
+      "shots": [
+        {
+          "file": "math-space-shooter/shots/1-beranda.png",
+          "sha256": "3c0ede86033a9b76d22d31ba59070e8494857552b76607f817d829c4243050d6"
+        },
+        {
+          "file": "math-space-shooter/shots/2-bermain.png",
+          "sha256": "3c0ede86033a9b76d22d31ba59070e8494857552b76607f817d829c4243050d6"
+        }
+      ]
     },
     {
       "id": "riko-rubah",
@@ -192,9 +235,9 @@
       "subtitle": "Platformer retro 12 level, 4 dunia",
       "kategori": "Game",
       "desc": "Platformer piksel bergaya retro dengan tokoh orisinal, Riko si rubah. 12 level di 4 dunia (Padang Fajar, Gua Kristal, Malam Salju, Gunung Api), lengkap dengan pegas, platform bergerak, perisai, loncat ganda, kumbang pengejar, dan bos di tiap dunia. Ada checkpoint, nyawa, bintang penilaian, latar berlapis, dan musik chiptune. Di PC pakai keyboard dan bisa layar penuh, di HP ada tombol sentuh dan bisa dimainkan mendatar (landscape).",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "min_app": "0.16.1",
-      "author": "Al-May Abyan Izzy Burhani",
+      "author": "XYZ Institut",
       "g": [
         "#fb923c",
         "#db2777"
@@ -206,9 +249,19 @@
       "wide": true,
       "svg": "<path d=\"M14 8l10 10h16L50 8v22c0 12-8 22-18 22S14 42 14 30z\" fill=\"#fff\"/><path d=\"M14 8l10 10-8 4zM50 8L40 18l8 4z\" fill=\"#fde68a\"/><rect x=\"22\" y=\"28\" width=\"6\" height=\"6\" rx=\"1\" fill=\"#1f2937\"/><rect x=\"36\" y=\"28\" width=\"6\" height=\"6\" rx=\"1\" fill=\"#1f2937\"/><path d=\"M28 42h8l-4 5z\" fill=\"#1f2937\"/><path d=\"M10 54h44\" stroke=\"#fde68a\" stroke-width=\"5\" stroke-linecap=\"round\"/>",
       "notes": "12 level di 4 dunia: Padang Fajar, Gua Kristal, Malam Salju, dan Gunung Api (lengkap dengan lahar)\nBos di akhir tiap dunia, gerbang terkunci sampai bos dikalahkan\nMekanik baru: pegas, platform bergerak, perisai penahan satu pukulan, bulu loncat ganda, kumbang merah yang mengejar\nLayar HP landscape lebih lebar, tombol sentuh lebih kecil dan di sudut layar\nLatar dan musik baru untuk dunia Gunung Api\nBeranda menampilkan level per dunia, ada tombol Buka semua level untuk mencoba",
-      "file": "riko-rubah/riko-rubah-1.1.0.html",
-      "sha256": "bedf0ee03d751efb9bada93725166dd1cbc751e07c00b2ede7d38530cb38710e",
-      "size": 87249
+      "file": "riko-rubah/riko-rubah-1.1.1.html",
+      "sha256": "7746e6dc6ade0ed02c8a74e20297e5e27373dfcc24c5b978fd7531dbde9c7186",
+      "size": 87236,
+      "shots": [
+        {
+          "file": "riko-rubah/shots/1-beranda.png",
+          "sha256": "28101d85c6d12e7f4551acea30c0eedaf71c33d5075aa57a3d686080dc50f14e"
+        },
+        {
+          "file": "riko-rubah/shots/2-bermain.png",
+          "sha256": "7bc5cce5663c9b2fc757800623568cf2094f6a2c872e37ee10c9332181e0afce"
+        }
+      ]
     },
     {
       "id": "tecloud",
@@ -258,9 +311,9 @@
       "subtitle": "Tembak balok huruf ke lubang kata",
       "kategori": "Bahasa",
       "desc": "Game kosakata bahasa Inggris. Kata tampil di atas dengan beberapa lubang, pilih balok huruf yang tepat lalu tembakkan dari meriam ke lubangnya. Ada tiga tingkat kesulitan, batas waktu, kombo, nyawa, dan bonus kecepatan. Kata yang selesai diucapkan, dan di akhir ada daftar kata beserta artinya. Layar melebar di PC dan bisa dibuka penuh, di HP cukup ketuk huruf lalu ketuk lubang.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "min_app": "0.16.1",
-      "author": "Al-May Abyan Izzy Burhani",
+      "author": "XYZ Institut",
       "g": [
         "#22d3ee",
         "#7c3aed"
@@ -272,9 +325,19 @@
       "wide": true,
       "svg": "<rect x=\"10\" y=\"9\" width=\"20\" height=\"20\" rx=\"5\" stroke=\"#fff\" stroke-width=\"4\"/><rect x=\"34\" y=\"9\" width=\"20\" height=\"20\" rx=\"5\" fill=\"#fff\" fill-opacity=\".35\" stroke=\"#fff\" stroke-width=\"4\" stroke-dasharray=\"5 4\"/><path d=\"M44 52V36m0 0-6 7m6-7 6 7\" stroke=\"#fde68a\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"12\" y=\"38\" width=\"16\" height=\"16\" rx=\"4\" fill=\"#fff\"/>",
       "notes": "Rilis perdana: game kosakata bahasa Inggris, tembak balok huruf ke lubang kata\nTiga tingkat kesulitan dengan 35 kata tiap tingkat, 10 kata per permainan\nBatas waktu per kata, kombo, tiga nyawa, bonus kecepatan, dan petunjuk setelah dua salah\nKata yang selesai diucapkan lewat suara perangkat bila tersedia\nLayar hasil menampilkan daftar kata beserta artinya\nPapan menyesuaikan lebar 300 px sampai layar penuh PC, tombol minimal 40 px",
-      "file": "tembak-huruf/tembak-huruf-1.0.0.html",
-      "sha256": "93e45f584ba378832fb22078fc9850f0f1913f8c299de6a63d5c815f2c579691",
-      "size": 57789
+      "file": "tembak-huruf/tembak-huruf-1.0.1.html",
+      "sha256": "8e448a11b50e5657b4836f2528796f86831ac09cfebba9ed7662222c3ea53837",
+      "size": 57776,
+      "shots": [
+        {
+          "file": "tembak-huruf/shots/1-beranda.png",
+          "sha256": "afcc8941b192708b049ec0f118321ad87a6d80dfd52e2be7214d052a3fc064a2"
+        },
+        {
+          "file": "tembak-huruf/shots/2-bermain.png",
+          "sha256": "bdeadda34463519f38ddbacff626b53f539d528d9727e0c90d8953ae99192951"
+        }
+      ]
     },
     {
       "id": "terjemahan",
@@ -320,9 +383,9 @@
       "subtitle": "Tetris solo dan duel lawan AI",
       "kategori": "Game",
       "desc": "Tetris klasik dengan 7-bag, bayangan jatuh, hold, dan wall kick. Main Solo untuk mengejar skor atau Duel lawan Si Budi AI dan saling kirim sampah. Tampilan berganti lima tema seiring naiknya level, lengkap dengan combo, efek ledakan baris, dan suara retro. Papan mengisi layar di PC maupun HP, dengan tombol sentuh yang nyaman.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "min_app": "0.16.1",
-      "author": "Al-May Abyan Izzy Burhani",
+      "author": "XYZ Institut",
       "g": [
         "#c084fc",
         "#7c3aed"
@@ -334,9 +397,19 @@
       "wide": false,
       "svg": "<rect x=\"9.5\" y=\"3.5\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"4.5\" y=\"8.5\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"9.5\" y=\"8.5\" width=\"5\" height=\"5\" rx=\"1\"/><rect x=\"14.5\" y=\"8.5\" width=\"5\" height=\"5\" rx=\"1\"/><path d=\"M3.5 19.5h17\"/>",
       "notes": "Rilis perdana: Tetris klasik dengan 7-bag, bayangan jatuh, hold, dan wall kick\nDua mode: Solo dan Duel lawan Si Budi AI dengan serangan sampah\nLima tema otomatis (Arcade, Gameboy, Frost, Lava, Cyber) yang berganti tiap dua level\nSemua tampil dalam satu layar kanvas: skor, hold, next, papan, dan tombol sentuh\nRekor Solo dan Duel tersimpan, termasuk jumlah kemenangan duel\nUkuran papan menyesuaikan lebar 300 sampai 760 px, tombol sentuh minimal 40 px",
-      "file": "tetris-retro/tetris-retro-1.0.0.html",
-      "sha256": "7f22ecc62d89c6c913058e5e42d424d73a3fc32e29dd09bbbb77937cd5fc319d",
-      "size": 50562
+      "file": "tetris-retro/tetris-retro-1.0.1.html",
+      "sha256": "a824e517a6b8f11eef30977c7448da2bc7dcd2a0f114b6ac2d0174c64fb3d257",
+      "size": 50549,
+      "shots": [
+        {
+          "file": "tetris-retro/shots/1-beranda.png",
+          "sha256": "ee57cc8d62ac7ada7255bc38f38ea91f104a077b6b637b4a21f69da09215d6bd"
+        },
+        {
+          "file": "tetris-retro/shots/2-bermain.png",
+          "sha256": "ee57cc8d62ac7ada7255bc38f38ea91f104a077b6b637b4a21f69da09215d6bd"
+        }
+      ]
     },
     {
       "id": "ular-matematika",
@@ -345,9 +418,9 @@
       "subtitle": "Makan jawaban benar, ular makin panjang",
       "kategori": "Game",
       "desc": "Game ular yang melatih hitungan. Arahkan ular ke bola berisi jawaban yang benar, jawaban salah mengurangi nyawa. Ada tiga tingkat kesulitan (tambah, kurang, kali, bagi), mode tembus dinding atau klasik, kombo, level, bintang bonus, dan nyawa tambahan. Di PC papan melebar dengan panel soal di samping dan bisa dibuka layar penuh, di HP dimainkan dengan geser jari atau tombol arah.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "min_app": "0.16.1",
-      "author": "Al-May Abyan Izzy Burhani",
+      "author": "XYZ Institut",
       "g": [
         "#34d399",
         "#0891b2"
@@ -359,9 +432,19 @@
       "wide": true,
       "svg": "<path d=\"M12 46c0-8 6-10 14-10h12c6 0 8-3 8-7s-3-7-8-7H22\" stroke=\"#fff\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"20\" cy=\"22\" r=\"2.6\" fill=\"#fff\"/><circle cx=\"48\" cy=\"46\" r=\"5\" fill=\"#fde68a\"/>",
       "notes": "Rilis perdana: game ular dengan soal matematika (tambah, kurang, kali, bagi)\nTiga tingkat kesulitan dan dua mode dinding: tembus atau klasik\nKombo sampai x10, level tiap 4 jawaban benar, bintang bonus dan nyawa tambahan\nPapan menyesuaikan ukuran: di PC panel soal ada di samping, di HP ada di atas dengan tombol arah\nTombol layar penuh untuk PC, papan jadi jauh lebih luas\nRekor tersimpan per tingkat dan mode, hasil akhir menampilkan soal yang meleset",
-      "file": "ular-matematika/ular-matematika-1.0.0.html",
-      "sha256": "7bf71129311d9731ac7ac790941e6b6577648bc85d8baed3b6367b01e1e0faff",
-      "size": 57599
+      "file": "ular-matematika/ular-matematika-1.0.1.html",
+      "sha256": "aa53ce25f0f71a5504af82eea460facb6bd35e0a416e26b1b4b9f4f3e502c388",
+      "size": 57586,
+      "shots": [
+        {
+          "file": "ular-matematika/shots/1-beranda.png",
+          "sha256": "76de83165c262f564bcab9f63abb76290c462438795478d77b21a4c3148f05f2"
+        },
+        {
+          "file": "ular-matematika/shots/2-bermain.png",
+          "sha256": "7fd07ff3831d241103eb8543d428b05f0df9999364288b0659d7378ec91fe1b4"
+        }
+      ]
     }
   ]
 }

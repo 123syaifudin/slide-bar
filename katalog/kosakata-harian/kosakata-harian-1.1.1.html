@@ -282,7 +282,7 @@ canvas.conf{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;hei
 "use strict";
 (function () {
   const VERSION = "3.0.0";
-  /* DASAR: jembatan ke Slide Bar (window.SBX) — cadangan saat diuji langsung di browser */
+  /* DASAR: jembatan ke DeckCraft (window.SBX) — cadangan saat diuji langsung di browser */
   const api = window.SBX || {
     get: async (k) => { try { return JSON.parse(localStorage.getItem("kk:" + k)); } catch (_) { return null; } },
     set: async (k, v) => { try { localStorage.setItem("kk:" + k, JSON.stringify(v)); } catch (_) {} },

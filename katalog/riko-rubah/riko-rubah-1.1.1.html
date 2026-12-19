@@ -121,7 +121,7 @@ textarea.txt{min-height:70px;resize:vertical}
 "use strict";
 (function () {
   /* ================================================================
-     DASAR: jembatan ke Slide Bar (window.SBX).
+     DASAR: jembatan ke DeckCraft (window.SBX).
      Saat dibuka langsung di browser untuk uji coba, dipakai cadangan
      localStorage supaya alat tetap jalan.
      ================================================================ */
@@ -155,7 +155,7 @@ textarea.txt{min-height:70px;resize:vertical}
   function top(title, back, extra) {
     return `<div class="top">${back ? `<button class="back" data-act="back" title="Kembali"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>` : ""}<h1>${esc(title)}</h1>${extra || ""}</div>`;
   }
-  // Lembar konfirmasi/isian (window.confirm & prompt TIDAK bisa dipakai di Slide Bar)
+  // Lembar konfirmasi/isian (window.confirm & prompt TIDAK bisa dipakai di DeckCraft)
   function sheet(title, body, okLabel, onOk, danger) {
     const s = document.createElement("div");
     s.className = "sheet";
@@ -1129,7 +1129,7 @@ textarea.txt{min-height:70px;resize:vertical}
           </ul></div>
         </div>
       </div>
-      <div class="foot">Riko Rubah 1.1.0 · dibuat oleh Al-May Abyan Izzy Burhani</div></div>`;
+      <div class="foot">Riko Rubah 1.1.1 · dibuat oleh XYZ Institut</div></div>`;
   }
 
   function renderGame() {
