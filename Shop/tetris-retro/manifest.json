@@ -1,0 +1,14 @@
+{
+  "id": "tetris-retro",
+  "name": "Tetris Retro",
+  "short": "Tetris",
+  "subtitle": "Tetris solo dan duel lawan AI",
+  "kategori": "Game",
+  "desc": "Tetris klasik dengan 7-bag, bayangan jatuh, hold, dan wall kick. Main Solo untuk mengejar skor atau Duel lawan Si Budi AI dan saling kirim sampah. Tampilan berganti lima tema seiring naiknya level, lengkap dengan combo, efek ledakan baris, dan suara retro. Papan mengisi layar di PC maupun HP, dengan tombol sentuh yang nyaman.",
+  "version": "1.0.1",
+  "min_app": "0.16.1",
+  "author": "XYZ Institut",
+  "g": ["#c084fc", "#7c3aed"],
+  "platform": ["pc", "hp"],
+  "wide": false
+}
