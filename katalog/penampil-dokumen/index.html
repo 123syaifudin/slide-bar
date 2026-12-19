@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesin Ketik</title>
+<style>
+/* ================================================================
+   TEMPLATE UI ALAT SLIDE BAR — JANGAN ubah bagian "DASAR" ini.
+   Ubah/ tambah gaya khusus alat Anda di bagian "KHUSUS ALAT" di bawah.
+   ================================================================ */
+/* ---------- DASAR: warna (otomatis terang/gelap) ---------- */
+:root{--tx:#1d1d1f;--sub:#6e6e73;--mute:#8e8e93;--card:#fff;--fill:rgba(118,118,128,.1);--fill2:rgba(118,118,128,.16);--line:rgba(0,0,0,.07);--accent:#0a84ff;--ok:#34c759;--warn:#ff9500;--bad:#ff3b30;--res:#f2f7f2;--res-b:rgba(52,140,70,.14);--res-t:#2f6b3a;--sh:0 1px 2px rgba(0,0,0,.04);color-scheme:light}
+html[data-mode="dark"]{--tx:#f5f5f7;--sub:#a1a1a6;--mute:#8e8e93;--card:#2c2c2e;--fill:rgba(118,118,128,.2);--fill2:rgba(118,118,128,.28);--line:rgba(255,255,255,.08);--res:rgba(52,199,89,.1);--res-b:rgba(52,199,89,.22);--res-t:#7fd18f;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:transparent;color:var(--tx);font:13px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:0 14px 18px;overflow-x:hidden}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.28);border-radius:8px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+/* ---------- DASAR: judul atas (menempel saat digulir) ---------- */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;margin:0 -14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+html[data-mode="light"] .top{background:rgba(246,246,248,.82)}html[data-mode="dark"] .top{background:rgba(38,38,40,.86)}
+.top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back,.ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+.back{background:var(--fill)}.ib{color:var(--sub)}.ib:hover{background:var(--fill)}
+.back svg,.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- DASAR: kartu, judul kelompok, deskripsi ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.pad{padding:12px}
+.grp{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;margin:14px 4px 6px}
+.desc{color:var(--sub);font-size:12px;margin:0 2px 10px;line-height:1.45}
+.hint{font-size:11px;color:var(--mute);margin-top:2px}
+/* ---------- DASAR: tombol ---------- */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;border-radius:999px;font-weight:600;font-size:12.5px;background:var(--fill);color:var(--accent);white-space:nowrap;transition:transform .15s,background .15s}
+.pill:hover{background:var(--fill2)}.pill:active{transform:scale(.96)}
+.pill.pri{background:var(--accent);color:#fff}.pill.danger{background:var(--bad);color:#fff}
+.pill:disabled{opacity:.45;pointer-events:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.acts .pill{flex:1}
+/* ---------- DASAR: menu pilihan (kotak 2 kolom) ---------- */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cat{display:flex;align-items:center;gap:9px;padding:8px 8px 8px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;min-width:0;transition:transform .15s,border-color .15s}
+.cat:hover{border-color:rgba(10,132,255,.35)}.cat:active{transform:scale(.98)}
+.cat .ce{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--fill);font-size:15px;flex:none}
+.cat b{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat .chev{color:var(--mute);font-size:15px}
+/* ---------- DASAR: isian ---------- */
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}.f.wide{grid-column:1/-1}
+.f label{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inp{display:flex;align-items:center;background:var(--fill);border-radius:9px;border:1px solid transparent;transition:border-color .15s,background .15s}
+.inp:focus-within{border-color:var(--accent);background:transparent}
+.inp input{flex:1;min-width:0;width:100%;border:0;background:transparent;padding:7px 4px 7px 9px;outline:0;font-variant-numeric:tabular-nums}
+.inp span{padding-right:9px;color:var(--mute);font-size:11.5px;white-space:nowrap}
+.f select,.txt{width:100%;border:1px solid transparent;background:var(--fill);border-radius:9px;padding:7px 9px;outline:0;font-size:12.5px}
+textarea.txt{min-height:70px;resize:vertical}
+.f select:focus,.txt:focus{border-color:var(--accent);background:transparent}
+.f select option{background:var(--card);color:var(--tx)}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{flex:1;min-width:max-content;padding:5px 8px;border-radius:7px;font-size:12px;font-weight:550;color:var(--sub);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:12.5px;cursor:pointer;user-select:none;grid-column:1/-1}
+.chk input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+/* ---------- DASAR: kotak hasil ---------- */
+.res{margin-top:12px;border-radius:14px;background:var(--res);border:1px solid var(--res-b);padding:12px}
+.res h3{margin:0 0 8px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--res-t);display:flex;justify-content:space-between;gap:8px}
+.big{font-size:26px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.big small{font-size:13px;font-weight:600;color:var(--sub);margin-left:3px}
+.r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--res-b)}.r:first-child{border-top:0;padding-top:2px}
+.r .rn{flex:1;min-width:0}.r .rn b{display:block;font-size:12.5px;font-weight:600;word-break:break-word}.r .rn small{display:block;font-size:11px;color:var(--sub)}
+.r .rq{text-align:right;flex:none;font-variant-numeric:tabular-nums}.r .rq b{font-size:17px;font-weight:700}.r .rq span{font-size:11.5px;color:var(--sub);margin-left:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{font-size:11px;padding:4px 8px;border-radius:999px;background:var(--fill);color:var(--sub)}.chip b{color:var(--tx);font-weight:600}
+.warn{margin-top:8px;font-size:11.5px;color:var(--warn)}
+.empty{color:var(--sub);font-size:12px;padding:6px 0}
+/* ---------- DASAR: daftar item ---------- */
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}.list .it:first-child{border-top:0}
+.it .itx{flex:1;min-width:0}.it .itx b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .itx small{display:block;font-size:11px;color:var(--mute)}
+/* ---------- DASAR: lembar konfirmasi (pengganti confirm/prompt) ---------- */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .2s}
+.sheet .box{width:100%;max-width:420px;margin:10px;border-radius:16px;background:var(--card);padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.sheet h4{margin:0 0 10px;font-size:14px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(20px);opacity:0}}
+.view{animation:vin .28s cubic-bezier(.2,.8,.2,1)}@keyframes vin{from{opacity:0;transform:translateX(10px)}}
+.foot{margin-top:16px;text-align:center;color:var(--mute);font-size:10.5px;line-height:1.5}
+/* ---------- DASAR: responsif (ikuti lebar panel) ---------- */
+@media (max-width:340px){body{padding:0 10px 14px}.top{margin:0 -10px;padding-left:10px;padding-right:10px}.cats{grid-template-columns:1fr}.big{font-size:22px}}
+@media (min-width:560px){.cats{grid-template-columns:repeat(3,1fr)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.layout .res{margin-top:0;position:sticky;top:56px}}
+@media (min-width:860px){.cats{grid-template-columns:repeat(4,1fr)}}
+
+/* ================================================================
+   KHUSUS ALAT — Penampil Dokumen
+   ================================================================ */
+html,body{height:100%;overflow:hidden}
+body{padding:0}
+#app{height:100vh}
+.vw{display:flex;flex-direction:column;height:100%;min-height:0}
+.vw .top{position:relative;flex:none;margin:0;padding:8px 12px;gap:8px}
+.vw .top h1{font-size:16px;display:flex;align-items:center;gap:8px;flex:none}
+.vw .top h1 svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.vw .top .sp{flex:1}
+.vw .top .pill{padding:7px 14px}
+.ib.on{background:var(--fill2);color:var(--accent)}
+.dtabs{flex:none;display:flex;gap:4px;padding:0 10px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.dtabs:empty{display:none}
+.dt{flex:none;display:flex;align-items:center;gap:7px;max-width:220px;padding:8px 8px 8px 10px;border-radius:10px 10px 0 0;font-size:12px;font-weight:600;color:var(--sub);border-bottom:2px solid transparent;cursor:pointer}
+.dt:hover{background:var(--fill)}
+.dt.on{color:var(--tx);border-bottom-color:var(--accent)}
+.dt b{font-size:9px;letter-spacing:.4px;text-transform:uppercase;padding:2px 6px;border-radius:5px;color:#fff;flex:none}
+.dt span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt i{font-style:normal;flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:var(--mute);font-size:14px;line-height:1}
+.dt i:hover{background:var(--fill2);color:var(--tx)}
+.t-pdf{background:#ff453a}.t-xls{background:#30b455}.t-doc{background:#0a84ff}.t-ppt{background:#f0870a}
+.tb{flex:none;display:flex;align-items:center;gap:6px;padding:6px 12px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--card)}
+.tb:empty{display:none}
+.tb .sep{flex:1;min-width:6px}
+.tb .pill{padding:6px 12px;font-size:12px;flex:none}
+.tb .ib{flex:none;width:30px;height:30px}
+.tb .lbl{font-size:12px;color:var(--sub);white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+.tb input[type=text],.tb input[type=search]{flex:none;width:130px;border:1px solid transparent;background:var(--fill);border-radius:999px;padding:6px 12px;outline:0;font-size:12px}
+.tb input:focus{border-color:var(--accent);background:transparent}
+.tb input.pg{width:46px;text-align:center;padding:6px 4px;border-radius:8px}
+.stg{flex:1;min-height:0;position:relative;overflow:auto;background-image:radial-gradient(var(--fill2) 1px,transparent 1px);background-size:18px 18px}
+.stg.flat{background-image:none}
+/* kosong */
+.empty{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 24px;gap:16px}
+.drop{width:100%;max-width:560px;border:2px dashed var(--line);border-radius:20px;padding:30px 20px;text-align:center;cursor:pointer;background:var(--card);transition:border-color .2s,background .2s,transform .2s}
+.drop:hover,.drop.over{border-color:var(--accent);background:rgba(10,132,255,.06)}
+.drop .big2{width:58px;height:58px;border-radius:18px;margin:0 auto 14px;display:grid;place-items:center;background:rgba(10,132,255,.12);color:var(--accent)}
+.drop .big2 svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.drop h2{margin:0 0 6px;font-size:18px}
+.drop p{margin:0 0 14px;color:var(--sub);font-size:12.5px;line-height:1.5}
+.fmts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:16px}
+.fmts span{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;color:#fff}
+.demos{width:100%;max-width:560px}
+.demos .grp{text-align:center;margin:0 0 8px}
+.dg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dm{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:center;min-width:0;transition:transform .15s,border-color .15s}
+.dm:hover{border-color:rgba(10,132,255,.4)}.dm:active{transform:scale(.97)}
+.dm b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dm small{font-size:10.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dm .fi{width:36px;height:42px;border-radius:7px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:10px;letter-spacing:.3px}
+.busy{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:rgba(0,0,0,.18);backdrop-filter:none}
+.busy div{padding:14px 20px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:13px;font-weight:600;display:flex;gap:10px;align-items:center}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--fill2);border-top-color:var(--accent);animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.over-hint{position:absolute;inset:8px;z-index:9;border:3px dashed var(--accent);border-radius:18px;background:rgba(10,132,255,.12);display:none;place-items:center;font-weight:700;color:var(--accent);pointer-events:none}
+.stg.dragging .over-hint{display:grid}
+/* PDF */
+.pgs{display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 10px 30px;min-width:min-content}
+.pg{position:relative;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.28);border-radius:2px;flex:none;overflow:hidden}
+.pg canvas{display:block;width:100%;height:100%}
+.pg .pn{position:absolute;right:8px;bottom:6px;font-size:10px;color:#888;background:rgba(255,255,255,.8);padding:1px 6px;border-radius:6px}
+.pg.load::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;border:2px solid #ddd;border-top-color:#0a84ff;animation:sp .7s linear infinite}
+/* Excel */
+.xwrap{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--card)}
+.fxb{flex:none;display:flex;gap:8px;align-items:center;padding:5px 12px;border-bottom:1px solid var(--line);font-size:12px;min-height:30px}
+.fxb b{flex:none;color:var(--accent);min-width:34px}
+.fxb span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sub)}
+.xs{flex:1;min-height:0;overflow:auto;position:relative}
+.xs table{border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12.5px}
+.xs th,.xs td{height:30px;padding:0 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--card);cursor:cell}
+.xs thead th{position:sticky;top:0;z-index:2;background:var(--fill);font-weight:700;color:var(--tx);text-align:left}
+.xs thead th.rn,.xs td.rn{position:sticky;left:0;z-index:1;width:56px;text-align:center;color:var(--mute);background:var(--fill);font-size:11px}
+.xs thead th.rn{z-index:3}
+.xs td.num{text-align:right;font-variant-numeric:tabular-nums}
+.xs td.sel{outline:2px solid var(--accent);outline-offset:-2px}
+.xs tr:hover td:not(.rn){background:var(--fill)}
+.sht{flex:none;display:flex;gap:4px;padding:6px 10px;overflow-x:auto;border-top:1px solid var(--line);background:var(--card)}
+.sht button{flex:none;padding:5px 12px;border-radius:8px;font-size:12px;font-weight:600;color:var(--sub);background:var(--fill)}
+.sht button.on{background:rgba(48,180,85,.18);color:#1f8a3c}
+html[data-mode="dark"] .sht button.on{color:#5fd47a}
+/* Word */
+.dpage{max-width:820px;margin:14px auto 30px;background:#fff;color:#1d1d1f;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.28);padding:46px 52px;font:calc(15px*var(--z,1))/1.7 "Segoe UI",system-ui,sans-serif;word-break:break-word;min-height:300px}
+.dpage h1{font-size:1.9em;margin:.7em 0 .4em;line-height:1.25}.dpage h2{font-size:1.5em;margin:.9em 0 .4em}.dpage h3{font-size:1.2em;margin:.9em 0 .4em}
+.dpage p{margin:0 0 .8em}.dpage ul,.dpage ol{padding-left:1.6em;margin:0 0 .8em}
+.dpage table{border-collapse:collapse;width:100%;margin:.8em 0;font-size:.92em;display:block;overflow-x:auto}
+.dpage th,.dpage td{border:1px solid #d4d4d8;padding:.4em .7em;text-align:left;vertical-align:top}
+.dpage th{background:#f4f4f5}
+.dpage img{max-width:100%;height:auto}
+.dpage blockquote{border-left:4px solid #0a84ff;margin:1em 0;padding-left:1em;color:#52525b;font-style:italic}
+.dpage mark{background:#ffe066;color:#000;border-radius:2px}.dpage mark.cur{background:#ff9f0a}
+.dpage .lnk{color:#0a62c9;text-decoration:underline}
+@media (max-width:640px){.dpage{margin:0;border-radius:0;padding:22px 18px;box-shadow:none}}
+/* PowerPoint */
+.pw2{display:flex;height:100%;min-height:0}
+.thm{flex:none;width:156px;overflow-y:auto;padding:10px;border-right:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:8px}
+.th1{position:relative;border-radius:6px;border:2px solid transparent;overflow:hidden;cursor:pointer;flex:none;background:#fff}
+.th1.on{border-color:var(--accent)}
+.th1 .no{position:absolute;left:4px;bottom:3px;font-size:9px;background:rgba(0,0,0,.55);color:#fff;padding:0 5px;border-radius:5px;z-index:2}
+.slw{position:relative;overflow:hidden;background:#fff;flex:none}
+.sl{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;font-family:"Segoe UI",Calibri,system-ui,sans-serif}
+.sl .sh{position:absolute;box-sizing:border-box;overflow:hidden}
+.sl .tx{width:100%;display:flex;flex-direction:column;box-sizing:border-box}
+.sl p{margin:0;word-break:break-word}
+.sl table{border-collapse:collapse;width:100%;height:100%;table-layout:fixed}
+.sl td{border:1px solid #bbb;padding:3px 6px;vertical-align:top}
+.main2{flex:1;min-width:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:14px}
+.main2 .slw{box-shadow:0 10px 36px rgba(0,0,0,.35);border-radius:3px}
+.allg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;padding:14px;align-content:start}
+.allg .slw{box-shadow:0 4px 14px rgba(0,0,0,.25);border-radius:3px;cursor:pointer}
+.stg.pres{background:#000}
+@media (max-width:760px){.thm{display:none}}
+.fail{max-width:420px;margin:60px auto;padding:20px;text-align:center;color:var(--sub);font-size:13px;line-height:1.5}
+.fail b{display:block;color:var(--tx);font-size:15px;margin-bottom:6px}
+@media (max-width:520px){.dg{grid-template-columns:1fr}.dm{flex-direction:row;text-align:left;padding:10px 12px}.dm div{min-width:0}.vw .top h1 span{display:none}.tb input[type=text],.tb input[type=search]{width:100px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+  /* ================================================================
+     DASAR: jembatan ke DeckCraft (window.SBX).
+     Saat dibuka langsung di browser untuk uji coba, dipakai cadangan
+     localStorage supaya alat tetap jalan.
+     ================================================================ */
+  const api = window.SBX || {
+    get: async (k) => { try { return JSON.parse(localStorage.getItem("dev:" + k)); } catch (_) { return null; } },
+    set: async (k, v) => localStorage.setItem("dev:" + k, JSON.stringify(v)),
+    toast: async (t) => console.log("[toast]", t),
+    copy: async (t) => navigator.clipboard && navigator.clipboard.writeText(t),
+    pdf: async (doc) => { console.log("[pdf]", doc); return "Laporan.pdf"; },
+    full: async () => { const r = document.documentElement; if (document.fullscreenElement) await document.exitFullscreen(); else await r.requestFullscreen(); return true; },
+    open: async () => {}, reveal: async () => {}, info: async () => ({ version: "dev" }), onTheme: () => {},
+  };
+  if (!window.SBX && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.mode = "dark";
+  if (!document.documentElement.dataset.mode) document.documentElement.dataset.mode = "light";
+
+  /* ---------- DASAR: bantuan ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const fmt = (n, d = 2) => Number(n || 0).toLocaleString("id-ID", { maximumFractionDigits: d });
+  const app = $("#app");
+  function sheet(title, body, okLabel, onOk) {
+    const s = document.createElement("div");
+    s.className = "sheet";
+    s.innerHTML = `<div class="box"><h4>${esc(title)}</h4>${body}<div class="acts" style="margin-bottom:0"><button class="pill" data-x="no">${okLabel ? "Batal" : "Tutup"}</button>${okLabel ? `<button class="pill pri" data-x="ok">${esc(okLabel)}</button>` : ""}</div></div>`;
+    document.body.append(s);
+    s.addEventListener("click", (e) => {
+      if (e.target === s || e.target.dataset.x === "no") s.remove();
+      if (e.target.dataset.x === "ok") (onOk && onOk(), s.remove());
+    });
+    return s;
+  }
+
+  /* ================= ISI ALAT: Penampil Dokumen ================= */
+  const VERSION = "1.0.0";
+  const ICO = (p) => `<svg viewBox="0 0 24 24">${p}</svg>`;
+  const I = {
+    doc: '<path d="M7 3.5h7l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4.5M8.5 12.5h7M8.5 16h5"/>',
+    up: '<path d="M7 16a4 4 0 0 1-.9-7.9A5 5 0 0 1 15.9 6 5 5 0 0 1 17 15.9M12 20v-9M8.5 14.5L12 11l3.5 3.5"/>',
+    full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+  };
+  const TYPES = { pdf: ["PDF", "t-pdf"], xls: ["XLS", "t-xls"], doc: ["DOC", "t-doc"], ppt: ["PPT", "t-ppt"] };
+  const MAX_MB = 200;
+
+  /* ---- muat pustaka hanya saat dibutuhkan (tersimpan di aset/) ---- */
+  const libP = {};
+  async function inject(file) {
+    const r = await fetch("aset/" + file);
+    const code = await r.text();
+    const s = document.createElement("script");
+    s.textContent = code;
+    document.head.append(s);
+  }
+  function lib(name) {
+    if (libP[name]) return libP[name];
+    libP[name] = (async () => {
+      if (name === "pdf") {
+        await inject("pdf.min.js");
+        await inject("pdf.worker.min.js");
+        window.pdfjsWorker = window.pdfjsWorker || window["pdfjs-dist/build/pdf.worker"];
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "pdf.worker.min.js";
+      } else if (name === "xlsx") await inject("xlsx.full.min.js");
+      else if (name === "docx") await inject("mammoth.browser.min.js");
+      else if (name === "pptx") await inject("jszip.min.js");
+    })().catch((e) => { delete libP[name]; throw e; });
+    return libP[name];
+  }
+  const tick = () => new Promise((r) => setTimeout(r, 16));
+
+  /* ---- keadaan ---- */
+  const S = { docs: [], active: null, next: 1, busy: "" };
+  const active = () => S.docs.find((d) => d.id === S.active) || null;
+  let cleanup = null; // pembersih tampilan aktif (observer, dll.)
+
+  function build() {
+    app.innerHTML = `<div class="vw" id="vw">
+      <div class="top"><h1>${ICO(I.doc)}<span>Penampil Dokumen</span></h1><span class="sp"></span>
+        <button class="ib" id="b-full" title="Layar penuh">${ICO(I.full)}</button>
+        <button class="pill pri" id="b-open">${ICO(I.plus).replace("<svg", '<svg style="width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round"')}Buka</button></div>
+      <div class="dtabs" id="dt"></div><div class="tb" id="tb"></div>
+      <div class="stg" id="stg"></div>
+      <input type="file" id="fi" multiple accept=".pdf,.xlsx,.xlsm,.xls,.csv,.docx,.pptx" style="display:none"></div>`;
+    $("#b-open").onclick = () => $("#fi").click();
+    $("#b-full").onclick = async () => { try { await api.full(); } catch (e) { api.toast("Layar penuh tidak tersedia"); } };
+    $("#fi").onchange = (e) => { const f = [...e.target.files]; e.target.value = ""; handleFiles(f); };
+    const stg = $("#stg");
+    let dc = 0;
+    stg.addEventListener("dragenter", (e) => { e.preventDefault(); dc++; stg.classList.add("dragging"); });
+    stg.addEventListener("dragleave", (e) => { e.preventDefault(); if (--dc <= 0) { dc = 0; stg.classList.remove("dragging"); } });
+    stg.addEventListener("dragover", (e) => e.preventDefault());
+    stg.addEventListener("drop", (e) => { e.preventDefault(); dc = 0; stg.classList.remove("dragging"); if (e.dataTransfer && e.dataTransfer.files.length) handleFiles([...e.dataTransfer.files]); });
+    addEventListener("dragover", (e) => e.preventDefault()); addEventListener("drop", (e) => e.preventDefault());
+    $("#dt").addEventListener("click", (e) => {
+      const x = e.target.closest("[data-close]");
+      if (x) { e.stopPropagation(); return closeDoc(+x.dataset.close); }
+      const t = e.target.closest("[data-id]");
+      if (t) { S.active = +t.dataset.id; render(); }
+    });
+    api.info().then((i) => { if (i && (i.mobile || i.platform === "hp")) $("#b-full").style.display = "none"; }).catch(() => {});
+  }
+
+  /* ---- membuka berkas ---- */
+  const extOf = (n) => (String(n).split(".").pop() || "").toLowerCase();
+  async function handleFiles(files) {
+    for (const f of files) {
+      const ext = extOf(f.name);
+      if (f.size > MAX_MB * 1048576) { api.toast(`${f.name} terlalu besar (maks ${MAX_MB} MB)`); continue; }
+      setBusy("Membuka " + f.name + "…");
+      await tick();
+      try {
+        let d;
+        if (ext === "pdf") d = await loadPdf(f);
+        else if (["xlsx", "xlsm", "xls", "csv"].includes(ext)) d = await loadSheet(f, ext);
+        else if (ext === "docx") d = await loadDocx(f);
+        else if (ext === "pptx") d = await loadPptx(f);
+        else { api.toast(`Format .${ext} belum didukung`); d = null; }
+        if (d) addDoc(d);
+      } catch (e) {
+        console.error(e);
+        api.toast(`Gagal membuka ${f.name}: ${e.message || e}`);
+      }
+      setBusy("");
+    }
+  }
+  function setBusy(msg) {
+    S.busy = msg;
+    const stg = $("#stg"); if (!stg) return;
+    let b = $(".busy", stg);
+    if (!msg) return b && b.remove();
+    if (!b) { b = document.createElement("div"); b.className = "busy"; stg.append(b); }
+    b.innerHTML = `<div><span class="spin"></span>${esc(msg)}</div>`;
+  }
+  function addDoc(d) { d.id = S.next++; S.docs.push(d); S.active = d.id; render(); }
+  function closeDoc(id) {
+    const i = S.docs.findIndex((d) => d.id === id);
+    if (i < 0) return;
+    const d = S.docs[i];
+    if (S.active === id && cleanup) { cleanup(); cleanup = null; }
+    try { d.pdf && d.pdf.destroy(); } catch (_) {}
+    S.docs.splice(i, 1);
+    if (S.active === id) S.active = S.docs.length ? S.docs[Math.max(0, i - 1)].id : null;
+    render();
+  }
+
+  function render() {
+    if (cleanup) { cleanup(); cleanup = null; }
+    const d = active();
+    const dt = $("#dt"), tb = $("#tb"), stg = $("#stg");
+    dt.innerHTML = S.docs.map((x) => `<div class="dt${x.id === S.active ? " on" : ""}" data-id="${x.id}" title="${esc(x.name)}"><b class="${TYPES[x.type][1]}">${TYPES[x.type][0]}</b><span>${esc(x.name)}</span><i data-close="${x.id}" title="Tutup">×</i></div>`).join("");
+    tb.innerHTML = ""; stg.className = "stg"; stg.innerHTML = '<div class="over-hint">Lepaskan berkas untuk membuka</div>';
+    if (!d) return renderEmpty(stg);
+    try { VIEW[d.type](d, tb, stg); } catch (e) { console.error(e); stg.insertAdjacentHTML("beforeend", `<div class="fail"><b>Tidak bisa menampilkan berkas ini</b>${esc(e.message || e)}</div>`); }
+  }
+
+  function renderEmpty(stg) {
+    stg.insertAdjacentHTML("beforeend", `<div class="empty"><div class="drop" id="dz"><div class="big2">${ICO(I.up)}</div>
+      <h2>Seret dan lepas dokumen ke sini</h2><p>Atau ketuk untuk memilih satu atau beberapa berkas sekaligus. Semua diproses di perangkat Anda, tidak ada yang diunggah.</p>
+      <div class="fmts"><span class="t-pdf">PDF</span><span class="t-xls">XLSX · XLS · CSV</span><span class="t-doc">DOCX</span><span class="t-ppt">PPTX</span></div>
+      <button class="pill pri" id="dz-pick">Pilih berkas</button></div>
+      <div class="demos"><div class="grp">Atau coba contoh</div><div class="dg">
+        <button class="dm" data-demo="xls"><span class="fi t-xls">XLS</span><div><b>Tabel Excel</b><small>Rekap proyek</small></div></button>
+        <button class="dm" data-demo="doc"><span class="fi t-doc">DOC</span><div><b>Dokumen Word</b><small>Laporan survei</small></div></button>
+        <button class="dm" data-demo="ppt"><span class="fi t-ppt">PPT</span><div><b>Presentasi</b><small>Empat slide</small></div></button></div></div></div>`);
+    $("#dz").onclick = () => $("#fi").click();
+    $("#dz-pick").onclick = (e) => { e.stopPropagation(); $("#fi").click(); };
+    $$("[data-demo]", stg).forEach((b) => (b.onclick = async () => { setBusy("Menyiapkan contoh…"); try { addDoc(await demo(b.dataset.demo)); } finally { setBusy(""); } }));
+  }
+
+  /* ================= PDF ================= */
+  async function loadPdf(f) {
+    await lib("pdf");
+    const buf = new Uint8Array(await f.arrayBuffer());
+    const pdf = await pdfjsLib.getDocument({ data: buf, isEvalSupported: false, useWorkerFetch: false, verbosity: 0 }).promise;
+    const p1 = await pdf.getPage(1), vp = p1.getViewport({ scale: 1 });
+    return { type: "pdf", name: f.name, size: f.size, pdf, n: pdf.numPages, base: [vp.width, vp.height], zoom: 0, page: 1, text: [] };
+  }
+  const DPR = () => Math.min(window.devicePixelRatio || 1, 2);
+  function viewPdf(d, tb, stg) {
+    stg.classList.add("flat");
+    const fitScale = () => Math.max(0.35, Math.min(1.6, (stg.clientWidth - 24) / d.base[0]));
+    const sc = () => d.zoom || fitScale();
+    tb.innerHTML = `<button class="ib" data-a="prev" title="Halaman sebelumnya">‹</button><input class="pg" id="pgi" type="text" inputmode="numeric" value="${d.page}"><span class="lbl">/ ${d.n}</span><button class="ib" data-a="next" title="Halaman berikutnya">›</button>
+      <span class="sep"></span><button class="ib" data-a="zo" title="Perkecil">−</button><span class="lbl" id="zl"></span><button class="ib" data-a="zi" title="Perbesar">+</button><button class="pill" data-a="fit">Pas lebar</button><button class="pill" data-a="find">Cari</button>`;
+    const box = document.createElement("div"); box.className = "pgs"; stg.append(box);
+    const pgs = [], dims = new Array(d.n).fill(null), rendered = new Set(), tasks = new Map(), want = new Set();
+    let gen = 0, running = false, dead = false;
+    const dimOf = (i) => dims[i] || d.base;
+    function layout() {
+      const s = sc();
+      pgs.forEach((el, i) => { const [w, h] = dimOf(i); el.style.width = Math.round(w * s) + "px"; el.style.height = Math.round(h * s) + "px"; });
+      $("#zl").textContent = Math.round(s * 100) + "%";
+    }
+    for (let i = 0; i < d.n; i++) { const el = document.createElement("div"); el.className = "pg load"; el.dataset.i = i; el.innerHTML = `<span class="pn">${i + 1}</span>`; pgs.push(el); box.append(el); }
+    layout();
+    function free(i) {
+      const t = tasks.get(i); if (t) { try { t.cancel(); } catch (_) {} tasks.delete(i); }
+      const c = pgs[i].querySelector("canvas"); if (c) { c.width = c.height = 0; c.remove(); }
+      rendered.delete(i); pgs[i].classList.add("load");
+    }
+    async function draw(i) {
+      const myGen = gen, s = sc();
+      const page = await d.pdf.getPage(i + 1);
+      if (dead || myGen !== gen) return;
+      const vp0 = page.getViewport({ scale: 1 });
+      if (!dims[i] || dims[i][0] !== vp0.width) { dims[i] = [vp0.width, vp0.height]; const el = pgs[i]; el.style.width = Math.round(vp0.width * s) + "px"; el.style.height = Math.round(vp0.height * s) + "px"; }
+      const vp = page.getViewport({ scale: s });
+      let k = DPR();
+      const px = vp.width * vp.height * k * k;
+      if (px > 9e6) k = Math.sqrt(9e6 / (vp.width * vp.height));
+      const c = document.createElement("canvas"); c.width = Math.floor(vp.width * k); c.height = Math.floor(vp.height * k);
+      const task = page.render({ canvasContext: c.getContext("2d"), viewport: page.getViewport({ scale: s * k }) });
+      tasks.set(i, task);
+      try { await task.promise; } catch (_) { return; }
+      tasks.delete(i);
+      if (dead || myGen !== gen || !want.has(i)) return;
+      pgs[i].querySelector("canvas")?.remove(); pgs[i].prepend(c); pgs[i].classList.remove("load"); rendered.add(i);
+    }
+    async function pump() {
+      if (running) return; running = true;
+      while (!dead) {
+        const cur = d.page - 1;
+        const todo = [...want].filter((i) => !rendered.has(i)).sort((a, b) => Math.abs(a - cur) - Math.abs(b - cur));
+        if (!todo.length) break;
+        await draw(todo[0]);
+        if (!rendered.has(todo[0])) want.delete(todo[0]) || 0;
+        await tick();
+      }
+      running = false;
+    }
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { const i = +e.target.dataset.i; if (e.isIntersecting) want.add(i); else { want.delete(i); free(i); } });
+      pump();
+    }, { root: stg, rootMargin: "800px 0px" });
+    pgs.forEach((el) => io.observe(el));
+    const curPage = () => {
+      const mid = stg.scrollTop + stg.clientHeight * 0.35;
+      let lo = 0, hi = d.n - 1;
+      while (lo < hi) { const m = (lo + hi + 1) >> 1; if (pgs[m].offsetTop <= mid) lo = m; else hi = m - 1; }
+      return lo + 1;
+    };
+    let raf = 0;
+    stg.addEventListener("scroll", () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const p = curPage(); if (p !== d.page) { d.page = p; const el = $("#pgi"); if (el && document.activeElement !== el) el.value = p; } }); }, { passive: true });
+    const go = (p) => { p = Math.max(1, Math.min(d.n, p)); d.page = p; $("#pgi").value = p; stg.scrollTo({ top: pgs[p - 1].offsetTop - 8 }); };
+    const rezoom = (z) => {
+      const keep = d.page; d.zoom = z; gen++; want.forEach((i) => free(i)); rendered.clear(); want.clear(); layout();
+      stg.scrollTo({ top: pgs[keep - 1].offsetTop - 8 }); setTimeout(() => { io.disconnect(); pgs.forEach((el) => io.observe(el)); }, 30);
+    };
+    tb.addEventListener("click", (e) => {
+      const a = e.target.closest("[data-a]"); if (!a) return;
+      const v = a.dataset.a, s = sc();
+      if (v === "prev") go(d.page - 1); else if (v === "next") go(d.page + 1);
+      else if (v === "zi") rezoom(Math.min(3, s * 1.2)); else if (v === "zo") rezoom(Math.max(0.35, s / 1.2));
+      else if (v === "fit") rezoom(0); else if (v === "find") pdfFind(d, go);
+    });
+    $("#pgi").addEventListener("keydown", (e) => { if (e.key === "Enter") go(parseInt(e.target.value, 10) || 1); });
+    let rt; const onR = () => { clearTimeout(rt); rt = setTimeout(() => { if (!d.zoom && !dead) rezoom(0); }, 250); };
+    addEventListener("resize", onR);
+    cleanup = () => { dead = true; io.disconnect(); removeEventListener("resize", onR); tasks.forEach((t) => { try { t.cancel(); } catch (_) {} }); };
+    setTimeout(() => { if (d.page > 1) go(d.page); }, 20);
+  }
+  async function pdfFind(d, go) {
+    const sh = sheet("Cari di PDF", `<input class="txt" id="pq" placeholder="Kata yang dicari…" style="margin-bottom:10px"><div id="pr" class="list card" style="max-height:44vh;overflow:auto"><div class="empty" style="padding:12px">Ketik kata lalu tekan Enter.</div></div>`, "");
+    const inp = $("#pq", sh); inp.focus();
+    let token = 0;
+    inp.addEventListener("keydown", async (e) => {
+      if (e.key !== "Enter") return;
+      const q = inp.value.trim().toLowerCase(); if (!q) return;
+      const my = ++token, out = $("#pr", sh); let hits = 0, html = "";
+      out.innerHTML = '<div class="empty" style="padding:12px"><span class="spin" style="display:inline-block;vertical-align:middle;margin-right:8px"></span><span id="pp">Mencari…</span></div>';
+      for (let i = 0; i < d.n && hits < 150; i++) {
+        if (my !== token) return;
+        if (d.text[i] == null) { const p = await d.pdf.getPage(i + 1); const c = await p.getTextContent(); d.text[i] = c.items.map((t) => t.str).join(" ").replace(/\s+/g, " "); }
+        const t = d.text[i], low = t.toLowerCase(); let at = low.indexOf(q), per = 0;
+        while (at >= 0 && per < 3 && hits < 150) { hits++; per++; html += `<div class="it" data-go="${i + 1}" style="cursor:pointer"><div class="itx"><b>Halaman ${i + 1}</b><small>${esc(t.slice(Math.max(0, at - 30), at + q.length + 50))}</small></div></div>`; at = low.indexOf(q, at + q.length); }
+        if (i % 8 === 0) { const pp = $("#pp", sh); if (pp) pp.textContent = `Mencari… halaman ${i + 1} dari ${d.n}`; await tick(); }
+      }
+      if (my !== token) return;
+      out.innerHTML = html || '<div class="empty" style="padding:12px">Tidak ditemukan. PDF hasil pindai (gambar) tidak punya teks yang bisa dicari.</div>';
+    });
+    sh.addEventListener("click", (e) => { const g = e.target.closest("[data-go]"); if (g) { sh.remove(); go(+g.dataset.go); } });
+  }
+
+  /* ================= Excel / CSV ================= */
+  async function loadSheet(f, ext) {
+    await lib("xlsx");
+    await tick();
+    let wb;
+    if (ext === "csv") wb = XLSX.read(new TextDecoder("utf-8").decode(await f.arrayBuffer()), { type: "string" });
+    else wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: "array", cellDates: true });
+    if (!wb.SheetNames.length) throw new Error("Berkas tidak berisi sheet");
+    return { type: "xls", name: f.name, size: f.size, wb, names: wb.SheetNames, sheet: wb.SheetNames[0], cache: {}, q: "", hdr: true, sel: null };
+  }
+  function rowsOf(d, name) {
+    if (!d.cache[name]) {
+      if (d.wb) d.cache[name] = XLSX.utils.sheet_to_json(d.wb.Sheets[name], { header: 1, raw: false, defval: "", blankrows: false });
+    }
+    return d.cache[name];
+  }
+  const colName = (i) => { let s = ""; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = ((i - m) / 26) | 0; } return s; };
+  const isNum = (s) => /^[-+(]?[\d.,\s]+[)%]?$/.test(s) && /\d/.test(s);
+  function viewXls(d, tb, stg) {
+    stg.classList.add("flat");
+    stg.innerHTML += `<div class="xwrap"><div class="fxb"><b id="fa">—</b><span id="fv">Ketuk sel untuk melihat isinya</span></div><div class="xs" id="xs"></div><div class="sht" id="sht"></div></div>`;
+    const RH = 30, OV = 14;
+    let rows, idx, cols, widths, start = -1, end = -1;
+    tb.innerHTML = `<input type="search" id="xq" placeholder="Cari baris…" value="${esc(d.q)}"><span class="lbl" id="xc"></span><span class="sep"></span><button class="pill" id="xh">${d.hdr ? "Judul: baris 1" : "Judul: A, B, C"}</button><button class="pill" id="xcp">Salin</button>`;
+    $("#sht").innerHTML = d.names.map((n) => `<button data-s="${esc(n)}" class="${n === d.sheet ? "on" : ""}">${esc(n)}</button>`).join("");
+    function load() {
+      rows = rowsOf(d, d.sheet) || [];
+      cols = 1; for (let i = 0; i < Math.min(rows.length, 2000); i++) cols = Math.max(cols, rows[i].length);
+      widths = new Array(cols).fill(0);
+      for (let i = 0; i < Math.min(rows.length, 300); i++) for (let c = 0; c < cols; c++) { const v = rows[i][c]; if (v != null) widths[c] = Math.max(widths[c], String(v).length); }
+      widths = widths.map((w) => Math.round(Math.max(8, Math.min(38, w)) * 7.6 + 28));
+      filter(); $("#xs").scrollTop = 0;
+    }
+    function filter() {
+      const first = d.hdr ? 1 : 0, q = d.q.trim().toLowerCase();
+      idx = [];
+      for (let i = first; i < rows.length; i++) {
+        if (!q) { idx.push(i); continue; }
+        const r = rows[i]; for (let c = 0; c < r.length; c++) if (String(r[c]).toLowerCase().includes(q)) { idx.push(i); break; }
+      }
+      $("#xc").textContent = `${fmt(idx.length, 0)} baris · ${cols} kolom`;
+      start = end = -1; paint();
+    }
+    function paint() {
+      const xs = $("#xs"), vh = xs.clientHeight, top = xs.scrollTop;
+      const a = Math.max(0, Math.floor(top / RH) - OV), b = Math.min(idx.length, Math.ceil((top + vh) / RH) + OV);
+      if (a === start && b === end) return; start = a; end = b;
+      const tw = 56 + widths.reduce((x, y) => x + y, 0);
+      const head = d.hdr ? rows[0] || [] : null;
+      let h = `<div style="height:${a * RH}px"></div><table style="width:${tw}px"><colgroup><col style="width:56px">${widths.map((w) => `<col style="width:${w}px">`).join("")}</colgroup><thead><tr><th class="rn">#</th>`;
+      for (let c = 0; c < cols; c++) h += `<th title="${esc(head ? head[c] ?? "" : "")}">${esc(head ? head[c] ?? colName(c) : colName(c))}</th>`;
+      h += "</tr></thead><tbody>";
+      for (let k = a; k < b; k++) {
+        const r = idx[k], row = rows[r]; h += `<tr><td class="rn">${r + 1}</td>`;
+        for (let c = 0; c < cols; c++) { const v = row[c] == null ? "" : String(row[c]); h += `<td data-r="${r}" data-c="${c}" class="${isNum(v) ? "num" : ""}${d.sel && d.sel[0] === r && d.sel[1] === c ? " sel" : ""}">${esc(v)}</td>`; }
+        h += "</tr>";
+      }
+      h += `</tbody></table><div style="height:${(idx.length - b) * RH}px"></div>`;
+      xs.innerHTML = h;
+    }
+    const xs = $("#xs"); let raf = 0;
+    xs.addEventListener("scroll", () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; paint(); }); }, { passive: true });
+    xs.addEventListener("click", (e) => {
+      const td = e.target.closest("td[data-r]"); if (!td) return;
+      const r = +td.dataset.r, c = +td.dataset.c; d.sel = [r, c];
+      $$("td.sel", xs).forEach((x) => x.classList.remove("sel")); td.classList.add("sel");
+      $("#fa").textContent = colName(c) + (r + 1); $("#fv").textContent = String(rows[r][c] ?? "") || "(kosong)";
+    });
+    $("#sht").addEventListener("click", (e) => { const b = e.target.closest("[data-s]"); if (!b) return; d.sheet = b.dataset.s; d.sel = null; $$("#sht button").forEach((x) => x.classList.toggle("on", x === b)); load(); });
+    let qt; $("#xq").addEventListener("input", (e) => { d.q = e.target.value; clearTimeout(qt); qt = setTimeout(filter, 220); });
+    $("#xh").onclick = () => { d.hdr = !d.hdr; $("#xh").textContent = d.hdr ? "Judul: baris 1" : "Judul: A, B, C"; filter(); };
+    $("#xcp").onclick = async () => {
+      const out = []; if (d.hdr && rows[0]) out.push(rows[0].join("\t"));
+      for (let k = 0; k < Math.min(idx.length, 5000); k++) out.push(rows[idx[k]].join("\t"));
+      await api.copy(out.join("\n")); api.toast(idx.length > 5000 ? "5.000 baris pertama disalin" : "Tabel disalin");
+    };
+    const onR = () => { start = end = -1; paint(); }; addEventListener("resize", onR);
+    cleanup = () => removeEventListener("resize", onR);
+    load();
+  }
+
+  /* ================= Word ================= */
+  function cleanHtml(html) {
+    const doc = new DOMParser().parseFromString("<body>" + html + "</body>", "text/html");
+    $$("script,style,iframe,object,embed,link,meta,form,input,button", doc).forEach((n) => n.remove());
+    $$("*", doc.body).forEach((n) => {
+      [...n.attributes].forEach((a) => { const k = a.name.toLowerCase(); if (k.startsWith("on") || k === "style" || k === "class" || (k === "src" && !/^data:image\//i.test(a.value)) || k === "srcset") n.removeAttribute(a.name); });
+      if (n.tagName === "A") { const s = document.createElement("span"); s.className = "lnk"; s.innerHTML = n.innerHTML; n.replaceWith(s); }
+    });
+    return doc.body.innerHTML;
+  }
+  async function loadDocx(f) {
+    await lib("docx");
+    await tick();
+    const r = await mammoth.convertToHtml({ arrayBuffer: await f.arrayBuffer() });
+    const html = cleanHtml(r.value || "") || "<p><em>(Dokumen kosong atau tidak ada teks yang bisa dibaca)</em></p>";
+    const tmp = document.createElement("div"); tmp.innerHTML = html;
+    return { type: "doc", name: f.name, size: f.size, html, text: tmp.innerText || tmp.textContent || "", z: 1, q: "", words: ((tmp.textContent || "").match(/\S+/g) || []).length };
+  }
+  function viewDoc(d, tb, stg) {
+    tb.innerHTML = `<input type="search" id="dq" placeholder="Cari di dokumen…" value="${esc(d.q)}"><button class="ib" id="dp" title="Sebelumnya">‹</button><span class="lbl" id="dc"></span><button class="ib" id="dn" title="Berikutnya">›</button>
+      <span class="sep"></span><span class="lbl">${fmt(d.words, 0)} kata</span><button class="ib" id="dz-" title="Perkecil huruf">A−</button><button class="ib" id="dz+" title="Perbesar huruf">A+</button><button class="pill" id="dcp">Salin teks</button>`;
+    const pg = document.createElement("div"); pg.className = "dpage"; pg.style.setProperty("--z", d.z); pg.innerHTML = d.html; stg.append(pg);
+    let marks = [], cur = -1;
+    function clear() { $$("mark", pg).forEach((m) => { const t = document.createTextNode(m.textContent); m.replaceWith(t); }); pg.normalize(); marks = []; cur = -1; }
+    function find(q) {
+      clear(); $("#dc").textContent = ""; if (!q.trim()) return;
+      const low = q.toLowerCase(), w = document.createTreeWalker(pg, NodeFilter.SHOW_TEXT), nodes = []; let n;
+      while ((n = w.nextNode())) nodes.push(n);
+      for (const t of nodes) {
+        if (marks.length > 1500) break;
+        const s = t.nodeValue, l = s.toLowerCase(); let at = l.indexOf(low); if (at < 0) continue;
+        const frag = document.createDocumentFragment(); let last = 0;
+        while (at >= 0) { frag.append(s.slice(last, at)); const m = document.createElement("mark"); m.textContent = s.slice(at, at + q.length); frag.append(m); marks.push(m); last = at + q.length; at = l.indexOf(low, last); }
+        frag.append(s.slice(last)); t.replaceWith(frag);
+      }
+      step(1);
+    }
+    function step(dir) {
+      if (!marks.length) { $("#dc").textContent = "0"; return; }
+      if (cur >= 0) marks[cur].classList.remove("cur");
+      cur = (cur + dir + marks.length) % marks.length; marks[cur].classList.add("cur"); marks[cur].scrollIntoView({ block: "center" });
+      $("#dc").textContent = `${cur + 1}/${marks.length}`;
+    }
+    let qt; $("#dq").addEventListener("input", (e) => { d.q = e.target.value; clearTimeout(qt); qt = setTimeout(() => find(d.q), 250); });
+    $("#dq").addEventListener("keydown", (e) => { if (e.key === "Enter") step(e.shiftKey ? -1 : 1); });
+    $("#dn").onclick = () => step(1); $("#dp").onclick = () => step(-1);
+    $("#dz-").onclick = () => { d.z = Math.max(0.7, +(d.z - 0.1).toFixed(2)); pg.style.setProperty("--z", d.z); };
+    $("#dz\\+").onclick = () => { d.z = Math.min(1.8, +(d.z + 0.1).toFixed(2)); pg.style.setProperty("--z", d.z); };
+    $("#dcp").onclick = async () => { await api.copy(d.text); api.toast("Teks dokumen disalin"); };
+    if (d.q) find(d.q);
+  }
+
+  /* ================= PowerPoint ================= */
+  const X = (s) => new DOMParser().parseFromString(s, "application/xml");
+  const kids = (el, name) => (el ? [...el.children].filter((c) => c.nodeName === name) : []);
+  const kid = (el, name) => kids(el, name)[0] || null;
+  const path = (el, ...names) => { let c = el; for (const n of names) { c = kid(c, n); if (!c) return null; } return c; };
+  const attrN = (el, a, def = 0) => { const v = el && el.getAttribute(a); return v == null || v === "" ? def : Number(v); };
+  const relsOf = async (zip, file) => {
+    const dir = file.slice(0, file.lastIndexOf("/") + 1), name = file.slice(file.lastIndexOf("/") + 1), f = zip.file(dir + "_rels/" + name + ".rels");
+    const m = {}; if (!f) return m;
+    X(await f.async("string")).querySelectorAll("Relationship");
+    [...X(await f.async("string")).getElementsByTagName("Relationship")].forEach((r) => { let t = r.getAttribute("Target"); if (r.getAttribute("TargetMode") !== "External") { t = t.startsWith("/") ? t.slice(1) : norm(dir + t); } m[r.getAttribute("Id")] = { t, type: r.getAttribute("Type") || "" }; });
+    return m;
+  };
+  const norm = (p) => { const o = []; p.split("/").forEach((s) => { if (s === "..") o.pop(); else if (s !== ".") o.push(s); }); return o.join("/"); };
+  const hex2 = (n) => n.toString(16).padStart(2, "0");
+  function tint(hex, mod, off) {
+    let r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0, s = 0, l = (mx + mn) / 2;
+    if (mx !== mn) { const dd = mx - mn; s = l > 0.5 ? dd / (2 - mx - mn) : dd / (mx + mn); h = mx === r ? (g - b) / dd + (g < b ? 6 : 0) : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4; h /= 6; }
+    l = Math.max(0, Math.min(1, l * mod + off));
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q, f = (t) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+    const rgb = s === 0 ? [l, l, l] : [f(h + 1 / 3), f(h), f(h - 1 / 3)];
+    return "#" + rgb.map((v) => hex2(Math.round(v * 255))).join("");
+  }
+  async function loadPptx(f) {
+    await lib("pptx");
+    const zip = await JSZip.loadAsync(await f.arrayBuffer());
+    const pres = X(await zip.file("ppt/presentation.xml").async("string"));
+    const rel = await relsOf(zip, "ppt/presentation.xml");
+    const sz = pres.getElementsByTagName("p:sldSz")[0];
+    const cx = attrN(sz, "cx", 9144000), cy = attrN(sz, "cy", 6858000);
+    let slides = [...pres.getElementsByTagName("p:sldId")].map((s) => (rel[s.getAttribute("r:id")] || {}).t).filter(Boolean);
+    if (!slides.length) slides = Object.keys(zip.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/i.test(n)).sort((a, b) => parseInt(a.match(/(\d+)\.xml/)[1]) - parseInt(b.match(/(\d+)\.xml/)[1]));
+    if (!slides.length) throw new Error("Tidak ada slide di berkas ini");
+    const theme = {};
+    const tf = Object.keys(zip.files).find((n) => /^ppt\/theme\/theme\d+\.xml$/.test(n));
+    if (tf) { const cs = X(await zip.file(tf).async("string")).getElementsByTagName("a:clrScheme")[0]; if (cs) [...cs.children].forEach((c) => { const k = c.nodeName.replace("a:", ""), v = c.firstElementChild; theme[k] = v ? "#" + (v.getAttribute("val") && v.nodeName === "a:srgbClr" ? v.getAttribute("val") : v.getAttribute("lastClr") || "000000") : "#000000"; }); }
+    return { type: "ppt", name: f.name, size: f.size, zip, slides, cx, cy, theme, cur: 0, mode: "one", html: {}, parsedLayout: {} };
+  }
+  const MAP = { tx1: "dk1", bg1: "lt1", tx2: "dk2", bg2: "lt2" };
+  function color(pp, node) {
+    if (!node) return null;
+    const c = node.firstElementChild; if (!c) return null;
+    let col = null;
+    if (c.nodeName === "a:srgbClr") col = "#" + c.getAttribute("val");
+    else if (c.nodeName === "a:schemeClr") { const v = c.getAttribute("val"); col = pp.theme[MAP[v] || v] || (v === "bg1" ? "#ffffff" : "#000000"); }
+    else if (c.nodeName === "a:sysClr") col = "#" + (c.getAttribute("lastClr") || "000000");
+    if (!col || col.length !== 7) return null;
+    const mod = kid(c, "a:lumMod"), off = kid(c, "a:lumOff");
+    if (mod || off) col = tint(col, mod ? attrN(mod, "val", 100000) / 100000 : 1, off ? attrN(off, "val", 0) / 100000 : 0);
+    return col;
+  }
+  const fillOf = (pp, spPr) => { if (!spPr) return null; if (kid(spPr, "a:noFill")) return "none"; const s = kid(spPr, "a:solidFill"); return s ? color(pp, s) : null; };
+  async function layoutInfo(pp, slidePath) {
+    const rel = await relsOf(pp.zip, slidePath);
+    const lay = Object.values(rel).find((r) => /slideLayout$/.test(r.type));
+    const out = { ph: [], bg: null, sizes: {} };
+    const addFrom = async (file, isMaster) => {
+      const x = X(await pp.zip.file(file).async("string"));
+      const tree = x.getElementsByTagName("p:spTree")[0];
+      [...tree.getElementsByTagName("p:sp")].forEach((sp) => {
+        const ph = sp.getElementsByTagName("p:ph")[0]; if (!ph) return;
+        const xf = sp.getElementsByTagName("a:xfrm")[0]; const off = xf && kid(xf, "a:off"), ext = xf && kid(xf, "a:ext");
+        const lvl = sp.getElementsByTagName("a:lvl1pPr")[0], dr = lvl && lvl.getElementsByTagName("a:defRPr")[0];
+        out.ph.push({ type: ph.getAttribute("type") || "", idx: ph.getAttribute("idx"), box: off && ext ? [attrN(off, "x"), attrN(off, "y"), attrN(ext, "cx"), attrN(ext, "cy")] : null, sz: dr ? attrN(dr, "sz", 0) : 0, master: isMaster });
+      });
+      const bg = x.getElementsByTagName("p:bg")[0]; if (bg && !out.bg) { const f = fillOf(pp, path(bg, "p:bgPr")); if (f) out.bg = f; }
+      if (isMaster) { ["titleStyle", "bodyStyle"].forEach((k) => { const st = x.getElementsByTagName("p:" + k)[0]; const l1 = st && st.getElementsByTagName("a:lvl1pPr")[0]; const dr = l1 && l1.getElementsByTagName("a:defRPr")[0]; if (dr) out.sizes[k] = attrN(dr, "sz", 0); }); }
+    };
+    if (lay) {
+      await addFrom(lay.t, false);
+      const lrel = await relsOf(pp.zip, lay.t); const ms = Object.values(lrel).find((r) => /slideMaster$/.test(r.type));
+      if (ms) await addFrom(ms.t, true);
+    }
+    return out;
+  }
+  function findPh(info, ph) {
+    if (!ph) return null; const type = ph.getAttribute("type") || "", idx = ph.getAttribute("idx");
+    const same = (p) => (idx != null && p.idx === idx) || (type && (p.type === type || (type === "ctrTitle" && p.type === "title") || (type === "subTitle" && p.type === "body")));
+    const l = info.ph.filter((p) => !p.master && same(p) && p.box)[0] || info.ph.filter((p) => p.master && (p.type === type || (!type && p.type === "body") || (type === "ctrTitle" && p.type === "title") || (type === "subTitle" && p.type === "body")) && p.box)[0];
+    return l || null;
+  }
+  const MIME = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", svg: "image/svg+xml", webp: "image/webp", bmp: "image/bmp" };
+  async function buildSlide(pp, i) {
+    if (pp.html[i]) return pp.html[i];
+    const file = pp.slides[i], k = 960 / pp.cx, W = 960, H = Math.round(pp.cy * k), PT = (W / (pp.cx / 12700));
+    const xml = X(await pp.zip.file(file).async("string")), rel = await relsOf(pp.zip, file), info = await layoutInfo(pp, file);
+    let bg = null; const bgn = xml.getElementsByTagName("p:bg")[0]; if (bgn) bg = fillOf(pp, path(bgn, "p:bgPr"));
+    bg = bg || info.bg || "#ffffff"; if (bg === "none") bg = "#ffffff";
+    let out = "", title = "";
+    const e2 = (v) => Math.round(v * k * 10) / 10;
+    async function img(rid) {
+      const r = rel[rid]; if (!r) return ""; const ext = r.t.split(".").pop().toLowerCase(); if (!MIME[ext]) return "";
+      const f = pp.zip.file(r.t); if (!f) return ""; return `data:${MIME[ext]};base64,` + (await f.async("base64"));
+    }
+    async function walk(tree, T) {
+      for (const n of [...tree.children]) {
+        const nm = n.nodeName;
+        if (nm === "p:grpSp") {
+          const gx = path(n, "p:grpSpPr", "a:xfrm"); let T2 = T;
+          if (gx) { const o = kid(gx, "a:off"), e = kid(gx, "a:ext"), co = kid(gx, "a:chOff"), ce = kid(gx, "a:chExt"); const sx = attrN(ce, "cx", 1) ? attrN(e, "cx") / attrN(ce, "cx", 1) : 1, sy = attrN(ce, "cy", 1) ? attrN(e, "cy") / attrN(ce, "cy", 1) : 1; T2 = { sx: T.sx * sx, sy: T.sy * sy, ox: T.ox + (attrN(o, "x") - attrN(co, "x") * sx) * T.sx, oy: T.oy + (attrN(o, "y") - attrN(co, "y") * sy) * T.sy }; }
+          await walk(n, T2); continue;
+        }
+        if (!["p:sp", "p:pic", "p:graphicFrame", "p:cxnSp"].includes(nm)) continue;
+        const spPr = kid(n, "p:spPr") || kid(n, "p:grpSpPr"); let xf = (spPr && kid(spPr, "a:xfrm")) || kid(n, "p:xfrm");
+        const ph = n.getElementsByTagName("p:ph")[0]; let box = null, rot = 0, fh = false, fv = false;
+        if (xf) { const o = kid(xf, "a:off"), e = kid(xf, "a:ext"); if (o && e) box = [attrN(o, "x"), attrN(o, "y"), attrN(e, "cx"), attrN(e, "cy")]; rot = attrN(xf, "rot") / 60000; fh = xf.getAttribute("flipH") === "1"; fv = xf.getAttribute("flipV") === "1"; }
+        if (!box && ph) { const p = findPh(info, ph); if (p) box = p.box; }
+        if (!box) continue;
+        const bx = [T.ox + box[0] * T.sx, T.oy + box[1] * T.sy, box[2] * T.sx, box[3] * T.sy];
+        let st = `left:${e2(bx[0])}px;top:${e2(bx[1])}px;width:${e2(bx[2])}px;height:${e2(bx[3])}px;`;
+        const tr = []; if (rot) tr.push(`rotate(${rot}deg)`); if (fh) tr.push("scaleX(-1)"); if (fv) tr.push("scaleY(-1)"); if (tr.length) st += `transform:${tr.join(" ")};`;
+        if (nm === "p:pic") {
+          const bl = n.getElementsByTagName("a:blip")[0]; const src = bl ? await img(bl.getAttribute("r:embed")) : "";
+          out += src ? `<div class="sh" style="${st}"><img src="${src}" style="width:100%;height:100%;object-fit:fill;display:block" alt=""></div>` : `<div class="sh" style="${st}background:#e5e5ea"></div>`; continue;
+        }
+        if (nm === "p:graphicFrame") {
+          const tbl = n.getElementsByTagName("a:tbl")[0]; if (!tbl) continue;
+          const trs = [...tbl.getElementsByTagName("a:tr")]; let h = "<table><tbody>";
+          trs.forEach((tr2, ri) => { h += `<tr style="height:${e2(attrN(tr2, "h", 300000) * T.sy)}px">`; [...tr2.getElementsByTagName("a:tc")].forEach((tc) => { const txt = [...tc.getElementsByTagName("a:p")].map((p) => [...p.getElementsByTagName("a:t")].map((t) => t.textContent).join("")).join("<br>"); const cf = fillOf(pp, path(tc, "a:tcPr")); h += `<td style="font-size:${e2(1400 / 100 * PT / k)}px;${ri === 0 ? "font-weight:700;" : ""}${cf && cf !== "none" ? "background:" + cf + ";" : ""}">${txt.split("<br>").map(esc).join("<br>")}</td>`; }); h += "</tr>"; });
+          out += `<div class="sh" style="${st}">${h}</tbody></table></div>`; continue;
+        }
+        if (nm === "p:cxnSp") { const ln = path(n, "p:spPr", "a:ln"); const lc = (ln && color(pp, kid(ln, "a:solidFill"))) || "#666"; const lw = Math.max(1, attrN(ln, "w", 12700) * k); out += bx[3] < bx[2] ? `<div class="sh" style="${st}height:${lw}px;background:${lc}"></div>` : `<div class="sh" style="${st}width:${lw}px;background:${lc}"></div>`; continue; }
+        // bentuk + teks
+        const geom = spPr && path(spPr, "a:prstGeom"); const g = geom ? geom.getAttribute("prst") : "rect";
+        const fl = fillOf(pp, spPr); if (fl && fl !== "none") st += `background:${fl};`;
+        const ln = spPr && kid(spPr, "a:ln"); if (ln && !kid(ln, "a:noFill")) { const lc = color(pp, kid(ln, "a:solidFill")); if (lc) st += `border:${Math.max(1, e2(attrN(ln, "w", 12700)))}px solid ${lc};`; }
+        if (g === "ellipse") st += "border-radius:50%;"; else if (g === "roundRect") st += "border-radius:10%;";
+        const tx = kid(n, "p:txBody");
+        let inner = "";
+        if (tx) {
+          const bp = kid(tx, "a:bodyPr"), anchor = bp ? bp.getAttribute("anchor") || "t" : "t";
+          const pad = [attrN(bp, "tIns", 45720), attrN(bp, "rIns", 91440), attrN(bp, "bIns", 45720), attrN(bp, "lIns", 91440)].map((v) => e2(v * T.sx)); 
+          const phType = ph ? ph.getAttribute("type") || "body" : "";
+          const isTitle = phType === "title" || phType === "ctrTitle", isBody = ph && !isTitle && (phType === "body" || phType === "subTitle" || phType === "obj" || !phType || phType === "");
+          const phi = ph ? findPh(info, ph) : null;
+          const defSz = (phi && phi.sz) || (isTitle ? info.sizes.titleStyle || 4400 : isBody ? (phType === "subTitle" ? 2400 : info.sizes.bodyStyle || 2800) : 1800);
+          let num = 0, ps = "";
+          for (const p of kids(tx, "a:p")) {
+            const pPr = kid(p, "a:pPr"), algn = pPr ? pPr.getAttribute("algn") : null, lvl = attrN(pPr, "lvl", 0);
+            const al = algn === "ctr" ? "center" : algn === "r" ? "right" : algn === "just" ? "justify" : (isTitle && phType === "ctrTitle") ? "center" : "left";
+            let runs = "", any = false, psz = 0;
+            for (const r of [...p.children]) {
+              if (r.nodeName === "a:br") { runs += "<br>"; continue; }
+              if (r.nodeName !== "a:r" && r.nodeName !== "a:fld") continue;
+              const t = kid(r, "a:t"); if (!t) continue; any = true;
+              const rp = kid(r, "a:rPr"); const sz = (rp && attrN(rp, "sz", 0)) || attrN(kid(p, "a:endParaRPr"), "sz", 0) || defSz; psz = Math.max(psz, sz);
+              let cs = `font-size:${e2(sz / 100 * PT / k)}px;`; const rc = rp && color(pp, kid(rp, "a:solidFill")); cs += `color:${rc || (isTitle || isBody ? "#1d1d1f" : "#1d1d1f")};`;
+              if (rp && rp.getAttribute("b") === "1") cs += "font-weight:700;"; if (rp && rp.getAttribute("i") === "1") cs += "font-style:italic;"; if (rp && rp.getAttribute("u") && rp.getAttribute("u") !== "none") cs += "text-decoration:underline;";
+              const lat = rp && kid(rp, "a:latin"); if (lat && lat.getAttribute("typeface") && !lat.getAttribute("typeface").startsWith("+")) cs += `font-family:"${lat.getAttribute("typeface").replace(/"/g, "")}",Calibri,"Segoe UI",sans-serif;`;
+              runs += `<span style="${cs}">${esc(t.textContent)}</span>`;
+            }
+            if (!any && !runs) { ps += `<p style="height:${e2((psz || defSz) / 100 * PT * 1.2 / k)}px"></p>`; continue; }
+            const bn = pPr && kid(pPr, "a:buNone"), bc = pPr && kid(pPr, "a:buChar"), ba = pPr && kid(pPr, "a:buAutoNum");
+            let bullet = ""; if (!bn) { if (bc) bullet = bc.getAttribute("char") || "•"; else if (ba) bullet = ++num + "."; else if (isBody && phType !== "subTitle" && !isTitle) bullet = "•"; }
+            if (!ba) num = 0;
+            const mar = (pPr && attrN(pPr, "marL", bullet ? 342900 + lvl * 342900 : 0)) || (bullet ? 342900 + lvl * 342900 : 0);
+            const ind = pPr && pPr.getAttribute("indent") != null ? attrN(pPr, "indent") : bullet ? -342900 : 0;
+            const ls = pPr && path(pPr, "a:lnSpc", "a:spcPct"), sb = pPr && path(pPr, "a:spcBef", "a:spcPts"), sa = pPr && path(pPr, "a:spcAft", "a:spcPts");
+            ps += `<p style="text-align:${al};padding-left:${e2(Math.max(0, mar) * T.sx)}px;text-indent:${e2(ind * T.sx)}px;line-height:${ls ? attrN(ls, "val") / 100000 : 1.15};margin-top:${sb ? e2(attrN(sb, "val") / 100 * PT / k) : 0}px;margin-bottom:${sa ? e2(attrN(sa, "val") / 100 * PT / k) : e2(PT * 3 / k)}px">${bullet ? `<span style="display:inline-block;width:${e2(Math.abs(ind) * T.sx)}px;text-indent:0">${esc(bullet)}</span>` : ""}${runs}</p>`;
+            if (!title && isTitle) title = [...p.getElementsByTagName("a:t")].map((t) => t.textContent).join("");
+          }
+          inner = `<div class="tx" style="height:100%;justify-content:${anchor === "ctr" ? "center" : anchor === "b" ? "flex-end" : "flex-start"};padding:${pad[0]}px ${pad[1]}px ${pad[2]}px ${pad[3]}px">${ps}</div>`;
+        }
+        out += `<div class="sh" style="${st}">${inner}</div>`;
+      }
+    }
+    await walk(xml.getElementsByTagName("p:spTree")[0], { sx: 1, sy: 1, ox: 0, oy: 0 });
+    const res = { w: W, h: H, html: `<div class="sl" style="width:${W}px;height:${H}px;background:${bg}">${out}</div>`, title };
+    pp.html[i] = res; return res;
+  }
+  function mountSlide(host, built, width) {
+    host.innerHTML = built.html; const sl = host.firstElementChild, s = width / built.w;
+    host.style.width = Math.round(width) + "px"; host.style.height = Math.round(built.h * s) + "px"; sl.style.transform = `scale(${s})`;
+  }
+  function viewPpt(d, tb, stg) {
+    stg.classList.add("flat");
+    const n = d.slides.length;
+    tb.innerHTML = `<button class="pill ${d.mode === "one" ? "pri" : ""}" data-m="one">Slide</button><button class="pill ${d.mode === "all" ? "pri" : ""}" data-m="all">Semua (${n})</button><span class="sep"></span>
+      <button class="ib" data-a="prev" title="Sebelumnya (←)">‹</button><span class="lbl" id="sn">${d.cur + 1} / ${n}</span><button class="ib" data-a="next" title="Berikutnya (→)">›</button><button class="pill" data-a="show">Layar penuh</button><button class="pill" data-a="copy">Salin teks</button>`;
+    let dead = false, thumbIO = null;
+    const wrap = document.createElement("div"); stg.append(wrap);
+    async function main() {
+      const host = $(".main2 .slw", wrap); if (!host) return;
+      const mh = $(".main2", wrap); const b = await buildSlide(d, d.cur); if (dead) return;
+      const avail = Math.min(mh.clientWidth - 28, (mh.clientHeight - 28) * (b.w / b.h)); mountSlide(host, b, Math.max(220, avail));
+      $("#sn").textContent = `${d.cur + 1} / ${n}`; $$(".th1", wrap).forEach((t, i) => t.classList.toggle("on", i === d.cur));
+      const on = $$(".th1", wrap)[d.cur]; if (on) on.scrollIntoView({ block: "nearest" });
+    }
+    function draw() {
+      if (thumbIO) thumbIO.disconnect();
+      if (d.mode === "all") {
+        wrap.innerHTML = `<div class="allg">${d.slides.map((_, i) => `<div class="slw" data-i="${i}"></div>`).join("")}</div>`;
+        thumbIO = new IntersectionObserver(async (es) => { for (const e of es) if (e.isIntersecting && !e.target.dataset.d) { e.target.dataset.d = 1; const b = await buildSlide(d, +e.target.dataset.i); if (!dead) mountSlide(e.target, b, e.target.parentElement.clientWidth ? Math.min(e.target.parentElement.clientWidth / Math.max(1, Math.round(e.target.parentElement.clientWidth / 254)) - 14, 400) : 240); thumbIO.unobserve(e.target); } }, { root: stg, rootMargin: "400px" });
+        $$(".slw", wrap).forEach((el) => thumbIO.observe(el));
+      } else {
+        wrap.className = "pw2"; wrap.style.height = "100%";
+        wrap.innerHTML = `<div class="thm">${d.slides.map((_, i) => `<div class="th1" data-i="${i}"><div class="slw"></div><span class="no">${i + 1}</span></div>`).join("")}</div><div class="main2"><div class="slw"></div></div>`;
+        thumbIO = new IntersectionObserver(async (es) => { for (const e of es) if (e.isIntersecting && !e.target.dataset.d) { e.target.dataset.d = 1; const b = await buildSlide(d, +e.target.parentElement.dataset.i); if (!dead) mountSlide(e.target, b, 132); thumbIO.unobserve(e.target); } }, { root: $(".thm", wrap), rootMargin: "300px" });
+        $$(".th1 .slw", wrap).forEach((el) => thumbIO.observe(el));
+        main();
+      }
+    }
+    const go = (i) => { d.cur = Math.max(0, Math.min(n - 1, i)); if (d.mode === "one") main(); else { d.mode = "one"; viewRedo(); } };
+    const viewRedo = () => { render(); };
+    wrap.addEventListener("click", (e) => { const t = e.target.closest("[data-i]"); if (t) go(+t.dataset.i); });
+    tb.addEventListener("click", async (e) => {
+      const m = e.target.closest("[data-m]"); if (m) { d.mode = m.dataset.m; return render(); }
+      const a = e.target.closest("[data-a]"); if (!a) return;
+      if (a.dataset.a === "prev") go(d.cur - 1); else if (a.dataset.a === "next") go(d.cur + 1);
+      else if (a.dataset.a === "copy") { const out = []; for (let i = 0; i < n; i++) { const b = await buildSlide(d, i); const t = document.createElement("div"); t.innerHTML = b.html; out.push(`=== Slide ${i + 1} ===\n` + [...t.querySelectorAll("p")].map((p) => p.textContent).filter(Boolean).join("\n")); } await api.copy(out.join("\n\n")); api.toast("Teks presentasi disalin"); }
+      else if (a.dataset.a === "show") { try { await api.full(); } catch (_) {} setTimeout(main, 250); }
+    });
+    const key = (e) => { if (e.target.closest && e.target.closest("input")) return; if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); go(d.cur + 1); } else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(d.cur - 1); } };
+    addEventListener("keydown", key);
+    let rt; const onR = () => { clearTimeout(rt); rt = setTimeout(() => d.mode === "one" && main(), 150); }; addEventListener("resize", onR);
+    cleanup = () => { dead = true; if (thumbIO) thumbIO.disconnect(); removeEventListener("keydown", key); removeEventListener("resize", onR); };
+    draw();
+  }
+
+  /* ================= Contoh ================= */
+  async function demo(kind) {
+    if (kind === "xls") {
+      await lib("xlsx");
+      const rows = [["Kode", "Pekerjaan", "Volume", "Satuan", "Harga Satuan", "Jumlah", "Status"]];
+      const items = [["Pagar beton", 120, "m", 850000, "Selesai"], ["Pengecatan dinding", 640, "m²", 48000, "Berjalan"], ["Atap baja ringan", 210, "m²", 395000, "Berjalan"], ["Plafon gypsum", 180, "m²", 165000, "Rencana"], ["Lantai keramik", 150, "m²", 210000, "Selesai"], ["Instalasi listrik", 1, "ls", 14500000, "Rencana"]];
+      for (let i = 0; i < 60; i++) { const t = items[i % items.length]; rows.push(["P-" + String(i + 1).padStart(3, "0"), t[0] + " tahap " + (Math.floor(i / 6) + 1), t[1], t[2], t[3], t[1] * t[3], t[4]]); }
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "Rekap");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["Bulan", "Rencana %", "Realisasi %"], ["Jan", 10, 8], ["Feb", 25, 22], ["Mar", 48, 45], ["Apr", 70, 66]]), "Kemajuan");
+      return { type: "xls", name: "Contoh-Rekap-Proyek.xlsx", size: 0, wb, names: wb.SheetNames, sheet: "Rekap", cache: {}, q: "", hdr: true, sel: null };
+    }
+    if (kind === "doc") {
+      const html = `<h1>Laporan Survei Lapangan</h1><p>Dokumen contoh untuk mencoba <b>Penampil Dokumen</b>. Anda bisa mencari kata, memperbesar huruf, dan menyalin teksnya.</p><h2>1. Latar belakang</h2><p>Survei dilakukan pada tiga lokasi untuk menilai kondisi bangunan, kebutuhan perbaikan, dan perkiraan waktu pelaksanaan.</p><h2>2. Temuan</h2><ul><li>Atap mengalami kebocoran di sisi barat.</li><li>Cat dinding mengelupas pada bagian bawah.</li><li>Instalasi listrik masih layak pakai.</li></ul><h2>3. Rekomendasi</h2><ol><li>Ganti rangka atap yang lapuk.</li><li>Cat ulang seluruh dinding luar.</li><li>Periksa saluran air hujan.</li></ol><table><tr><th>Lokasi</th><th>Kondisi</th><th>Prioritas</th></tr><tr><td>Gedung A</td><td>Rusak sedang</td><td>Tinggi</td></tr><tr><td>Gedung B</td><td>Baik</td><td>Rendah</td></tr></table>`;
+      const t = document.createElement("div"); t.innerHTML = html;
+      return { type: "doc", name: "Contoh-Laporan-Survei.docx", size: 0, html, text: t.innerText, z: 1, q: "", words: (t.textContent.match(/\S+/g) || []).length };
+    }
+    const mk = (title, lines, bg, dark) => {
+      const w = 960, h = 540, c = dark ? "#fff" : "#1d1d1f";
+      return { w, h, title, html: `<div class="sl" style="width:${w}px;height:${h}px;background:${bg}"><div class="sh" style="left:60px;top:70px;width:840px;height:120px"><div class="tx" style="height:100%;justify-content:center"><p style="font-size:46px;font-weight:700;color:${c}">${esc(title)}</p></div></div><div class="sh" style="left:60px;top:210px;width:840px;height:290px"><div class="tx">${lines.map((l) => `<p style="font-size:26px;color:${c};margin-bottom:12px;padding-left:28px;text-indent:-28px">• ${esc(l)}</p>`).join("")}</div></div></div>` };
+    };
+    const html = { 0: mk("Presentasi Contoh", ["Penampil Dokumen membuka PPTX tanpa internet", "Slide tampil rapi di semua ukuran layar"], "#0f3d3e", true), 1: mk("Rencana Kerja", ["Persiapan lokasi", "Pekerjaan struktur", "Finishing dan serah terima"], "#ffffff"), 2: mk("Anggaran", ["Material 62%", "Upah 28%", "Peralatan 10%"], "#fff4d6"), 3: mk("Terima Kasih", ["Ketuk Semua untuk melihat seluruh slide", "Tekan ← → untuk berpindah"], "#1d3557", true) };
+    return { type: "ppt", name: "Contoh-Presentasi.pptx", size: 0, slides: [0, 1, 2, 3], cx: 9144000, cy: 5143500, theme: {}, cur: 0, mode: "one", html, parsedLayout: {} };
+  }
+
+  const VIEW = { pdf: viewPdf, xls: viewXls, doc: viewDoc, ppt: viewPpt };
+
+  /* ---- mulai ---- */
+  build();
+  render();
+  api.onTheme && api.onTheme((m) => { document.documentElement.dataset.mode = m === "dark" ? "dark" : "light"; });
+  document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "o") { e.preventDefault(); $("#fi").click(); } });
+})();
+</script></body></html>
