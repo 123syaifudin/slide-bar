@@ -231,6 +231,10 @@
           <div class="row-top"><span>Geser posisi<small>Jarak Dock dari tepi layar, untuk penyesuaian</small></span><span class="val" id="dockoff-val">Menempel</span></div>
           <input type="range" min="0" max="300" step="2" id="opt-dockoff" />
         </div>
+        <div class="row">
+          <span>Dock tidak terlihat?<small id="dock-diag">Tekan untuk memaksa Dock muncul dan melihat keadaannya</small></span>
+          <button class="pill ghost" id="btn-dock-diag" type="button">Periksa Dock</button>
+        </div>
         <div class="row col">
           <div class="row-top"><span>Aplikasi di Dock<small id="dapps-hint">Profil aktif</small></span></div>
           <div class="dlist" id="dock-apps"></div>
@@ -333,6 +337,10 @@
         <div class="upd-notes hidden" id="upd-notes"></div>
       </div>
       <label class="row"><span>Periksa pembaruan otomatis<small>Diberi tahu saat ada versi baru; tidak dipasang tanpa persetujuan Anda</small></span><input type="checkbox" class="switch" id="opt-updauto" /></label>
+      <div class="row">
+        <span>Laporan diagnostik<small id="diag-hint">Salin ringkasan versi, memori, dan Dock untuk dikirim saat melaporkan masalah (tanpa data pribadi)</small></span>
+        <button class="pill ghost" id="btn-diag-report" type="button">Salin laporan</button>
+      </div>
       <div class="row col">
         <div class="row-top"><span>Memori yang dipakai DeckCraft</span><span class="val" id="mem-total">—</span></div>
         <div class="memgrid" id="mem-grid"></div>
@@ -348,6 +356,7 @@
   </div>
   <div class="toast" id="toast"></div>
   <script src="common.js"></script>
+  <script src="tico.js"></script>
   <script src="sync.js"></script>
   <script src="settings.js"></script>
   <script src="tgadv.js"></script>

@@ -3,7 +3,7 @@
    Data lokal disimpan di HP (localStorage), disinkronkan per unit dengan SyncLogic (sync.js,
    salinan persis dari DeckCraft PC) — jadi aturan gabungnya sama di PC dan HP. */
 
-const VERSION = "0.7.0";
+const VERSION = "0.8.0";
 const T = window.__TAURI__;
 const DEMO = !T;
 const $ = (s, r = document) => r.querySelector(s);
@@ -1902,6 +1902,7 @@ const TOOL_BRIDGE = `(function(){
   window.SBX = {
     get: (k) => call("get", { k }), set: (k, v) => call("set", { k, v }),
     toast: (t) => call("toast", { t: String(t) }), copy: (t) => call("copy", { t: String(t) }),
+    remind: (id, text, at) => call("remind", { id: String(id), text: String(text || ""), at: Number(at) || 0 }),
     info: () => call("info"), full: () => Promise.resolve(false), onTheme: (f) => themeFns.push(f),
     pdf: (doc) => call("pdf", { doc }), open: (p) => call("open", { p }), reveal: (p) => call("open", { p }), photo: () => call("photo"), assets: pcOnly, download: pcOnly, preview: pcOnly, translate: pcOnly, tg: pcOnly, lap: pcOnly,
     on: (name, f) => (evFns[name] = evFns[name] || []).push(f),
@@ -2036,6 +2037,28 @@ addEventListener("message", async (e) => {
       case "toast":
         toast(String(a.t || "").slice(0, 160));
         return reply(true, true);
+      case "remind": {
+        // pengingat dari alat (mis. Catatan) → masuk To-do dengan penanda, memakai notifikasi yang sama
+        const rid = "note-" + id + "-" + String(a.id || "").replace(/[^\w-]/g, "").slice(0, 40);
+        if (rid.endsWith("-")) return reply(false, null, "ID pengingat kosong");
+        const at = Number(a.at) || 0;
+        if (at && at <= Date.now()) return reply(false, null, "Pilih waktu yang akan datang");
+        const dd = data();
+        const todos = dd.todos.slice();
+        const i = todos.findIndex((t) => t && t.id === rid);
+        const now = Date.now();
+        if (!at) {
+          if (i >= 0) todos[i] = { ...todos[i], deleted: true, text: "", updatedAt: now };
+        } else {
+          const rec = { id: rid, text: ("📝 " + String(a.text || "Catatan")).slice(0, 300), done: false, doneAt: 0, createdAt: i >= 0 ? todos[i].createdAt || now : now, updatedAt: now, remindAt: at };
+          if (i < 0 && todos.filter((t) => t && !t.deleted && String(t.id).startsWith("note-" + id + "-")).length >= 200) return reply(false, null, "Terlalu banyak pengingat dari alat ini");
+          if (i >= 0) todos[i] = rec; else todos.unshift(rec);
+        }
+        setData({ todos });
+        renderAll();
+        scheduleReminders();
+        return reply(true, true);
+      }
       case "copy":
         await navigator.clipboard.writeText(String(a.t || ""));
         return reply(true, true);

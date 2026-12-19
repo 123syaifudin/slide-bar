@@ -202,3 +202,6 @@ body.dock-body { --S: 50px; --pad: 7px; font-family: var(--font); color: var(--t
 .it.add.quiet { width: calc(var(--S) * 0.55); opacity: 0.35; transition: opacity 0.25s; }
 .bar:hover .it.add.quiet { opacity: 1; }
 :root[data-mode="dark"] .dgrp.sep-before::before { background: rgba(255, 255, 255, 0.22); box-shadow: none; }
+
+svg.ti { display: inline-block; vertical-align: -0.2em; flex: none; }
+.st-ic svg.ti, .it .ic .ph svg.ti { width: 60%; height: 60%; }

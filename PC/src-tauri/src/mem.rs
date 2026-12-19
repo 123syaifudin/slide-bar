@@ -20,7 +20,7 @@ pub struct MemState {
 
 fn bump(app: &AppHandle, label: &str) -> u64 {
     let st = app.state::<MemState>();
-    let mut g = st.gen.lock().unwrap();
+    let mut g = st.gen.lock().unwrap_or_else(|e| e.into_inner());
     let n = g.entry(label.to_string()).or_insert(0);
     *n += 1;
     *n
@@ -35,7 +35,7 @@ pub fn hidden(app: &AppHandle, label: &str, after: Option<Duration>) {
     let label = label.to_string();
     std::thread::spawn(move || {
         std::thread::sleep(after);
-        let still = app.state::<MemState>().gen.lock().unwrap().get(&label).copied() == Some(gen);
+        let still = app.state::<MemState>().gen.lock().unwrap_or_else(|e| e.into_inner()).get(&label).copied() == Some(gen);
         if !still {
             return;
         }
@@ -88,3 +88,40 @@ pub fn private_memory(pid: u32) -> Option<u64> {
         }
     }
 }
+
+/// Waktu (ms sejak epoch) terakhir pengguna aktif di salah satu jendela DeckCraft.
+static LAST_ACTIVE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+fn now_ms() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+}
+
+/// Dipanggil halaman (dibatasi tiap beberapa detik) saat ada gerakan mouse atau ketikan.
+pub fn touch() {
+    LAST_ACTIVE.store(now_ms(), std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Sudah berapa detik tidak ada aktivitas.
+pub fn idle_secs() -> u64 {
+    now_ms().saturating_sub(LAST_ACTIVE.load(std::sync::atomic::Ordering::Relaxed)) / 1000
+}
+
+/// Kembalikan memori yang tidak terpakai ke Windows untuk proses `pids` (working set dikosongkan;
+/// Windows memuatnya lagi seperlunya). Ini yang membuat angka "Memory" di Task Manager turun saat diam.
+#[cfg(windows)]
+pub fn trim_pids(pids: &[u32]) {
+    use windows::Win32::{
+        Foundation::CloseHandle,
+        System::Threading::{OpenProcess, SetProcessWorkingSetSize, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SET_QUOTA},
+    };
+    for pid in pids {
+        unsafe {
+            if let Ok(h) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SET_QUOTA, false, *pid) {
+                let _ = SetProcessWorkingSetSize(h, usize::MAX, usize::MAX);
+                let _ = CloseHandle(h);
+            }
+        }
+    }
+}
+#[cfg(not(windows))]
+pub fn trim_pids(_pids: &[u32]) {}

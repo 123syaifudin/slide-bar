@@ -31,8 +31,8 @@ function fill() {
   $("#side-hint").textContent = HINTS[s.side] || "";
   setSeg("#seg-reserve", s.reserve ? "1" : "0");
   $("#reserve-hint").textContent = s.reserve
-    ? "Explorer, browser, dan aplikasi lain berhenti di tepi DeckCraft"
-    : "Jendela lain boleh menutupi DeckCraft (seperti widget desktop). Panel alat tetap muncul di atas";
+    ? "Explorer, browser, dan aplikasi lain berhenti di tepi DeckCraft. Notifikasi Windows muncul tepat di atas bilah"
+    : "Jendela lain boleh menutupi DeckCraft (seperti widget desktop). Notifikasi Windows bisa menimpa bilah; pilih \"Sisihkan ruang\" agar muncul di atasnya";
   $("#opt-blur").checked = !!s.blur;
   $("#opt-clip").checked = s.clipEnabled !== false;
   $("#opt-gtasks").checked = !!s.gtasks;
@@ -285,6 +285,17 @@ $("#prof-add").addEventListener("click", () => {
   const id = "p" + Date.now().toString(36);
   p.list.push({ id, name: "Profil " + (p.list.length + 1), apps: [], stacks: [], from: "", to: "" });
   Store.set("dockProfiles", p);
+});
+$("#btn-dock-diag").addEventListener("click", async () => {
+  const out = $("#dock-diag");
+  out.textContent = "Memeriksa…";
+  try {
+    const r = await invoke("dock_debug", { force: true });
+    const m = r.monitor || {};
+    out.textContent = `Jendela: ${r.window ? "ada" : "tidak ada"} · terlihat: ${r.visible ? "ya" : "tidak"} · posisi: ${r.pos ? r.pos.join(", ") : "-"} · ukuran: ${r.size ? r.size.join("×") : "-"} · layar: ${m.size ? m.size.join("×") : "-"} · area kerja: ${m.work ? m.work.join(", ") : "-"}`;
+  } catch (e) {
+    out.textContent = "Gagal memeriksa: " + e;
+  }
 });
 $("#opt-dock").addEventListener("change", (e) => patchSettings({ dock: { enabled: e.target.checked, enabledAt: e.target.checked ? Date.now() : 0 } }));
 $$("#seg-dockpos button").forEach((b) => b.addEventListener("click", () => patchSettings({ dock: { pos: b.dataset.v } })));
@@ -911,3 +922,38 @@ document.addEventListener("contextmenu", (e) => {
     $("#opt-autostart").checked = await invoke("get_autostart");
   } catch (_) {}
 })();
+
+
+/* ---------- Laporan diagnostik (tanpa data pribadi) ---------- */
+$("#btn-diag-report").addEventListener("click", async () => {
+  const hint = $("#diag-hint");
+  const L = [];
+  const add = (k, v) => L.push(`${k}: ${v}`);
+  add("DeckCraft", SB.APP_INFO.version);
+  add("Waktu", new Date().toString());
+  add("Mesin tampilan", navigator.userAgent);
+  add("Layar", `${screen.width}×${screen.height} @${window.devicePixelRatio}`);
+  const s = settings();
+  add("Mode bar", s.reserve === false ? "di belakang jendela" : "sisihkan ruang");
+  add("Dock aktif", !!(s.dock && s.dock.enabled));
+  add("Pembaruan otomatis", (s.update || {}).auto !== false);
+  try {
+    const u = await invoke("app_usage");
+    add("Memori", `total ${fmb(u.total)} · inti ${fmb(u.core)} · WebView ${fmb(u.view)}`);
+  } catch (e) {
+    add("Memori", "gagal: " + e);
+  }
+  try {
+    const d = await invoke("dock_debug", { force: false });
+    add("Dock", `jendela ${d.window ? "ada" : "tidak ada"}, terlihat ${d.visible ? "ya" : "tidak"}, pos ${d.pos ? d.pos.join(",") : "-"}, ukuran ${d.size ? d.size.join("×") : "-"}`);
+  } catch (e) {
+    add("Dock", "gagal: " + e);
+  }
+  const text = L.join("\n");
+  try {
+    await navigator.clipboard.writeText(text);
+    hint.textContent = "Laporan disalin — tempel di laporan masalah Anda";
+  } catch (_) {
+    hint.textContent = text.split("\n").slice(0, 3).join(" · ") + " …";
+  }
+});

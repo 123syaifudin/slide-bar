@@ -8,7 +8,7 @@ BrandingText "XYZ Institut · www.misterx.web.id"
 SetCompressor /SOLID lzma
 !define MUI_ICON "icon.ico"
 !define MUI_UNICON "icon.ico"
-!define MUI_WELCOMEPAGE_TITLE "Selamat datang di DeckCraft 0.17.0"
+!define MUI_WELCOMEPAGE_TITLE "Selamat datang di DeckCraft 0.18.0"
 !define MUI_WELCOMEPAGE_TEXT "Sidebar desktop bergaya Apple untuk produktivitas.$\r$\n$\r$\nDibuat oleh XYZ Institut$\r$\nwww.misterx.web.id$\r$\n$\r$\nKlik Berikutnya untuk melanjutkan."
 !define MUI_FINISHPAGE_LINK "Kunjungi www.misterx.web.id"
 !define MUI_FINISHPAGE_LINK_LOCATION "https://www.misterx.web.id"
@@ -22,11 +22,11 @@ SetCompressor /SOLID lzma
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Indonesian"
 
-VIProductVersion "0.17.0.0"
+VIProductVersion "0.18.0.0"
 VIAddVersionKey /LANG=${LANG_INDONESIAN} "ProductName" "Slide Bar"
 VIAddVersionKey /LANG=${LANG_INDONESIAN} "FileDescription" "Slide Bar Setup"
-VIAddVersionKey /LANG=${LANG_INDONESIAN} "FileVersion" "0.17.0"
-VIAddVersionKey /LANG=${LANG_INDONESIAN} "ProductVersion" "0.17.0"
+VIAddVersionKey /LANG=${LANG_INDONESIAN} "FileVersion" "0.18.0"
+VIAddVersionKey /LANG=${LANG_INDONESIAN} "ProductVersion" "0.18.0"
 VIAddVersionKey /LANG=${LANG_INDONESIAN} "CompanyName" "XYZ Institut"
 VIAddVersionKey /LANG=${LANG_INDONESIAN} "LegalCopyright" "© 2026 XYZ Institut"
 
@@ -52,7 +52,7 @@ Section "Install"
   update_done:
   !define UK "Software\Microsoft\Windows\CurrentVersion\Uninstall\SlideBar"
   WriteRegStr HKCU "${UK}" "DisplayName" "Slide Bar"
-  WriteRegStr HKCU "${UK}" "DisplayVersion" "0.17.0"
+  WriteRegStr HKCU "${UK}" "DisplayVersion" "0.18.0"
   WriteRegStr HKCU "${UK}" "Publisher" "XYZ Institut"
   WriteRegStr HKCU "${UK}" "URLInfoAbout" "https://www.misterx.web.id"
   WriteRegStr HKCU "${UK}" "HelpLink" "https://www.misterx.web.id"

@@ -53,7 +53,13 @@ fn base() -> String {
 }
 
 fn agent() -> ureq::Agent {
-    ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(15)).timeout(Duration::from_secs(120)).build()
+    let mut b = ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(15)).timeout(Duration::from_secs(120));
+    // ureq memakai native-tls: konektor TLS harus dipasang sendiri, kalau tidak https ditolak
+    // ("Unknown Scheme: cannot make HTTPS request because no TLS backend is configured").
+    if let Ok(tls) = native_tls::TlsConnector::new() {
+        b = b.tls_connector(std::sync::Arc::new(tls));
+    }
+    b.build()
 }
 
 fn hide(s: String, token: &str) -> String {
@@ -131,7 +137,7 @@ pub fn sb_merge(dst: &mut Value, src: &Value, now: i64) -> bool {
     if !dst["u"].is_object() {
         dst["u"] = json!({});
     }
-    let du = dst["u"].as_object_mut().unwrap();
+    let Some(du) = dst["u"].as_object_mut() else { return false };
     let mut changed = false;
     for (k, r) in su {
         if k.is_empty() || k.len() > 300 || !r.is_object() {
@@ -225,7 +231,7 @@ fn read_index(t: &Tg, c: &Cfg, force: bool) -> Result<(i64, Value), String> {
     let id = pin["message_id"].as_i64().unwrap_or(0);
     let uniq = doc["file_unique_id"].as_str().unwrap_or("").to_string();
     if !force && !uniq.is_empty() {
-        if let Some((u, v)) = t.cache.lock().unwrap().as_ref() {
+        if let Some((u, v)) = t.cache.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
             if *u == uniq {
                 return Ok((id, v.clone()));
             }
@@ -234,7 +240,7 @@ fn read_index(t: &Tg, c: &Cfg, force: bool) -> Result<(i64, Value), String> {
     let bytes = download(&c.token, doc["file_id"].as_str().unwrap_or(""))?;
     let v: Value = serde_json::from_slice(&bytes).map_err(|_| "Indeks TeCloud rusak — tidak dapat dibaca".to_string())?;
     if !uniq.is_empty() {
-        *t.cache.lock().unwrap() = Some((uniq, v.clone()));
+        *t.cache.lock().unwrap_or_else(|e| e.into_inner()) = Some((uniq, v.clone()));
     }
     t.index_at.store(now_ms(), Ordering::SeqCst);
     Ok((id, v))
@@ -242,7 +248,7 @@ fn read_index(t: &Tg, c: &Cfg, force: bool) -> Result<(i64, Value), String> {
 
 fn write_index(t: &Tg, c: &Cfg, msg: i64, v: &Value) -> Result<(), String> {
     let body = serde_json::to_vec(v).map_err(|e| e.to_string())?;
-    *t.cache.lock().unwrap() = None; // file_unique_id berubah
+    *t.cache.lock().unwrap_or_else(|e| e.into_inner()) = None; // file_unique_id berubah
     if msg != 0 {
         let media = json!({ "type": "document", "media": "attach://idx", "caption": "TeCloud — daftar folder (jangan dihapus)" }).to_string();
         if upload(&c.token, "editMessageMedia", &[("chat_id", c.chat.to_string()), ("message_id", msg.to_string()), ("media", media)], &[("idx".into(), INDEX_NAME.into(), body.clone())]).is_ok() {
@@ -257,7 +263,7 @@ fn write_index(t: &Tg, c: &Cfg, msg: i64, v: &Value) -> Result<(), String> {
 
 /// Baca terbaru → ubah → tulis; dicoba ulang sekali bila HP menulis di saat yang sama.
 fn edit_index(t: &Tg, c: &Cfg, mut f: impl FnMut(&mut Value) -> bool) -> Result<Value, String> {
-    let _g = t.write.lock().unwrap();
+    let _g = t.write.lock().unwrap_or_else(|e| e.into_inner());
     let mut last = Err("Gagal menulis indeks".to_string());
     for _ in 0..2 {
         let (msg, mut v) = read_index(t, c, false)?;
@@ -455,15 +461,15 @@ fn do_sync(app: &AppHandle, t: &Tg) -> Result<bool, String> {
         cfg_set(app, |c| c["offset"] = json!(max));
     }
     t.last_sync.store(now_ms(), Ordering::SeqCst);
-    *t.err.lock().unwrap() = String::new();
+    *t.err.lock().unwrap_or_else(|e| e.into_inner()) = String::new();
     Ok(changed)
 }
 
 fn status(app: &AppHandle, t: &Tg, items: Option<usize>) -> Value {
     let c = load(app);
     let (token, chat, bot, title) = c.as_ref().map(|c| (true, c.chat, c.bot.clone(), c.title.clone())).unwrap_or((false, 0, String::new(), String::new()));
-    let count = items.or_else(|| t.cache.lock().unwrap().as_ref().map(|(_, v)| v["items"].as_array().map(|a| a.iter().filter(|i| i["gone"].as_bool() != Some(true) && i["hid"].as_bool() != Some(true)).count()).unwrap_or(0))).unwrap_or(0);
-    json!({ "token": token, "ok": token && chat != 0, "bot": bot, "group": title, "chat": chat, "lastSync": t.last_sync.load(Ordering::SeqCst), "error": t.err.lock().unwrap().clone(), "count": count })
+    let count = items.or_else(|| t.cache.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|(_, v)| v["items"].as_array().map(|a| a.iter().filter(|i| i["gone"].as_bool() != Some(true) && i["hid"].as_bool() != Some(true)).count()).unwrap_or(0))).unwrap_or(0);
+    json!({ "token": token, "ok": token && chat != 0, "bot": bot, "group": title, "chat": chat, "lastSync": t.last_sync.load(Ordering::SeqCst), "error": t.err.lock().unwrap_or_else(|e| e.into_inner()).clone(), "count": count })
 }
 
 fn ui_item(i: &Value) -> Value {
@@ -532,7 +538,7 @@ pub fn tg(app: AppHandle, state: State<Arc<Tg>>, cmd: String, args: Value) -> Re
     let r = tg_inner(&app, t, &cmd, &args);
     if let Err(e) = &r {
         if !e.starts_with("SETUP:") && cmd != "status" {
-            *t.err.lock().unwrap() = e.clone();
+            *t.err.lock().unwrap_or_else(|e| e.into_inner()) = e.clone();
         }
     }
     r
@@ -552,7 +558,7 @@ fn tg_inner(app: &AppHandle, t: &Tg, cmd: &str, a: &Value) -> Result<Value, Stri
             store(app).set_secret("tg_token", Some(&token));
             let bot = me["username"].as_str().unwrap_or("").to_string();
             cfg_set(app, |c| *c = json!({ "bot": bot, "bot_id": me["id"], "chat": 0, "title": "", "offset": 0 }));
-            *t.cache.lock().unwrap() = None;
+            *t.cache.lock().unwrap_or_else(|e| e.into_inner()) = None;
             Ok(json!({ "bot": bot }))
         }
         "find_group" => {
@@ -589,9 +595,9 @@ fn tg_inner(app: &AppHandle, t: &Tg, cmd: &str, a: &Value) -> Result<Value, Stri
                 x["title"] = ch["title"].clone();
                 x["offset"] = json!(0);
             });
-            *t.cache.lock().unwrap() = None;
+            *t.cache.lock().unwrap_or_else(|e| e.into_inner()) = None;
             let c = ready(app)?;
-            let g = t.write.lock().unwrap();
+            let g = t.write.lock().unwrap_or_else(|e| e.into_inner());
             let (msg, mut v) = read_index(t, &c, true)?;
             if msg == 0 {
                 v["chat"] = json!(id);
@@ -604,8 +610,8 @@ fn tg_inner(app: &AppHandle, t: &Tg, cmd: &str, a: &Value) -> Result<Value, Stri
         "disconnect" => {
             store(app).set_secret("tg_token", None);
             store(app).set("tgcfg", json!({}));
-            *t.cache.lock().unwrap() = None;
-            t.thumbs.lock().unwrap().clear();
+            *t.cache.lock().unwrap_or_else(|e| e.into_inner()) = None;
+            t.thumbs.lock().unwrap_or_else(|e| e.into_inner()).clear();
             Ok(json!(true))
         }
         "sync" => {
@@ -631,7 +637,7 @@ fn tg_inner(app: &AppHandle, t: &Tg, cmd: &str, a: &Value) -> Result<Value, Stri
             let mut todo: Vec<(String, String)> = Vec::new();
             for id in ids_of(a).into_iter().take(40) {
                 let key = id.to_string();
-                if let Some(u) = t.thumbs.lock().unwrap().get(&key) {
+                if let Some(u) = t.thumbs.lock().unwrap_or_else(|e| e.into_inner()).get(&key) {
                     out.insert(key, json!(u));
                     continue;
                 }
@@ -651,16 +657,16 @@ fn tg_inner(app: &AppHandle, t: &Tg, cmd: &str, a: &Value) -> Result<Value, Stri
                         let i = next.fetch_add(1, Ordering::SeqCst);
                         let Some((k, f)) = todo.get(i) else { break };
                         if let Ok(b) = download(&c.token, f) {
-                            res.lock().unwrap().push((k.clone(), data_url(&b)));
+                            res.lock().unwrap_or_else(|e| e.into_inner()).push((k.clone(), data_url(&b)));
                         }
                     });
                 }
             });
-            let mut cache = t.thumbs.lock().unwrap();
+            let mut cache = t.thumbs.lock().unwrap_or_else(|e| e.into_inner());
             if cache.len() > 600 {
                 cache.clear();
             }
-            for (k, u) in res.into_inner().unwrap() {
+            for (k, u) in res.into_inner().unwrap_or_else(|e| e.into_inner()) {
                 cache.insert(k.clone(), u.clone());
                 out.insert(k, json!(u));
             }
@@ -996,12 +1002,12 @@ pub fn tg_sync(app: AppHandle, state: State<Arc<Tg>>, cmd: String, args: Value) 
                     if force {
                         t.last_sync.store(now_ms(), Ordering::SeqCst);
                     }
-                    *t.err.lock().unwrap() = String::new();
+                    *t.err.lock().unwrap_or_else(|e| e.into_inner()) = String::new();
                     let (doc, locked) = open_for_ui(&app, &v);
                     Ok(json!({ "ready": true, "doc": doc, "locked": locked, "enc": v["sb"]["enc"].is_object(), "last": t.last_sync.load(Ordering::SeqCst), "err": "", "title": c.title, "bot": c.bot }))
                 }
                 Err(e) => {
-                    *t.err.lock().unwrap() = e.clone();
+                    *t.err.lock().unwrap_or_else(|e| e.into_inner()) = e.clone();
                     Err(e)
                 }
             }
@@ -1096,7 +1102,7 @@ pub fn tg_sync(app: AppHandle, state: State<Arc<Tg>>, cmd: String, args: Value) 
                 }
             }
             let last = t.last_sync.load(Ordering::SeqCst);
-            let err = t.err.lock().unwrap().clone();
+            let err = t.err.lock().unwrap_or_else(|e| e.into_inner()).clone();
             add("Sinkron terakhir", err.is_empty(), if last == 0 { "Belum pernah di sesi ini".into() } else { format!("{} dtk lalu{}", (now_ms() - last) / 1000, if err.is_empty() { String::new() } else { format!(" — error: {err}") }) });
             if let Ok((_, v)) = read_index(t, &c, false) {
                 let n = v["sb"]["u"].as_object().map(|o| o.len()).unwrap_or(0);
@@ -1199,7 +1205,7 @@ pub fn autostart(app: &AppHandle, tgs: Arc<Tg>) {
                         let _ = app.emit("tg-changed", json!({}));
                     }
                     Ok(false) => {}
-                    Err(e) => *tgs.err.lock().unwrap() = e,
+                    Err(e) => *tgs.err.lock().unwrap_or_else(|e| e.into_inner()) = e,
                 }
                 let last = cfg_json(&app)["lastBackup"].as_i64().unwrap_or(0);
                 if now_ms() - last > BACKUP_EVERY_MS {

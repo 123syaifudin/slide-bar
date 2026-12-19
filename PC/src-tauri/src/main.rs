@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod clip;
+mod layout;
 mod dock;
 mod mem;
 mod lan;
@@ -88,6 +89,10 @@ struct Dock {
 
 struct AppState {
     sys: Mutex<System>,
+    /// Daftar proses untuk widget "memori DeckCraft": dipisah dari `sys` supaya pembacaan proses
+    /// yang berat tidak menahan widget CPU/RAM (dan thread utama).
+    procs: Mutex<System>,
+    own_cache: Mutex<(Instant, Vec<sysinfo::Pid>)>,
     dock: Mutex<Dock>,
     #[cfg_attr(not(windows), allow(dead_code))]
     screen_sig: Mutex<String>,
@@ -159,12 +164,12 @@ fn describe(path: &str) -> Option<PathInfo> {
     Some(PathInfo { kind, name, path: path.to_string() })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn inspect_path(path: String) -> Option<PathInfo> {
     describe(&path)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn paths_exist(paths: Vec<String>) -> Vec<bool> {
     paths.iter().map(|p| Path::new(p).exists()).collect()
 }
@@ -215,13 +220,13 @@ async fn file_icon(app: AppHandle, path: String) -> Option<String> {
     #[cfg(windows)]
     {
         let key = path.to_lowercase();
-        if let Some(hit) = app.state::<AppState>().icons.lock().unwrap().get(&key).cloned() {
+        if let Some(hit) = app.state::<AppState>().icons.lock().unwrap_or_else(|e| e.into_inner()).get(&key).cloned() {
             return Some(hit);
         }
         let p = path.clone();
         let png = tauri::async_runtime::spawn_blocking(move || win::icon_png(&p)).await.ok().flatten()?;
         let url = format!("data:image/png;base64,{}", base64::engine::general_purpose::STANDARD.encode(png));
-        app.state::<AppState>().icons.lock().unwrap().insert(key, url.clone());
+        app.state::<AppState>().icons.lock().unwrap_or_else(|e| e.into_inner()).insert(key, url.clone());
         return Some(url);
     }
     #[cfg(not(windows))]
@@ -246,7 +251,7 @@ async fn file_thumb(path: String, size: u32) -> Option<String> {
     }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn open_item(app: AppHandle, path: String) -> Result<(), String> {
     #[cfg(windows)]
     {
@@ -279,9 +284,9 @@ fn reveal_item(app: AppHandle, path: String) -> Result<(), String> {
 
 // ---------- Widget sistem ----------
 
-#[tauri::command]
+#[tauri::command(async)]
 fn system_stats(state: State<AppState>) -> Stats {
-    let mut sys = state.sys.lock().unwrap();
+    let mut sys = state.sys.lock().unwrap_or_else(|e| e.into_inner());
     sys.refresh_cpu_usage();
     sys.refresh_memory();
     Stats { cpu: sys.global_cpu_usage(), mem_used: sys.used_memory(), mem_total: sys.total_memory() }
@@ -308,19 +313,29 @@ fn battery_status() -> Option<Value> {
 }
 
 /// Memori & CPU yang dipakai DeckCraft sendiri: proses utama + proses WebView2 (tampilan).
+/// Hanya proses milik DeckCraft yang dibaca ulang; seluruh daftar proses dipindai sekali per menit.
 #[tauri::command(async)]
 fn app_usage(state: State<AppState>) -> Value {
     use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate};
-    let mut sys = state.sys.lock().unwrap();
-    sys.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing().with_memory().with_cpu());
+    let mut sys = state.procs.lock().unwrap_or_else(|e| e.into_inner());
+    let mut cache = state.own_cache.lock().unwrap_or_else(|e| e.into_inner());
+    let kind = ProcessRefreshKind::nothing().with_memory().with_cpu();
+    if cache.1.is_empty() || cache.0.elapsed() > Duration::from_secs(60) {
+        sys.refresh_processes_specifics(ProcessesToUpdate::All, true, kind);
+        // proses utama + mesin tampilan WebView2 saja; aplikasi yang dibuka lewat DeckCraft
+        // (mis. SketchUp dari Dock) tidak ikut dihitung walau Windows mencatatnya sebagai "anak"
+        cache.1 = care::own_tree(&sys).into_iter().collect();
+        cache.0 = Instant::now();
+    } else {
+        let ids = cache.1.clone();
+        sys.refresh_processes_specifics(ProcessesToUpdate::Some(&ids), true, kind);
+    }
     let me = Pid::from_u32(std::process::id());
-    // proses utama + mesin tampilan WebView2 saja; aplikasi yang dibuka lewat DeckCraft
-    // (mis. SketchUp dari Dock) tidak ikut dihitung walau Windows mencatatnya sebagai "anak"
-    let set = care::own_tree(&sys);
-    let cpus = sys.cpus().len().max(1) as f32;
-    let (mut total, mut core, mut cpu) = (0u64, 0u64, 0f32);
-    for pid in &set {
+    let cpus = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1) as f32;
+    let (mut total, mut core, mut cpu, mut n) = (0u64, 0u64, 0f32, 0usize);
+    for pid in &cache.1 {
         if let Some(p) = sys.process(*pid) {
+            n += 1;
             // Seperti Task Manager: hanya memori pribadi tiap proses. Menjumlahkan
             // "working set" akan menghitung memori bersama WebView2 berkali-kali.
             #[cfg(windows)]
@@ -338,9 +353,46 @@ fn app_usage(state: State<AppState>) -> Value {
         "total": total,
         "core": core,
         "view": total.saturating_sub(core),
-        "processes": set.len(),
+        "processes": n,
         "cpu": cpu / cpus,
     })
+}
+
+/// Pengguna sedang aktif (dipanggil halaman, dibatasi).
+#[tauri::command]
+fn mem_touch() {
+    mem::touch();
+}
+
+/// Daftar proses DeckCraft (inti + WebView2), disegarkan paling sering tiap 60 detik.
+fn own_pids(app: &AppHandle) -> Vec<u32> {
+    use sysinfo::{ProcessRefreshKind, ProcessesToUpdate};
+    let state = app.state::<AppState>();
+    let mut sys = state.procs.lock().unwrap_or_else(|e| e.into_inner());
+    let mut cache = state.own_cache.lock().unwrap_or_else(|e| e.into_inner());
+    if cache.1.is_empty() || cache.0.elapsed() > Duration::from_secs(60) {
+        sys.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing().with_memory().with_cpu());
+        cache.1 = care::own_tree(&sys).into_iter().collect();
+        cache.0 = Instant::now();
+    }
+    cache.1.iter().map(|p| p.as_u32()).collect()
+}
+
+/// Saat DeckCraft didiamkan >45 detik: kosongkan working set seluruh prosesnya (sekali per masa diam).
+fn start_idle_trim(app: AppHandle) {
+    mem::touch();
+    std::thread::spawn(move || {
+        let mut trimmed = false;
+        loop {
+            std::thread::sleep(Duration::from_secs(15));
+            if mem::idle_secs() < 45 {
+                trimmed = false;
+            } else if !trimmed {
+                trimmed = true;
+                mem::trim_pids(&own_pids(&app));
+            }
+        }
+    });
 }
 
 // ---------- Posisi bar ----------
@@ -348,7 +400,7 @@ fn app_usage(state: State<AppState>) -> Value {
 fn apply_dock(app: &AppHandle) {
     let Some(window) = app.get_webview_window("main") else { return };
     let state = app.state::<AppState>();
-    let dock = *state.dock.lock().unwrap();
+    let dock = *state.dock.lock().unwrap_or_else(|e| e.into_inner());
     let scale = window.scale_factor().unwrap_or(1.0);
     let thickness = (dock.size.clamp(80.0, 600.0) * scale).round() as i32;
 
@@ -375,7 +427,7 @@ fn apply_dock(app: &AppHandle) {
         };
         let _ = window.set_size(tauri::PhysicalSize::new(w.max(1) as u32, h.max(1) as u32));
         let _ = window.set_position(tauri::PhysicalPosition::new(x, y));
-        *state.screen_sig.lock().unwrap() = win::screen_signature(raw);
+        *state.screen_sig.lock().unwrap_or_else(|e| e.into_inner()) = win::screen_signature(raw);
         if !dock.reserve {
             // langsung disisipkan ke belakang (ini sekaligus melepas "selalu di atas");
             // set_always_on_top(false) dulu membuat bar naik sesaat ke atas Explorer
@@ -429,7 +481,7 @@ fn bar_layer_watch(app: AppHandle) {
             ticks = ticks.wrapping_add(1);
             let behind = {
                 let st = app.state::<AppState>();
-                let d = st.dock.lock().unwrap();
+                let d = st.dock.lock().unwrap_or_else(|e| e.into_inner());
                 d.visible && !d.reserve
             };
             let Some(w) = app.get_webview_window("main") else { continue };
@@ -468,7 +520,7 @@ fn bar_back_soon(app: &AppHandle) {
     {
         let behind = {
             let st = app.state::<AppState>();
-            let d = st.dock.lock().unwrap();
+            let d = st.dock.lock().unwrap_or_else(|e| e.into_inner());
             d.visible && !d.reserve
         };
         if !behind {
@@ -499,11 +551,11 @@ fn refresh_dock(app: AppHandle) {
         let Some(window) = app.get_webview_window("main") else { return };
         let Ok(hwnd) = window.hwnd() else { return };
         let state = app.state::<AppState>();
-        if !state.dock.lock().unwrap().visible {
+        if !state.dock.lock().unwrap_or_else(|e| e.into_inner()).visible {
             return;
         }
         let sig = win::screen_signature(hwnd.0 as isize);
-        let changed = *state.screen_sig.lock().unwrap() != sig;
+        let changed = *state.screen_sig.lock().unwrap_or_else(|e| e.into_inner()) != sig;
         if changed {
             apply_dock(&app);
         }
@@ -526,15 +578,15 @@ fn release_dock(app: &AppHandle) {
 fn set_visible(app: &AppHandle, visible: Option<bool>) {
     let target = {
         let state = app.state::<AppState>();
-        let dock = state.dock.lock().unwrap();
+        let dock = state.dock.lock().unwrap_or_else(|e| e.into_inner());
         visible.unwrap_or(!dock.visible)
     };
     if target {
-        app.state::<AppState>().dock.lock().unwrap().visible = true;
+        app.state::<AppState>().dock.lock().unwrap_or_else(|e| e.into_inner()).visible = true;
         apply_dock(app);
     } else {
         // Beri waktu animasi keluar di tampilan sebelum jendela disembunyikan.
-        app.state::<AppState>().dock.lock().unwrap().visible = false;
+        app.state::<AppState>().dock.lock().unwrap_or_else(|e| e.into_inner()).visible = false;
         let _ = app.emit_to("main", "bar-hide", ());
         hide_panel_now(app);
         hide_settings_now(app);
@@ -543,7 +595,7 @@ fn set_visible(app: &AppHandle, visible: Option<bool>) {
             std::thread::sleep(Duration::from_millis(200));
             let h = handle.clone();
             let _ = handle.run_on_main_thread(move || {
-                if !h.state::<AppState>().dock.lock().unwrap().visible {
+                if !h.state::<AppState>().dock.lock().unwrap_or_else(|e| e.into_inner()).visible {
                     apply_dock(&h);
                 }
             });
@@ -555,7 +607,7 @@ fn set_visible(app: &AppHandle, visible: Option<bool>) {
 fn set_dock(app: AppHandle, side: String, reserve: bool, size: f64) {
     {
         let state = app.state::<AppState>();
-        let mut dock = state.dock.lock().unwrap();
+        let mut dock = state.dock.lock().unwrap_or_else(|e| e.into_inner());
         dock.side = Side::parse(&side);
         dock.reserve = reserve;
         dock.size = size;
@@ -617,8 +669,8 @@ fn hide_settings_now(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("settings") {
         if w.is_visible().unwrap_or(false) {
             let _ = w.hide();
-            *app.state::<AppState>().settings_from.lock().unwrap() = Some(Instant::now());
-            mem::hidden(app, "settings", Some(Duration::from_secs(60)));
+            *app.state::<AppState>().settings_from.lock().unwrap_or_else(|e| e.into_inner()) = Some(Instant::now());
+            mem::hidden(app, "settings", Some(Duration::from_secs(25)));
         }
     }
 }
@@ -639,7 +691,7 @@ async fn open_settings(app: AppHandle, ax: Option<f64>, ay: Option<f64>) -> Resu
         .state::<AppState>()
         .settings_from
         .lock()
-        .unwrap()
+        .unwrap_or_else(|e| e.into_inner())
         .map(|t| t.elapsed() < Duration::from_millis(350))
         .unwrap_or(false);
     if visible || just_hidden {
@@ -708,7 +760,7 @@ fn place_popover(app: &AppHandle, w: f64, h: f64, ax: f64, ay: f64) -> Result<(i
     let (pw, ph) = ((w * scale) as i32, (h * scale) as i32);
     let gap = (2.0 * scale) as i32;
     let (ax, ay) = (mp.x + (ax * scale) as i32, mp.y + (ay * scale) as i32);
-    let side = app.state::<AppState>().dock.lock().unwrap().side;
+    let side = app.state::<AppState>().dock.lock().unwrap_or_else(|e| e.into_inner()).side;
     let (mx, my, mw, mh) = match main.current_monitor() {
         Ok(Some(m)) => (m.position().x, m.position().y, m.size().width as i32, m.size().height as i32),
         _ => (0, 0, 1920, 1080),
@@ -783,8 +835,8 @@ fn hide_panel_now(app: &AppHandle) {
     if let Some(p) = app.get_webview_window("panel") {
         if p.is_visible().unwrap_or(false) {
             let _ = p.hide();
-            app.state::<AppState>().panel.lock().unwrap().hidden_at = Some(Instant::now());
-            mem::hidden(app, "panel", Some(Duration::from_secs(300)));
+            app.state::<AppState>().panel.lock().unwrap_or_else(|e| e.into_inner()).hidden_at = Some(Instant::now());
+            mem::hidden(app, "panel", Some(Duration::from_secs(60)));
         }
     }
 }
@@ -793,7 +845,7 @@ fn hide_panel_now(app: &AppHandle) {
 /// Diabaikan bila panel baru saja dibuka lagi (klik cepat pindah alat).
 #[tauri::command]
 fn hide_panel(app: AppHandle) {
-    let recent = app.state::<AppState>().panel.lock().unwrap().opened_at.map(|t| t.elapsed() < Duration::from_millis(300)).unwrap_or(false);
+    let recent = app.state::<AppState>().panel.lock().unwrap_or_else(|e| e.into_inner()).opened_at.map(|t| t.elapsed() < Duration::from_millis(300)).unwrap_or(false);
     if !recent {
         hide_panel_now(&app);
     }
@@ -807,7 +859,7 @@ async fn open_panel(app: AppHandle, tool: String, ax: f64, ay: f64) -> Result<()
 
     // Klik tombol yang sama saat panel terbuka = tutup (toggle).
     {
-        let ps = state.panel.lock().unwrap();
+        let ps = state.panel.lock().unwrap_or_else(|e| e.into_inner());
         let visible = existing.as_ref().map(|p| p.is_visible().unwrap_or(false)).unwrap_or(false);
         let just_hidden = ps.hidden_at.map(|t| t.elapsed() < Duration::from_millis(350)).unwrap_or(false);
         if ps.tool == tool && (just_hidden || visible) {
@@ -828,7 +880,7 @@ async fn open_panel(app: AppHandle, tool: String, ax: f64, ay: f64) -> Result<()
     let (x, y, from) = place_popover(&app, w, h, ax, ay)?;
 
     {
-        let mut ps = state.panel.lock().unwrap();
+        let mut ps = state.panel.lock().unwrap_or_else(|e| e.into_inner());
         ps.tool = tool.clone();
         ps.hidden_at = None;
         ps.opened_at = Some(Instant::now());
@@ -882,7 +934,7 @@ fn tool_is_wide(app: &AppHandle, tool: &str) -> bool {
 fn panel_resize(app: AppHandle, wide: bool) -> Result<(), String> {
     let state = app.state::<AppState>();
     let (ax, ay) = {
-        let mut ps = state.panel.lock().unwrap();
+        let mut ps = state.panel.lock().unwrap_or_else(|e| e.into_inner());
         if ps.wide == wide {
             return Ok(());
         }
@@ -933,7 +985,7 @@ fn schedule_alarm(app: AppHandle, at_ms: Option<f64>) {
 /// Ganti daftar pengingat yang dijadwalkan (dikirim ulang oleh bar setiap to-do berubah).
 #[tauri::command]
 fn set_reminders(state: State<AppState>, list: Vec<Reminder>) {
-    *state.reminders.lock().unwrap() = list;
+    *state.reminders.lock().unwrap_or_else(|e| e.into_inner()) = list;
 }
 
 fn start_reminder_thread(app: AppHandle) {
@@ -942,8 +994,8 @@ fn start_reminder_thread(app: AppHandle) {
         let now = now_ms() as f64;
         let due: Vec<Reminder> = {
             let state = app.state::<AppState>();
-            let list = state.reminders.lock().unwrap();
-            let mut fired = state.fired.lock().unwrap();
+            let list = state.reminders.lock().unwrap_or_else(|e| e.into_inner());
+            let mut fired = state.fired.lock().unwrap_or_else(|e| e.into_inner());
             list.iter()
                 .filter(|r| r.at <= now && fired.insert(format!("{}@{}", r.id, r.at as u64)))
                 .cloned()
@@ -1097,7 +1149,7 @@ fn hide_search_now(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("search") {
         if w.is_visible().unwrap_or(false) {
             let _ = w.hide();
-            mem::hidden(app, "search", Some(Duration::from_secs(300)));
+            mem::hidden(app, "search", Some(Duration::from_secs(60)));
         }
     }
 }
@@ -1143,7 +1195,7 @@ async fn pick_color(app: AppHandle) -> Result<(), String> {
             .ok_or("Gagal menangkap layar")?;
         let png = encode_png_fast(&rgba, w as u32, h as u32).ok_or("Gagal memproses gambar")?;
         let url = format!("data:image/png;base64,{}", base64::engine::general_purpose::STANDARD.encode(png));
-        *app.state::<AppState>().capture.lock().unwrap() = Some(url);
+        *app.state::<AppState>().capture.lock().unwrap_or_else(|e| e.into_inner()) = Some(url);
         let win = match app.get_webview_window("picker") {
             Some(p) => p,
             None => WebviewWindowBuilder::new(&app, "picker", WebviewUrl::App("picker.html".into()))
@@ -1172,7 +1224,7 @@ async fn pick_color(app: AppHandle) -> Result<(), String> {
 /// Gambar layar yang baru ditangkap (diambil sekali, lalu dibuang dari memori).
 #[tauri::command]
 fn picker_data(state: State<AppState>) -> Option<String> {
-    state.capture.lock().unwrap().take()
+    state.capture.lock().unwrap_or_else(|e| e.into_inner()).take()
 }
 
 #[tauri::command]
@@ -1182,13 +1234,13 @@ fn picker_done(app: AppHandle) {
         // jarang dipakai: tutup total supaya memorinya kembali
         mem::hidden(&app, "picker", Some(Duration::from_secs(2)));
     }
-    app.state::<AppState>().capture.lock().unwrap().take();
+    app.state::<AppState>().capture.lock().unwrap_or_else(|e| e.into_inner()).take();
     if let Some(p) = app.get_webview_window("panel") {
-        let from = app.state::<AppState>().panel.lock().unwrap().from.clone();
+        let from = app.state::<AppState>().panel.lock().unwrap_or_else(|e| e.into_inner()).from.clone();
         let _ = app.emit_to("panel", "panel-open", serde_json::json!({ "tool": "color", "from": from }));
         let _ = p.show();
         let _ = p.set_focus();
-        app.state::<AppState>().panel.lock().unwrap().opened_at = Some(Instant::now());
+        app.state::<AppState>().panel.lock().unwrap_or_else(|e| e.into_inner()).opened_at = Some(Instant::now());
     }
 }
 
@@ -1207,6 +1259,31 @@ fn encode_png_fast(rgba: &[u8], w: u32, h: u32) -> Option<Vec<u8>> {
 }
 
 // ---------- Mulai ----------
+
+/// Terapkan pengaturan posisi/ukuran bar langsung dari sisi Rust setiap kali pengaturan disimpan,
+/// supaya perubahan dari jendela Pengaturan tetap berlaku walau halaman bar sedang sibuk.
+pub(crate) fn sync_dock_from_settings(app: &AppHandle, s: &Value) {
+    if !s.is_object() {
+        return;
+    }
+    let want = saved_dock(s);
+    let changed = {
+        let st = app.state::<AppState>();
+        let mut d = st.dock.lock().unwrap_or_else(|e| e.into_inner());
+        let c = d.side != want.side || d.reserve != want.reserve || (d.size - want.size).abs() > 0.5;
+        if c {
+            d.side = want.side;
+            d.reserve = want.reserve;
+            d.size = want.size;
+        }
+        c
+    };
+    if changed {
+        hide_panel_now(app);
+        let h = app.clone();
+        let _ = app.run_on_main_thread(move || apply_dock(&h));
+    }
+}
 
 fn saved_dock(s: &Value) -> Dock {
     let side = Side::parse(s["side"].as_str().unwrap_or("right"));
@@ -1235,6 +1312,8 @@ fn main() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .manage(AppState {
             sys: Mutex::new(System::new()),
+            procs: Mutex::new(System::new()),
+            own_cache: Mutex::new((Instant::now(), Vec::new())),
             dock: Mutex::new(Dock { side: Side::Right, reserve: true, visible: true, size: 320.0 }),
             screen_sig: Mutex::new(String::new()),
             alarm_gen: AtomicU64::new(0),
@@ -1256,11 +1335,12 @@ fn main() {
         .manage(Arc::new(donasi::Donasi::default()))
         .setup(|app| {
             let handle = app.handle().clone();
+            start_idle_trim(handle.clone());
             let store = Store::load(&handle);
             let settings = store.get("settings");
             app.manage(store);
             tg::autostart(&handle, app.state::<Arc<tg::Tg>>().inner().clone());
-            *app.state::<AppState>().dock.lock().unwrap() = saved_dock(&settings);
+            *app.state::<AppState>().dock.lock().unwrap_or_else(|e| e.into_inner()) = saved_dock(&settings);
 
             // Efek kaca buram (Acrylic) khas Windows 10/11.
             apply_blur(&handle, settings["blur"].as_bool().unwrap_or(true));
@@ -1468,6 +1548,8 @@ fn main() {
             dock::dock_config,
             dock::dock_layout,
             dock::dock_show,
+            dock::dock_debug,
+            mem_touch,
             dock::dock_hide,
             dock::dock_hold,
             dock::dock_windows,
@@ -1528,6 +1610,7 @@ fn main() {
             care::care_close,
             update::update_check,
             update::update_install,
+            update::update_install_version,
             update::update_releases,
             update::update_releases_hp
         ])

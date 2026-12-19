@@ -112,14 +112,14 @@ fn build(app: &AppHandle, files: &[(String, u64)], meta: &Value) -> Value {
 #[tauri::command(async)]
 pub fn aset_list(app: AppHandle, st: State<Arc<Aset>>, force: Option<bool>) -> Result<Value, String> {
     let fresh = {
-        let c = st.cache.lock().unwrap();
+        let c = st.cache.lock().unwrap_or_else(|e| e.into_inner());
         c.as_ref().filter(|(t, ..)| !force.unwrap_or(false) && t.elapsed() < Duration::from_secs(600)).map(|(_, f, m)| (f.clone(), m.clone()))
     };
     let (files, meta) = match fresh {
         Some(x) => x,
         None => {
             let (f, m) = tree()?;
-            *st.cache.lock().unwrap() = Some((Instant::now(), f.clone(), m.clone()));
+            *st.cache.lock().unwrap_or_else(|e| e.into_inner()) = Some((Instant::now(), f.clone(), m.clone()));
             (f, m)
         }
     };
@@ -136,7 +136,7 @@ pub fn aset_download(app: AppHandle, st: State<Arc<Aset>>, id: String) -> Result
         return Err("Aset tidak valid".into());
     }
     let list: Vec<(String, u64)> = {
-        let have = st.cache.lock().unwrap().as_ref().map(|(_, f, _)| f.clone());
+        let have = st.cache.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|(_, f, _)| f.clone());
         match have {
             Some(f) => f,
             None => tree()?.0,

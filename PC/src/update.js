@@ -66,6 +66,13 @@ const UpdateTool = (() => {
     render();
   }
 
+  /** Bandingkan "a.b.c": negatif bila a lebih lama dari b. */
+  function cmpVer(a, b) {
+    const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
+    for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
+    return 0;
+  }
+
   async function loadReleases() {
     try {
       releases = (await invoke("update_releases")) || [];
@@ -194,9 +201,38 @@ const UpdateTool = (() => {
         const item = el("div", "up-rel" + (i === 0 ? " open" : ""));
         item.innerHTML = `<button class="up-rh"><span class="up-tag">v${esc(tag)}</span><span class="up-rt"><b>${esc(r.name || "DeckCraft " + tag)}</b><small>${fmtDate(r.date)}</small></span>${mine ? '<span class="up-mine">Versi Anda</span>' : ""}<span class="up-chev">›</span></button><div class="up-rb">${notesHtml(r.body)}</div>`;
         item.querySelector(".up-rh").addEventListener("click", () => item.classList.toggle("open"));
+        // kembali ke versi lama (jaga-jaga bila versi baru bermasalah atau berat)
+        if (r.has_pkg && !mine && /^\d+\.\d+\.\d+$/.test(tag)) {
+          const older = cmpVer(tag, APP_INFO.version) < 0;
+          const rb = el("button", "pill-btn up-rollback", older ? "Kembali ke versi ini" : "Pasang versi ini");
+          let armed = 0;
+          rb.addEventListener("click", async (ev) => {
+            ev.stopPropagation();
+            if (!armed || Date.now() - armed > 6000) {
+              armed = Date.now();
+              rb.textContent = "Ketuk lagi untuk memasang v" + tag;
+              return;
+            }
+            rb.disabled = true;
+            rb.textContent = "Mengunduh…";
+            try {
+              // supaya DeckCraft tidak langsung menawarkan versi baru lagi setelah kembali
+              const latest = (info() || {}).version;
+              if (older && latest) SB.patchSettings({ update: { ...(SB.settings().update || {}), skip: latest } });
+              await invoke("update_install_version", { version: tag });
+            } catch (e) {
+              toast(String(e));
+              rb.disabled = false;
+              armed = 0;
+              rb.textContent = older ? "Kembali ke versi ini" : "Pasang versi ini";
+            }
+          });
+          item.querySelector(".up-rb").append(rb);
+        }
         list.append(item);
       });
     body.append(list);
+    body.append(el("p", "ln-note", "Bila versi baru bermasalah, buka rilis lama lalu ketuk Kembali ke versi ini. Data dan pengaturan tetap aman. Pembaruan otomatis tidak menawarkan versi yang Anda lewati sampai ada versi yang lebih baru."));
   }
 
   listen("update-progress", (p) => {

@@ -68,7 +68,7 @@ fn serve(l: TcpListener) {
     let _ = l.set_nonblocking(true);
     loop {
         {
-            let g = ACTIVE.lock().unwrap();
+            let g = ACTIVE.lock().unwrap_or_else(|e| e.into_inner());
             match g.as_ref() {
                 Some(a) if Instant::now() < a.until => {}
                 _ => return,
@@ -84,7 +84,7 @@ fn serve(l: TcpListener) {
                 let line = head.lines().next().unwrap_or("");
                 let given = line.split("c=").nth(1).and_then(|r| r.split(|c| c == ' ' || c == '&').next()).unwrap_or("").to_string();
                 let (code, body) = {
-                    let mut g = ACTIVE.lock().unwrap();
+                    let mut g = ACTIVE.lock().unwrap_or_else(|e| e.into_inner());
                     let mut res = (403u16, json!({ "ok": false, "error": "Kode salah" }));
                     if let Some(a) = g.as_mut() {
                         if secret_eq(&a.secret, &given) {
@@ -125,7 +125,7 @@ pub fn pair_code_new(app: AppHandle) -> Result<Value, String> {
     }
     let l = listener.ok_or("Port sambung sedang dipakai")?;
     let secret = rand_secret();
-    *ACTIVE.lock().unwrap() = Some(Active { secret: secret.clone(), payload, until: Instant::now() + TTL, tries: 0 });
+    *ACTIVE.lock().unwrap_or_else(|e| e.into_inner()) = Some(Active { secret: secret.clone(), payload, until: Instant::now() + TTL, tries: 0 });
     std::thread::spawn(move || serve(l));
     let code = format!("{}{}-{}", enc_host(o[2], o[3]), ALPHA[port_ix as usize] as char, secret);
     Ok(json!({ "code": code, "expires": 600 }))
@@ -133,7 +133,7 @@ pub fn pair_code_new(app: AppHandle) -> Result<Value, String> {
 
 #[tauri::command]
 pub fn pair_code_cancel() -> bool {
-    *ACTIVE.lock().unwrap() = None;
+    *ACTIVE.lock().unwrap_or_else(|e| e.into_inner()) = None;
     true
 }
 

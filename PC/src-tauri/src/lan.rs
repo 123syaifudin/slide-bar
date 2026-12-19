@@ -175,7 +175,7 @@ fn agent() -> ureq::Agent {
 }
 
 fn peer_of(lan: &Lan, id: &str) -> Result<Peer, String> {
-    lan.peers.lock().unwrap().get(id).cloned().ok_or_else(|| "Perangkat itu sedang tidak terhubung".to_string())
+    lan.peers.lock().unwrap_or_else(|e| e.into_inner()).get(id).cloned().ok_or_else(|| "Perangkat itu sedang tidak terhubung".to_string())
 }
 
 fn url(p: &Peer, path: &str) -> String {
@@ -249,9 +249,9 @@ fn sender(v: &Value) -> (String, String) {
 /// Tunggu jawaban pengguna untuk permintaan `wid` (maks. `secs`).
 fn ask(lan: &Lan, wid: &str, secs: u64) -> Option<String> {
     let (tx, rx) = mpsc::channel();
-    lan.waits.lock().unwrap().insert(wid.to_string(), tx);
+    lan.waits.lock().unwrap_or_else(|e| e.into_inner()).insert(wid.to_string(), tx);
     let ans = rx.recv_timeout(Duration::from_secs(secs)).ok();
-    lan.waits.lock().unwrap().remove(wid);
+    lan.waits.lock().unwrap_or_else(|e| e.into_inner()).remove(wid);
     ans
 }
 
@@ -259,7 +259,7 @@ fn authorize(app: &AppHandle, lan: &Lan, from: &(String, String)) -> bool {
     if from.0.is_empty() {
         return false;
     }
-    if is_member(&cfg(app), &from.0) || lan.allowed.lock().unwrap().contains(&from.0) {
+    if is_member(&cfg(app), &from.0) || lan.allowed.lock().unwrap_or_else(|e| e.into_inner()).contains(&from.0) {
         return true;
     }
     let wid = rand_id();
@@ -268,7 +268,7 @@ fn authorize(app: &AppHandle, lan: &Lan, from: &(String, String)) -> bool {
     let _ = app.emit("lan-asked", json!({ "wid": wid }));
     match ans.as_deref() {
         Some("yes") | Some("once") => {
-            lan.allowed.lock().unwrap().insert(from.0.clone());
+            lan.allowed.lock().unwrap_or_else(|e| e.into_inner()).insert(from.0.clone());
             true
         }
         _ => false,
@@ -326,7 +326,7 @@ fn handle(app: &AppHandle, lan: &Arc<Lan>, mut s: TcpStream, peer_ip: IpAddr) {
             let ans = ask(lan, &wid, 180);
             let _ = app.emit("lan-asked", json!({ "wid": wid }));
             if ans.as_deref() == Some("yes") {
-                lan.incoming.lock().unwrap().insert(tid, Vec::new());
+                lan.incoming.lock().unwrap_or_else(|e| e.into_inner()).insert(tid, Vec::new());
                 reply(&mut s, 200, &json!({ "ok": true }));
             } else {
                 reply(&mut s, 403, &json!({ "ok": false, "declined": true }));
@@ -335,10 +335,13 @@ fn handle(app: &AppHandle, lan: &Arc<Lan>, mut s: TcpStream, peer_ip: IpAddr) {
         ("PUT", p) if p.starts_with("/file/") => {
             let mut it = p.trim_start_matches("/file/").split('/');
             let tid = it.next().unwrap_or("").to_string();
-            if !lan.incoming.lock().unwrap().contains_key(&tid) {
+            if !lan.incoming.lock().unwrap_or_else(|e| e.into_inner()).contains_key(&tid) {
                 return reply(&mut s, 403, &json!({ "ok": false }));
             }
             let len: u64 = req.headers.get("content-length").and_then(|v| v.parse().ok()).unwrap_or(0);
+            if len > 16 * 1024 * 1024 * 1024 {
+                return reply(&mut s, 413, &json!({ "ok": false, "error": "Terlalu besar" }));
+            }
             let total: u64 = req.headers.get("x-total").and_then(|v| v.parse().ok()).unwrap_or(len);
             let done_before: u64 = req.headers.get("x-done").and_then(|v| v.parse().ok()).unwrap_or(0);
             let name = sanitize(req.query.get("name").map(String::as_str).unwrap_or("berkas"));
@@ -356,16 +359,20 @@ fn handle(app: &AppHandle, lan: &Arc<Lan>, mut s: TcpStream, peer_ip: IpAddr) {
                 }
             };
             let Ok(mut f) = fs::File::create(&out) else { return reply(&mut s, 500, &json!({ "ok": false })) };
-            let mut got = req.rest.len() as u64;
-            let _ = f.write_all(&req.rest);
+            // tulis paling banyak sepanjang Content-Length (sisa header bisa lebih panjang)
+            let first = (req.rest.len() as u64).min(len) as usize;
+            let mut got = first as u64;
+            let mut werr = f.write_all(&req.rest[..first]).is_err();
             let mut buf = vec![0u8; 64 * 1024];
             let mut last = Instant::now();
-            while got < len {
-                let n = match s.read(&mut buf) {
+            while !werr && got < len {
+                let want = ((len - got) as usize).min(buf.len());
+                let n = match s.read(&mut buf[..want]) {
                     Ok(0) | Err(_) => break,
                     Ok(n) => n,
                 };
                 if f.write_all(&buf[..n]).is_err() {
+                    werr = true;
                     break;
                 }
                 got += n as u64;
@@ -375,14 +382,14 @@ fn handle(app: &AppHandle, lan: &Arc<Lan>, mut s: TcpStream, peer_ip: IpAddr) {
                 }
             }
             drop(f);
-            if got < len {
+            if werr || got < len {
                 let _ = fs::remove_file(&out);
                 return reply(&mut s, 500, &json!({ "ok": false }));
             }
-            lan.incoming.lock().unwrap().entry(tid.clone()).or_default().push(out.to_string_lossy().into_owned());
+            lan.incoming.lock().unwrap_or_else(|e| e.into_inner()).entry(tid.clone()).or_default().push(out.to_string_lossy().into_owned());
             let _ = app.emit("lan-progress", json!({ "tid": tid, "done": done_before + got, "total": total, "dir": "in" }));
             if req.query.get("last").map(String::as_str) == Some("1") {
-                let files = lan.incoming.lock().unwrap().remove(&tid).unwrap_or_default();
+                let files = lan.incoming.lock().unwrap_or_else(|e| e.into_inner()).remove(&tid).unwrap_or_default();
                 let from = json!({ "id": req.headers.get("x-from-id").cloned().unwrap_or_default(), "name": pct_dec(req.headers.get("x-from-name").map(String::as_str).unwrap_or("Perangkat")) });
                 let _ = app.emit("lan-received", json!({ "tid": tid, "files": files, "from": from, "folder": downloads_dir(app).to_string_lossy(), "total": total }));
             }
@@ -436,7 +443,7 @@ fn serve(app: AppHandle, lan: Arc<Lan>) {
     let mut listener = None;
     for p in PORT..PORT + 10 {
         if let Ok(l) = TcpListener::bind(("0.0.0.0", p)) {
-            *lan.port.lock().unwrap() = p;
+            *lan.port.lock().unwrap_or_else(|e| e.into_inner()) = p;
             listener = Some(l);
             break;
         }
@@ -450,13 +457,30 @@ fn serve(app: AppHandle, lan: Arc<Lan>) {
         match l.accept() {
             Ok((s, addr)) => {
                 let _ = s.set_nonblocking(false);
+                // batasi koneksi aktif; yang berlebih ditutup agar thread tidak menumpuk
+                if LAN_CONNS.fetch_add(1, Ordering::SeqCst) >= LAN_MAX_CONNS {
+                    LAN_CONNS.fetch_sub(1, Ordering::SeqCst);
+                    continue;
+                }
                 let (app, lan) = (app.clone(), lan.clone());
-                std::thread::spawn(move || handle(&app, &lan, s, addr.ip()));
+                std::thread::spawn(move || {
+                    struct G;
+                    impl Drop for G {
+                        fn drop(&mut self) {
+                            LAN_CONNS.fetch_sub(1, Ordering::SeqCst);
+                        }
+                    }
+                    let _g = G;
+                    handle(&app, &lan, s, addr.ip())
+                });
             }
             Err(_) => std::thread::sleep(Duration::from_millis(80)),
         }
     }
 }
+
+static LAN_CONNS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+const LAN_MAX_CONNS: usize = 32;
 
 fn discover(app: AppHandle, lan: Arc<Lan>) {
     let Ok(sock) = UdpSocket::bind(("0.0.0.0", DISCO)) else { return };
@@ -469,14 +493,14 @@ fn discover(app: AppHandle, lan: Arc<Lan>) {
     while lan.running.load(Ordering::SeqCst) {
         if last_beacon.elapsed() > Duration::from_secs(3) {
             last_beacon = Instant::now();
-            let msg = json!({ "sb": 1, "id": me, "name": my_name(&app), "port": *lan.port.lock().unwrap() }).to_string();
+            let msg = json!({ "sb": 1, "id": me, "name": my_name(&app), "port": *lan.port.lock().unwrap_or_else(|e| e.into_inner()) }).to_string();
             let _ = sock.send_to(msg.as_bytes(), SocketAddr::from((Ipv4Addr::BROADCAST, DISCO)));
         }
         if let Ok((n, from)) = sock.recv_from(&mut buf) {
             if let Ok(v) = serde_json::from_slice::<Value>(&buf[..n]) {
                 let id = v["id"].as_str().unwrap_or("").to_string();
                 if v["sb"] == 1 && !id.is_empty() && id != me {
-                    lan.peers.lock().unwrap().insert(id.clone(), Peer { id, name: v["name"].as_str().unwrap_or("Perangkat").chars().take(60).collect(), ip: from.ip(), port: v["port"].as_u64().unwrap_or(PORT as u64) as u16, seen: Instant::now() });
+                    lan.peers.lock().unwrap_or_else(|e| e.into_inner()).insert(id.clone(), Peer { id, name: v["name"].as_str().unwrap_or("Perangkat").chars().take(60).collect(), ip: from.ip(), port: v["port"].as_u64().unwrap_or(PORT as u64) as u16, seen: Instant::now() });
                 }
             }
         }
@@ -487,12 +511,12 @@ fn discover(app: AppHandle, lan: Arc<Lan>) {
             let _ = app.emit("lan-peers", list);
         }
     }
-    lan.peers.lock().unwrap().clear();
+    lan.peers.lock().unwrap_or_else(|e| e.into_inner()).clear();
     let _ = app.emit("lan-peers", json!([]));
 }
 
 fn peer_list(lan: &Lan) -> Value {
-    let mut g = lan.peers.lock().unwrap();
+    let mut g = lan.peers.lock().unwrap_or_else(|e| e.into_inner());
     g.retain(|_, p| p.seen.elapsed() < Duration::from_secs(10));
     let mut v: Vec<&Peer> = g.values().collect();
     v.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
@@ -526,7 +550,7 @@ pub fn lan_info(app: AppHandle, lan: State<Arc<Lan>>) -> Value {
         "id": my_id(&app), "name": my_name(&app),
         "enabled": cfg(&app)["enabled"].as_bool().unwrap_or(false),
         "ip": local_ip().map(|i| i.to_string()).unwrap_or_default(),
-        "port": *lan.port.lock().unwrap(),
+        "port": *lan.port.lock().unwrap_or_else(|e| e.into_inner()),
         "downloads": downloads_dir(&app).to_string_lossy(),
     })
 }
@@ -544,14 +568,14 @@ pub fn lan_peers(lan: State<Arc<Lan>>) -> Value {
 
 #[tauri::command]
 pub fn lan_answer(lan: State<Arc<Lan>>, wid: String, answer: String) {
-    if let Some(tx) = lan.waits.lock().unwrap().get(&wid) {
+    if let Some(tx) = lan.waits.lock().unwrap_or_else(|e| e.into_inner()).get(&wid) {
         let _ = tx.send(answer);
     }
 }
 
 #[tauri::command]
 pub fn lan_forget(lan: State<Arc<Lan>>, id: String) {
-    lan.allowed.lock().unwrap().remove(&id);
+    lan.allowed.lock().unwrap_or_else(|e| e.into_inner()).remove(&id);
 }
 
 #[tauri::command(async)]

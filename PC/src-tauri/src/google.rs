@@ -112,7 +112,7 @@ fn token_request(form: &[(&str, &str)]) -> Result<Value, String> {
 
 /// Token akses yang masih berlaku (diperbarui otomatis dari refresh token).
 fn access_token(app: &AppHandle, g: &Google) -> Result<String, String> {
-    if let Some((t, exp)) = g.access.lock().unwrap().as_ref() {
+    if let Some((t, exp)) = g.access.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
         if Instant::now() < *exp {
             return Ok(t.clone());
         }
@@ -127,7 +127,7 @@ fn access_token(app: &AppHandle, g: &Google) -> Result<String, String> {
     let v = token_request(&form)?;
     let t = v["access_token"].as_str().ok_or("Google tidak memberi token")?.to_string();
     let life = v["expires_in"].as_u64().unwrap_or(3000).saturating_sub(120);
-    *g.access.lock().unwrap() = Some((t.clone(), Instant::now() + Duration::from_secs(life)));
+    *g.access.lock().unwrap_or_else(|e| e.into_inner()) = Some((t.clone(), Instant::now() + Duration::from_secs(life)));
     Ok(t)
 }
 
@@ -189,7 +189,7 @@ pub fn google_login(app: AppHandle, g: State<Google>, tasks: Option<bool>) -> Re
     } else if st.secret("google_refresh").is_none() {
         return Err("Google tidak memberi izin offline. Cabut akses DeckCraft di akun Google lalu coba lagi.".into());
     }
-    *g.access.lock().unwrap() = Some((access.clone(), Instant::now() + Duration::from_secs(tok["expires_in"].as_u64().unwrap_or(3000).saturating_sub(120))));
+    *g.access.lock().unwrap_or_else(|e| e.into_inner()) = Some((access.clone(), Instant::now() + Duration::from_secs(tok["expires_in"].as_u64().unwrap_or(3000).saturating_sub(120))));
     let info: Value = crate::update::agent().get(USERINFO).set("Authorization", &format!("Bearer {access}")).call().map_err(net)?.into_json().map_err(|e| e.to_string())?;
     let acc = json!({
         "email": info["email"], "name": info["name"].as_str().or(info["email"].as_str()).unwrap_or(""),
@@ -205,7 +205,7 @@ pub fn google_logout(app: AppHandle, g: State<Google>) {
         let _ = crate::update::agent().post("https://oauth2.googleapis.com/revoke").send_form(&[("token", r.as_str())]);
     }
     app.state::<Arc<Store>>().set_secret("google_refresh", None);
-    *g.access.lock().unwrap() = None;
+    *g.access.lock().unwrap_or_else(|e| e.into_inner()) = None;
     store::set_and_emit(&app, "account", Value::Null, "rust");
 }
 

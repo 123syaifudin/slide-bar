@@ -1083,7 +1083,7 @@ listen("dock-config", (p) => {
   setInterval(checkProfileRules, 30000);
   setInterval(() => shown && !document.hidden && refreshWins(), 2000);
   setInterval(() => shown && cfg.clock && !bases && renderWidgets(), 15000);
-  setInterval(updateMusic, 3000);
+  setInterval(() => shown && !document.hidden && updateMusic(), 3000);
   setInterval(() => shown && updateBin(), 10000);
   if (DEMO || cfg.mode === "always") reveal();
   // Baru saja diaktifkan: tampilkan sebentar supaya pengguna tahu letaknya.

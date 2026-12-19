@@ -250,7 +250,7 @@ fn pair_path(app: &AppHandle) -> Result<PathBuf, String> {
 }
 
 fn load_pair(app: &AppHandle, st: &Lite) -> Option<Pair> {
-    let mut g = st.pair.lock().unwrap();
+    let mut g = st.pair.lock().unwrap_or_else(|e| e.into_inner());
     if g.is_none() {
         *g = pair_path(app).ok().and_then(|p| std::fs::read(p).ok()).and_then(|b| serde_json::from_slice(&b).ok());
     }
@@ -279,7 +279,7 @@ fn read_index(p: &Pair) -> Result<(i64, Value), String> {
     // Indeks yang sama (file_unique_id tidak berubah) tidak diunduh ulang → sinkron jauh lebih cepat dan hemat data.
     let uniq = doc["file_unique_id"].as_str().unwrap_or("").to_string();
     if !uniq.is_empty() {
-        if let Some((u, v)) = INDEX_CACHE.lock().unwrap().as_ref() {
+        if let Some((u, v)) = INDEX_CACHE.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
             if *u == uniq {
                 return Ok((id, v.clone()));
             }
@@ -288,7 +288,7 @@ fn read_index(p: &Pair) -> Result<(i64, Value), String> {
     let bytes = download(&p.token, doc["file_id"].as_str().unwrap_or(""))?;
     let v: Value = serde_json::from_slice(&bytes).map_err(|_| "Indeks TeCloud rusak — buka Slide Bar di PC sekali untuk memperbaikinya".to_string())?;
     if !uniq.is_empty() {
-        *INDEX_CACHE.lock().unwrap() = Some((uniq, v.clone()));
+        *INDEX_CACHE.lock().unwrap_or_else(|e| e.into_inner()) = Some((uniq, v.clone()));
     }
     Ok((id, v))
 }
@@ -311,7 +311,7 @@ fn write_index(p: &Pair, msg: i64, v: &Value) -> Result<(), String> {
 
 /// Ubah indeks (baca terbaru → ubah → tulis). Dicoba ulang sekali bila PC menulis di saat yang sama.
 fn edit_index(st: &Lite, p: &Pair, f: impl Fn(&mut Value)) -> Result<Value, String> {
-    let _g = st.write.lock().unwrap();
+    let _g = st.write.lock().unwrap_or_else(|e| e.into_inner());
     let mut last = Err(String::new());
     for _ in 0..2 {
         let (msg, mut v) = read_index(p)?;
@@ -433,7 +433,7 @@ fn lite_pair(app: AppHandle, st: State<'_, Lite>, text: String) -> Result<Value,
     std::fs::write(&tmp, serde_json::to_vec(&p).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
     std::fs::rename(&tmp, &path).map_err(|e| e.to_string())?;
     let out = json!({ "bot": p.bot, "title": p.title });
-    *st.pair.lock().unwrap() = Some(p);
+    *st.pair.lock().unwrap_or_else(|e| e.into_inner()) = Some(p);
     Ok(out)
 }
 
@@ -447,7 +447,7 @@ fn lite_status(app: AppHandle, st: State<'_, Lite>) -> Value {
 
 #[tauri::command(async)]
 fn lite_unpair(app: AppHandle, st: State<'_, Lite>) -> bool {
-    *st.pair.lock().unwrap() = None;
+    *st.pair.lock().unwrap_or_else(|e| e.into_inner()) = None;
     if let Ok(p) = pair_path(&app) {
         let _ = std::fs::remove_file(p);
     }
@@ -516,7 +516,7 @@ fn lite_enc_unlock(app: AppHandle, st: State<'_, Lite>, pass: String) -> Result<
     let tmp = path.with_extension("tmp");
     std::fs::write(&tmp, serde_json::to_vec(&p).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
     std::fs::rename(&tmp, &path).map_err(|e| e.to_string())?;
-    *st.pair.lock().unwrap() = Some(p);
+    *st.pair.lock().unwrap_or_else(|e| e.into_inner()) = Some(p);
     Ok(true)
 }
 
@@ -680,7 +680,7 @@ fn lite_gallery(app: AppHandle, st: State<'_, Lite>) -> Result<Value, String> {
     let (_, v) = read_index(&p)?;
     let items = gallery_of(&v);
     // file_id disimpan di memori saja (tidak dikirim ke tampilan)
-    let mut ids = st.files.lock().unwrap();
+    let mut ids = st.files.lock().unwrap_or_else(|e| e.into_inner());
     ids.clear();
     for i in v["items"].as_array().cloned().unwrap_or_default() {
         if let Some(m) = i["m"].as_i64() {
@@ -708,7 +708,7 @@ fn data_url(b: &[u8]) -> String {
 fn lite_thumbs(app: AppHandle, st: State<'_, Lite>, ids: Vec<i64>) -> Result<Value, String> {
     let p = need(&app, &st)?;
     let want: Vec<(i64, String)> = {
-        let files = st.files.lock().unwrap();
+        let files = st.files.lock().unwrap_or_else(|e| e.into_inner());
         ids.iter().take(24).filter_map(|m| files.get(m).map(|(f, th, s)| (*m, if !th.is_empty() { th.clone() } else if *s < 4_000_000 { f.clone() } else { String::new() }))).filter(|(_, f)| !f.is_empty()).collect()
     };
     let out = Mutex::new(serde_json::Map::new());
@@ -719,7 +719,7 @@ fn lite_thumbs(app: AppHandle, st: State<'_, Lite>, ids: Vec<i64>) -> Result<Val
                 let i = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
                 let Some((m, f)) = want.get(i) else { break };
                 if let Ok(b) = download(&p.token, f) {
-                    out.lock().unwrap().insert(m.to_string(), json!(data_url(&b)));
+                    out.lock().unwrap_or_else(|e| e.into_inner()).insert(m.to_string(), json!(data_url(&b)));
                 }
             });
         }
@@ -731,7 +731,7 @@ fn lite_thumbs(app: AppHandle, st: State<'_, Lite>, ids: Vec<i64>) -> Result<Val
 #[tauri::command(async)]
 fn lite_photo(app: AppHandle, st: State<'_, Lite>, m: i64) -> Result<String, String> {
     let p = need(&app, &st)?;
-    let (f, _, s) = st.files.lock().unwrap().get(&m).cloned().ok_or("Foto tidak ditemukan — muat ulang galeri")?;
+    let (f, _, s) = st.files.lock().unwrap_or_else(|e| e.into_inner()).get(&m).cloned().ok_or("Foto tidak ditemukan — muat ulang galeri")?;
     if s > 20 * 1024 * 1024 {
         return Err("Berkas lebih dari 20 MB — buka dari PC atau Telegram".into());
     }

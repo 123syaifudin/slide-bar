@@ -50,6 +50,7 @@ const ExtHost = (() => {
     set: (k, v) => call("set", { k, v }),
     toast: (t) => call("toast", { t: String(t) }),
     badge: (n) => call("badge", { n: Number(n) || 0 }),
+    remind: (id, text, at) => call("remind", { id: String(id), text: String(text || ""), at: Number(at) || 0 }),
     copy: (t) => call("copy", { t: String(t) }),
     pdf: (doc) => call("pdf", { doc }),
     open: (path) => call("open", { path }),
@@ -109,6 +110,26 @@ const ExtHost = (() => {
         case "toast":
           toast(String(a.t || "").slice(0, 160));
           return reply(true, true);
+        case "remind": {
+          // Pengingat dari alat (mis. Catatan): masuk daftar To-do dengan penanda, jadi
+          // memakai notifikasi pengingat yang sama dan ikut tersinkron.
+          const rid = "note-" + id + "-" + String(a.id || "").replace(/[^\w-]/g, "").slice(0, 40);
+          if (rid.endsWith("-")) return reply(false, null, "ID pengingat kosong");
+          const at = Number(a.at) || 0;
+          if (at && at <= Date.now()) return reply(false, null, "Pilih waktu yang akan datang");
+          const list = Store.get("todos", []);
+          const i = list.findIndex((t) => t.id === rid);
+          const now = Date.now();
+          if (!at) {
+            if (i >= 0) list[i] = { ...list[i], deleted: true, text: "", updatedAt: now };
+          } else {
+            const rec = { id: rid, text: ("📝 " + String(a.text || "Catatan")).slice(0, 300), done: false, remindAt: at, reminded: false, createdAt: i >= 0 ? list[i].createdAt || now : now, updatedAt: now };
+            if (i < 0 && list.filter((t) => !t.deleted && String(t.id).startsWith("note-" + id + "-")).length >= 200) return reply(false, null, "Terlalu banyak pengingat dari alat ini");
+            if (i >= 0) list[i] = rec; else list.unshift(rec);
+          }
+          Store.set("todos", list);
+          return reply(true, true);
+        }
         case "badge": {
           // lencana angka di ikon alat (hanya jumlah pemberitahuan, 0 = hapus)
           const n = Math.max(0, Math.min(999, Math.floor(Number(a.n) || 0)));

@@ -142,6 +142,8 @@ pub fn update_releases() -> Result<Vec<Value>, String> {
             json!({
                 "tag": r["tag_name"], "name": r["name"], "body": r["body"],
                 "date": r["published_at"], "url": r["html_url"], "pre": r["prerelease"],
+                // rilis yang menyertakan latest.json (bertanda tangan) bisa dipasang ulang
+                "has_pkg": r["assets"].as_array().is_some_and(|a| a.iter().any(|x| x["name"] == "latest.json")),
             })
         })
         .collect())
@@ -185,6 +187,38 @@ pub fn hp_releases(list: &[Value]) -> Vec<Value> {
 #[tauri::command(async)]
 pub fn update_install<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
     let path = download_verified(&app)?;
+    launch_installer(&app, path)
+}
+
+/// `latest.json` milik satu rilis tertentu (untuk kembali ke versi lama). Tanda tangannya
+/// tetap diperiksa di `download_from`, jadi hanya rilis asli yang bisa dipasang.
+fn fetch_release_json(version: &str) -> Result<Value, String> {
+    let ver = semver::Version::parse(version.trim().trim_start_matches('v')).map_err(|_| "Nomor versi tidak valid".to_string())?;
+    for tag in [format!("v{ver}"), ver.to_string()] {
+        let url = format!("https://github.com/{REPO}/releases/download/{tag}/latest.json");
+        match agent().get(&url).call() {
+            Ok(r) => return r.into_json::<Value>().map_err(|_| "Data rilis tidak terbaca".to_string()),
+            Err(ureq::Error::Status(404, _)) => continue,
+            Err(_) => return Err("Tidak bisa terhubung ke GitHub — periksa koneksi internet".into()),
+        }
+    }
+    Err(format!("Rilis {ver} tidak punya paket yang bisa dipasang ulang"))
+}
+
+/// Pasang versi tertentu (termasuk yang lebih lama) — jaga-jaga bila versi baru bermasalah.
+#[tauri::command(async)]
+pub fn update_install_version<R: Runtime>(app: AppHandle<R>, version: String) -> Result<(), String> {
+    let want = version.trim().trim_start_matches('v').to_string();
+    let v = fetch_release_json(&want)?;
+    let got = v["version"].as_str().unwrap_or("").trim_start_matches('v');
+    if got != want {
+        return Err("Data rilis tidak cocok dengan versi yang dipilih — dibatalkan".into());
+    }
+    let path = download_from(&app, &v)?;
+    launch_installer(&app, path)
+}
+
+fn launch_installer<R: Runtime>(app: &AppHandle<R>, path: std::path::PathBuf) -> Result<(), String> {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -201,7 +235,7 @@ pub fn update_install<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
     }
     #[cfg(not(windows))]
     {
-        let _ = path;
+        let _ = (app, path);
         Err("Pembaruan otomatis hanya untuk Windows".into())
     }
 }
@@ -209,6 +243,11 @@ pub fn update_install<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
 /// Unduh installer ke folder sementara, cek SHA-256 + tanda tangan. Mengembalikan path-nya.
 pub fn download_verified<R: Runtime>(app: &AppHandle<R>) -> Result<std::path::PathBuf, String> {
     let v = fetch_latest()?.ok_or("Belum ada rilis")?;
+    download_from(app, &v)
+}
+
+/// Unduh installer sesuai `latest.json` (`v`), cek tanda tangan lalu SHA-256.
+fn download_from<R: Runtime>(app: &AppHandle<R>, v: &Value) -> Result<std::path::PathBuf, String> {
     let version = v["version"].as_str().unwrap_or("").trim_start_matches('v').to_string();
     let sha = v["sha256"].as_str().unwrap_or("").to_lowercase();
     let url = v["url"].as_str().unwrap_or("").to_string();
@@ -279,6 +318,13 @@ mod tests {
         }
         let r = update_releases();
         println!("releases: {:?}", r.map(|l| l.iter().map(|x| x["tag"].to_string()).collect::<Vec<_>>()));
+    }
+
+    #[test]
+    fn rilis_tertentu_harus_semver() {
+        assert!(fetch_release_json("../../evil").is_err());
+        assert!(fetch_release_json("0.18").is_err());
+        assert!(fetch_release_json("").is_err());
     }
 
     #[test]

@@ -49,28 +49,37 @@ fn ensure_window(app: &AppHandle) -> Result<tauri::WebviewWindow, String> {
         .skip_taskbar(true)
         .visible(false)
         .focused(false)
+        // HARUS sama dengan jendela lain: argumen berbeda membuat WebView2 menolak membuat
+        // tampilan (jendela ada tetapi kosong/tidak muncul).
+        .additional_browser_args(crate::mem::BROWSER_ARGS)
         .inner_size(600.0, 120.0)
         .build()
         .map_err(|e| e.to_string())
 }
 
+/// Ukuran awal (logis) sebelum tampilan sempat melaporkan ukuran sebenarnya.
+const DEFAULT_LAYOUT: (f64, f64) = (760.0, 150.0);
+
 /// Tempatkan jendela di tengah tepi layar sesuai ukuran & jarak yang dilaporkan tampilan.
+/// Posisi dihitung dari area kerja, jadi dock bawah berada tepat di atas taskbar (dan di atas
+/// bilah bila bilah menyisihkan ruang), bukan tersembunyi di belakang taskbar.
 fn place(app: &AppHandle, st: &DockState) {
     let Some(w) = app.get_webview_window(LABEL) else { return };
-    let (lw, lh, off, top) = {
-        let i = st.inner.lock().unwrap();
+    let (mut lw, mut lh, off, top) = {
+        let i = st.inner.lock().unwrap_or_else(|e| e.into_inner());
         (i.layout.0, i.layout.1, i.layout.2, i.top)
     };
     if lw < 1.0 || lh < 1.0 {
-        return;
+        (lw, lh) = DEFAULT_LAYOUT;
     }
     let Ok(Some(m)) = app.primary_monitor() else { return };
     let sc = m.scale_factor();
     let (pw, ph) = ((lw * sc).round() as i32, (lh * sc).round() as i32);
-    let (mp, ms) = (m.position(), m.size());
-    let x = mp.x + (ms.width as i32 - pw) / 2;
+    let wa = m.work_area();
+    let (ax, ay, aw, ah) = (wa.position.x, wa.position.y, wa.size.width as i32, wa.size.height as i32);
+    let x = ax + (aw - pw) / 2;
     let gap = (off * sc).round() as i32;
-    let y = if top { mp.y + gap } else { mp.y + ms.height as i32 - ph - gap };
+    let y = if top { ay + gap } else { ay + ah - ph - gap };
     let _ = w.set_size(PhysicalSize::new(pw as u32, ph as u32));
     let _ = w.set_position(PhysicalPosition::new(x, y));
 }
@@ -82,18 +91,18 @@ fn decide_top(app: &AppHandle, pos: &str) -> bool {
         _ => {
             // otomatis: bila bilah utama sudah di bawah (gaya Taskbar), dock pindah ke atas
             let st = app.state::<crate::AppState>();
-            let d = st.dock.lock().unwrap();
+            let d = st.dock.lock().unwrap_or_else(|e| e.into_inner());
             d.visible && d.side == crate::Side::Taskbar
         }
     }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn dock_config(app: AppHandle, state: State<DockState>, enabled: bool, autohide: bool, pos: String) -> Result<Value, String> {
     if !enabled {
         let _ = dock_thumbs_clear(state.clone());
         {
-            let mut i = state.inner.lock().unwrap();
+            let mut i = state.inner.lock().unwrap_or_else(|e| e.into_inner());
             i.enabled = false;
             i.shown = false;
         }
@@ -104,7 +113,7 @@ pub fn dock_config(app: AppHandle, state: State<DockState>, enabled: bool, autoh
     }
     let top = decide_top(&app, &pos);
     let start_hook = {
-        let mut i = state.inner.lock().unwrap();
+        let mut i = state.inner.lock().unwrap_or_else(|e| e.into_inner());
         i.enabled = true;
         i.autohide = autohide;
         i.top = top;
@@ -133,7 +142,7 @@ fn show(app: &AppHandle, st: &DockState, emit: bool) {
     let Ok(w) = ensure_window(app) else { return };
     place(app, st);
     {
-        let mut i = st.inner.lock().unwrap();
+        let mut i = st.inner.lock().unwrap_or_else(|e| e.into_inner());
         i.shown = true;
         i.out_since = None;
     }
@@ -146,7 +155,7 @@ fn show(app: &AppHandle, st: &DockState, emit: bool) {
 
 #[tauri::command]
 pub fn dock_show(app: AppHandle, state: State<DockState>) {
-    if state.inner.lock().unwrap().enabled {
+    if state.inner.lock().unwrap_or_else(|e| e.into_inner()).enabled {
         show(&app, &state, true);
     }
 }
@@ -156,14 +165,14 @@ pub fn dock_show(app: AppHandle, state: State<DockState>) {
 pub fn dock_hide(app: AppHandle, state: State<DockState>, force: bool, user: bool) {
     let _ = user;
     let (auto, hold) = {
-        let i = state.inner.lock().unwrap();
+        let i = state.inner.lock().unwrap_or_else(|e| e.into_inner());
         (i.autohide, i.hold)
     };
     if hold && !force {
         return;
     }
     if auto || force {
-        state.inner.lock().unwrap().shown = false;
+        state.inner.lock().unwrap_or_else(|e| e.into_inner()).shown = false;
         if let Some(w) = app.get_webview_window(LABEL) {
             let _ = w.hide();
         }
@@ -172,14 +181,14 @@ pub fn dock_hide(app: AppHandle, state: State<DockState>, force: bool, user: boo
 
 #[tauri::command]
 pub fn dock_hold(state: State<DockState>, hold: bool) {
-    let mut i = state.inner.lock().unwrap();
+    let mut i = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     i.hold = hold;
     i.out_since = None;
 }
 
 #[tauri::command]
 pub fn dock_layout(app: AppHandle, state: State<DockState>, w: f64, h: f64, offset: f64) {
-    state.inner.lock().unwrap().layout = (w.clamp(40.0, 4000.0), h.clamp(40.0, 2000.0), offset.clamp(0.0, 400.0));
+    state.inner.lock().unwrap_or_else(|e| e.into_inner()).layout = (w.clamp(40.0, 4000.0), h.clamp(40.0, 2000.0), offset.clamp(0.0, 400.0));
     place(&app, &state);
 }
 
@@ -194,11 +203,46 @@ pub fn dock_keyboard(app: AppHandle, on: bool) {
     }
 }
 
+/// Keadaan dock untuk diagnosis di Pengaturan. `force` = paksa tampil di posisi bawaan.
+#[tauri::command(async)]
+pub fn dock_debug(app: AppHandle, state: State<DockState>, force: bool) -> Value {
+    let (enabled, shown, auto, top, layout) = {
+        let i = state.inner.lock().unwrap_or_else(|e| e.into_inner());
+        (i.enabled, i.shown, i.autohide, i.top, i.layout)
+    };
+    if force {
+        {
+            let mut i = state.inner.lock().unwrap_or_else(|e| e.into_inner());
+            i.enabled = true;
+        }
+        show(&app, &state, true);
+    }
+    let w = app.get_webview_window(LABEL);
+    let pos = w.as_ref().and_then(|w| w.outer_position().ok()).map(|p| json!([p.x, p.y]));
+    let size = w.as_ref().and_then(|w| w.outer_size().ok()).map(|p| json!([p.width, p.height]));
+    let mon = app.primary_monitor().ok().flatten().map(|m| {
+        let wa = m.work_area();
+        json!({ "size": [m.size().width, m.size().height], "work": [wa.position.x, wa.position.y, wa.size.width, wa.size.height], "scale": m.scale_factor() })
+    });
+    json!({
+        "enabled": enabled,
+        "window": w.is_some(),
+        "visible": w.as_ref().and_then(|w| w.is_visible().ok()),
+        "shown": shown,
+        "autohide": auto,
+        "top": top,
+        "layout": [layout.0, layout.1, layout.2],
+        "pos": pos,
+        "size": size,
+        "monitor": mon,
+    })
+}
+
 /// Tombol Win+D atau pintasan yang memanggil dock.
 pub fn toggle(app: &AppHandle) {
     let st = app.state::<DockState>();
     let (enabled, shown) = {
-        let i = st.inner.lock().unwrap();
+        let i = st.inner.lock().unwrap_or_else(|e| e.into_inner());
         (i.enabled, i.shown)
     };
     if !enabled {
@@ -217,7 +261,7 @@ pub fn start(app: AppHandle) {
         std::thread::sleep(Duration::from_millis(110));
         let st = app.state::<DockState>();
         let (enabled, auto, shown, hold, top) = {
-            let i = st.inner.lock().unwrap();
+            let i = st.inner.lock().unwrap_or_else(|e| e.into_inner());
             (i.enabled, i.autohide, i.shown, i.hold, i.top)
         };
         if !enabled || !auto {
@@ -228,7 +272,7 @@ pub fn start(app: AppHandle) {
         let (cx, cy) = (cur.x - mp.x as f64, cur.y - mp.y as f64);
         let at_edge = cx > ms.width as f64 * 0.2 && cx < ms.width as f64 * 0.8 && if top { cy <= 1.0 } else { cy >= ms.height as f64 - 2.0 };
         if !shown {
-            let mut i = st.inner.lock().unwrap();
+            let mut i = st.inner.lock().unwrap_or_else(|e| e.into_inner());
             i.hot_ticks = if at_edge { i.hot_ticks + 1 } else { 0 };
             if i.hot_ticks >= 3 {
                 i.hot_ticks = 0;
@@ -238,14 +282,14 @@ pub fn start(app: AppHandle) {
             continue;
         }
         if hold || at_edge {
-            st.inner.lock().unwrap().out_since = None;
+            st.inner.lock().unwrap_or_else(|e| e.into_inner()).out_since = None;
             continue;
         }
         let inside = app.get_webview_window(LABEL).and_then(|w| Some((w.outer_position().ok()?, w.outer_size().ok()?))).map(|(p, s)| {
             let pad = 28.0;
             cur.x >= p.x as f64 - pad && cur.x <= (p.x + s.width as i32) as f64 + pad && cur.y >= p.y as f64 - pad && cur.y <= (p.y + s.height as i32) as f64 + pad
         });
-        let mut i = st.inner.lock().unwrap();
+        let mut i = st.inner.lock().unwrap_or_else(|e| e.into_inner());
         if inside == Some(true) {
             i.out_since = None;
         } else {
@@ -279,7 +323,7 @@ pub fn dock_windows() -> Vec<Value> {
     }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn dock_focus(hwnd: i64, toggle: bool) {
     #[cfg(windows)]
     crate::dockwin::focus(hwnd as isize, toggle);
@@ -287,7 +331,7 @@ pub fn dock_focus(hwnd: i64, toggle: bool) {
     let _ = (hwnd, toggle);
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn dock_minimize(hwnd: i64) {
     #[cfg(windows)]
     crate::dockwin::minimize(hwnd as isize);
@@ -295,7 +339,7 @@ pub fn dock_minimize(hwnd: i64) {
     let _ = hwnd;
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn dock_close(hwnd: i64) {
     #[cfg(windows)]
     crate::dockwin::close(hwnd as isize);
@@ -359,7 +403,7 @@ pub struct ThumbReq {
 
 #[tauri::command]
 pub fn dock_thumbs_clear(state: State<DockState>) -> Result<(), String> {
-    let old = std::mem::take(&mut state.inner.lock().unwrap().thumbs);
+    let old = std::mem::take(&mut state.inner.lock().unwrap_or_else(|e| e.into_inner()).thumbs);
     #[cfg(windows)]
     for t in old {
         crate::dockwin::thumb_unregister(t);
@@ -369,7 +413,7 @@ pub fn dock_thumbs_clear(state: State<DockState>) -> Result<(), String> {
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn dock_thumbs(app: AppHandle, state: State<DockState>, items: Vec<ThumbReq>) -> Vec<bool> {
     let _ = dock_thumbs_clear(state.clone());
     #[cfg(windows)]
@@ -387,7 +431,7 @@ pub fn dock_thumbs(app: AppHandle, state: State<DockState>, items: Vec<ThumbReq>
                 None => ok.push(false),
             }
         }
-        state.inner.lock().unwrap().thumbs = keep;
+        state.inner.lock().unwrap_or_else(|e| e.into_inner()).thumbs = keep;
         return ok;
     }
     #[cfg(not(windows))]

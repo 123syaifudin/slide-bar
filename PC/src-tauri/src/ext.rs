@@ -129,14 +129,14 @@ fn ext_dir(app: &AppHandle, id: &str) -> Result<PathBuf, String> {
 fn catalog_cached(app: &AppHandle, force: bool) -> Result<Value, String> {
     let st = app.state::<Arc<Ext>>();
     if !force {
-        if let Some((t, v)) = st.cache.lock().unwrap().as_ref() {
+        if let Some((t, v)) = st.cache.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
             if t.elapsed() < Duration::from_secs(600) {
                 return Ok(v.clone());
             }
         }
     }
     let v = load_catalog()?;
-    *st.cache.lock().unwrap() = Some((Instant::now(), v.clone()));
+    *st.cache.lock().unwrap_or_else(|e| e.into_inner()) = Some((Instant::now(), v.clone()));
     Ok(v)
 }
 
@@ -276,7 +276,7 @@ pub fn ext_remove(app: AppHandle, id: String, wipe: Option<bool>) -> Result<(), 
 #[tauri::command(async)]
 pub fn ext_shot(app: AppHandle, id: String, file: String) -> Result<String, String> {
     let key = format!("{id}/{file}");
-    if let Some(v) = app.state::<Arc<Ext>>().shots.lock().unwrap().get(&key) {
+    if let Some(v) = app.state::<Arc<Ext>>().shots.lock().unwrap_or_else(|e| e.into_inner()).get(&key) {
         return Ok(v.clone());
     }
     let cat = catalog_cached(&app, false)?;
@@ -291,7 +291,7 @@ pub fn ext_shot(app: AppHandle, id: String, file: String) -> Result<String, Stri
     }
     let mime = if file.to_lowercase().ends_with(".png") { "image/png" } else if file.to_lowercase().ends_with(".webp") { "image/webp" } else { "image/jpeg" };
     let url = format!("data:{mime};base64,{}", base64::engine::general_purpose::STANDARD.encode(&bytes));
-    app.state::<Arc<Ext>>().shots.lock().unwrap().insert(key, url.clone());
+    app.state::<Arc<Ext>>().shots.lock().unwrap_or_else(|e| e.into_inner()).insert(key, url.clone());
     Ok(url)
 }
 
@@ -313,7 +313,7 @@ pub fn dev_meta(html_path: &std::path::Path) -> Result<Value, String> {
     }
     let dir = html_path.parent().map(|d| d.to_path_buf()).unwrap_or_default();
     let mf: Value = fs::read_to_string(dir.join("manifest.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(json!({}));
-    let has_manifest = mf.is_object() && !mf.as_object().unwrap().is_empty();
+    let has_manifest = mf.as_object().map(|o| !o.is_empty()).unwrap_or(false);
     // id: dari manifest, atau dari nama folder/file
     let raw_id = mf["id"].as_str().map(String::from).unwrap_or_else(|| {
         let stem = html_path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();

@@ -147,6 +147,48 @@ fn read_req(s: &mut TcpStream) -> Option<Req> {
     }
 }
 
+use std::sync::atomic::AtomicUsize;
+static UPLOADS: AtomicUsize = AtomicUsize::new(0);
+static CONNS: AtomicUsize = AtomicUsize::new(0);
+const MAX_UPLOADS: usize = 3;
+const MAX_CONNS: usize = 24;
+
+/// Penjaga hitungan: melepas slot otomatis saat keluar dari lingkup (termasuk saat error).
+struct Slot(&'static AtomicUsize);
+impl Slot {
+    fn take(c: &'static AtomicUsize, max: usize) -> Option<Slot> {
+        if c.fetch_add(1, Ordering::SeqCst) >= max {
+            c.fetch_sub(1, Ordering::SeqCst);
+            return None;
+        }
+        Some(Slot(c))
+    }
+}
+impl Drop for Slot {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+/// Percobaan kode salah per alamat IP: 8 kali dalam 60 detik → ditolak sementara (anti tebak-tebakan).
+fn guess_blocked(ip: IpAddr, failed: bool) -> bool {
+    use std::collections::HashMap;
+    use std::sync::{Mutex, OnceLock};
+    static FAILS: OnceLock<Mutex<HashMap<IpAddr, (u32, Instant)>>> = OnceLock::new();
+    let mut m = FAILS.get_or_init(|| Mutex::new(HashMap::new())).lock().unwrap_or_else(|e| e.into_inner());
+    if m.len() > 512 {
+        m.retain(|_, v| v.1.elapsed() < Duration::from_secs(60));
+    }
+    let e = m.entry(ip).or_insert((0, Instant::now()));
+    if e.1.elapsed() >= Duration::from_secs(60) {
+        *e = (0, Instant::now());
+    }
+    if failed {
+        e.0 += 1;
+    }
+    e.0 > 8
+}
+
 fn send(s: &mut TcpStream, code: u16, ct: &str, body: &[u8]) {
     let _ = write!(s, "HTTP/1.1 {code} X\r\nContent-Type: {ct}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n", body.len());
     let _ = s.write_all(body);
@@ -180,6 +222,9 @@ fn handle(app: &AppHandle, ph: &Arc<Phone>, mut s: TcpStream, ip: IpAddr) {
     let given = req.q.get("t").cloned().unwrap_or_default();
     // perbandingan waktu-konstan sederhana
     let ok = given.len() == tok.len() && given.bytes().zip(tok.bytes()).fold(0u8, |a, (x, y)| a | (x ^ y)) == 0;
+    if guess_blocked(ip, !ok) {
+        return json_reply(&mut s, 429, json!({ "ok": false, "error": "Terlalu banyak percobaan, coba lagi sebentar" }));
+    }
     if req.path == "/" && req.method == "GET" {
         if !ok {
             return send(&mut s, 403, "text/html; charset=utf-8", "<meta name=viewport content='width=device-width'><body style='font-family:sans-serif;padding:24px'><h3>DeckCraft</h3><p>Kode tidak valid. Pindai ulang kode QR di laptop.</p>".as_bytes());
@@ -190,11 +235,11 @@ fn handle(app: &AppHandle, ph: &Arc<Phone>, mut s: TcpStream, ip: IpAddr) {
         return json_reply(&mut s, 403, json!({ "ok": false, "error": "Kode tidak valid" }));
     }
     let name = device_name(req.h.get("user-agent").map(String::as_str).unwrap_or(""));
-    ph.devices.lock().unwrap().insert(ip.to_string(), (name.clone(), Instant::now()));
+    ph.devices.lock().unwrap_or_else(|e| e.into_inner()).insert(ip.to_string(), (name.clone(), Instant::now()));
     match (req.method.as_str(), req.path.as_str()) {
         ("GET", "/api/state") => {
-            let out: Vec<Value> = ph.outbox.lock().unwrap().iter().map(|o| json!({ "id": o.id, "name": o.name, "size": o.size })).collect();
-            let c = ph.clip.lock().unwrap().clone();
+            let out: Vec<Value> = ph.outbox.lock().unwrap_or_else(|e| e.into_inner()).iter().map(|o| json!({ "id": o.id, "name": o.name, "size": o.size })).collect();
+            let c = ph.clip.lock().unwrap_or_else(|e| e.into_inner()).clone();
             json_reply(&mut s, 200, json!({ "ok": true, "outbox": out, "clip": { "seq": c.0, "text": c.1, "at": c.2 } }));
         }
         ("POST", "/api/upload") => {
@@ -209,29 +254,38 @@ fn handle(app: &AppHandle, ph: &Arc<Phone>, mut s: TcpStream, ip: IpAddr) {
             };
             let out = unique_path(&folder(app), &stem, &ext);
             let Ok(mut f) = fs::File::create(&out) else { return json_reply(&mut s, 500, json!({ "ok": false })) };
-            let mut got = req.rest.len() as u64;
-            let _ = f.write_all(&req.rest);
+            let Some(_slot) = Slot::take(&UPLOADS, MAX_UPLOADS) else {
+                drop(f);
+                let _ = fs::remove_file(&out);
+                return json_reply(&mut s, 429, json!({ "ok": false, "error": "Terlalu banyak unggahan bersamaan, coba lagi sebentar" }));
+            };
+            // tulis paling banyak sepanjang Content-Length (sisa header bisa lebih panjang)
+            let first = (req.rest.len() as u64).min(len) as usize;
+            let mut got = first as u64;
+            let mut werr = f.write_all(&req.rest[..first]).is_err();
             let mut buf = vec![0u8; 64 * 1024];
-            while got < len {
-                let n = match s.read(&mut buf) {
+            while !werr && got < len {
+                let want = ((len - got) as usize).min(buf.len());
+                let n = match s.read(&mut buf[..want]) {
                     Ok(0) | Err(_) => break,
                     Ok(n) => n,
                 };
                 if f.write_all(&buf[..n]).is_err() {
+                    werr = true;
                     break;
                 }
                 got += n as u64;
             }
             drop(f);
-            if got < len {
+            if werr || got < len {
                 let _ = fs::remove_file(&out);
                 return json_reply(&mut s, 500, json!({ "ok": false, "error": "Unggahan terputus" }));
             }
             let batch = req.q.get("batch").cloned().unwrap_or_else(|| rand_hex(4));
             let file_name = out.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-            ph.batches.lock().unwrap().entry(batch.clone()).or_default().push(file_name);
+            ph.batches.lock().unwrap_or_else(|e| e.into_inner()).entry(batch.clone()).or_default().push(file_name);
             if req.q.get("last").map(String::as_str) == Some("1") {
-                let names = ph.batches.lock().unwrap().remove(&batch).unwrap_or_default();
+                let names = ph.batches.lock().unwrap_or_else(|e| e.into_inner()).remove(&batch).unwrap_or_default();
                 let shown: Vec<&String> = names.iter().take(3).collect();
                 let _ = app.emit("phone-batch", json!({ "device": name, "count": names.len(), "names": shown, "folder": folder(app).to_string_lossy() }));
             }
@@ -252,7 +306,7 @@ fn handle(app: &AppHandle, ph: &Arc<Phone>, mut s: TcpStream, ip: IpAddr) {
         }
         ("GET", p) if p.starts_with("/api/file/") => {
             let id = p.trim_start_matches("/api/file/");
-            let o = ph.outbox.lock().unwrap().iter().find(|o| o.id == id).cloned();
+            let o = ph.outbox.lock().unwrap_or_else(|e| e.into_inner()).iter().find(|o| o.id == id).cloned();
             let Some(o) = o else { return json_reply(&mut s, 404, json!({ "ok": false })) };
             let Ok(mut f) = fs::File::open(&o.path) else { return json_reply(&mut s, 404, json!({ "ok": false })) };
             let len = f.metadata().map(|m| m.len()).unwrap_or(0);
@@ -268,7 +322,7 @@ fn serve(app: AppHandle, ph: Arc<Phone>) {
     let mut listener = None;
     for p in PORT..PORT + 10 {
         if let Ok(l) = TcpListener::bind(("0.0.0.0", p)) {
-            *ph.port.lock().unwrap() = p;
+            *ph.port.lock().unwrap_or_else(|e| e.into_inner()) = p;
             listener = Some(l);
             break;
         }
@@ -282,8 +336,13 @@ fn serve(app: AppHandle, ph: Arc<Phone>) {
         match l.accept() {
             Ok((s, addr)) => {
                 let _ = s.set_nonblocking(false);
+                // batasi koneksi aktif; yang berlebih ditutup agar thread tidak menumpuk
+                let Some(slot) = Slot::take(&CONNS, MAX_CONNS) else { continue };
                 let (app, ph) = (app.clone(), ph.clone());
-                std::thread::spawn(move || handle(&app, &ph, s, addr.ip()));
+                std::thread::spawn(move || {
+                    let _slot = slot;
+                    handle(&app, &ph, s, addr.ip())
+                });
             }
             Err(_) => std::thread::sleep(Duration::from_millis(80)),
         }
@@ -308,20 +367,20 @@ pub fn start(app: AppHandle) {
 
 fn info(app: &AppHandle, ph: &Phone) -> Value {
     let on = cfg(app)["enabled"].as_bool().unwrap_or(false);
-    let listening = ph.running.load(Ordering::SeqCst) && *ph.port.lock().unwrap() != 0;
-    let port = *ph.port.lock().unwrap();
+    let listening = ph.running.load(Ordering::SeqCst) && *ph.port.lock().unwrap_or_else(|e| e.into_inner()) != 0;
+    let port = *ph.port.lock().unwrap_or_else(|e| e.into_inner());
     let ip = local_ip().map(|i| i.to_string());
     let url = match (&ip, on && listening) {
         (Some(ip), true) => Some(format!("http://{ip}:{port}/?t={}", token(app))),
         _ => None,
     };
     let devices: Vec<Value> = {
-        let mut d = ph.devices.lock().unwrap();
+        let mut d = ph.devices.lock().unwrap_or_else(|e| e.into_inner());
         d.retain(|_, (_, t)| t.elapsed() < Duration::from_secs(90));
         d.iter().map(|(ip, (n, _))| json!({ "id": ip, "name": n, "ip": ip })).collect()
     };
-    let out: Vec<Value> = ph.outbox.lock().unwrap().iter().map(|o| json!({ "id": o.id, "name": o.name, "path": o.path, "size": o.size, "at": o.at })).collect();
-    let c = ph.clip.lock().unwrap().clone();
+    let out: Vec<Value> = ph.outbox.lock().unwrap_or_else(|e| e.into_inner()).iter().map(|o| json!({ "id": o.id, "name": o.name, "path": o.path, "size": o.size, "at": o.at })).collect();
+    let c = ph.clip.lock().unwrap_or_else(|e| e.into_inner()).clone();
     json!({
         "enabled": on, "listening": listening, "ip": ip, "port": port, "url": url, "devices": devices, "outbox": out,
         "clip": { "seq": c.0, "text": c.1, "at": c.2 }, "folder": folder(app).to_string_lossy(),
@@ -352,14 +411,14 @@ pub fn phone_config(app: AppHandle, ph: State<Arc<Phone>>) -> Value {
 #[tauri::command]
 pub fn phone_reset(app: AppHandle, ph: State<Arc<Phone>>) -> Value {
     app.state::<Arc<Store>>().set_secret("phone_token", Some(&rand_hex(12)));
-    ph.devices.lock().unwrap().clear();
+    ph.devices.lock().unwrap_or_else(|e| e.into_inner()).clear();
     info(&app, &ph)
 }
 
 #[tauri::command]
 pub fn phone_offer(ph: State<Arc<Phone>>, paths: Vec<String>) -> Vec<Value> {
     {
-        let mut o = ph.outbox.lock().unwrap();
+        let mut o = ph.outbox.lock().unwrap_or_else(|e| e.into_inner());
         for p in paths {
             if let Ok(md) = fs::metadata(&p) {
                 if md.is_file() {
@@ -376,7 +435,7 @@ pub fn phone_offer(ph: State<Arc<Phone>>, paths: Vec<String>) -> Vec<Value> {
 #[tauri::command]
 pub fn phone_unoffer(ph: State<Arc<Phone>>, id: Option<String>) -> Vec<Value> {
     {
-        let mut o = ph.outbox.lock().unwrap();
+        let mut o = ph.outbox.lock().unwrap_or_else(|e| e.into_inner());
         match id {
             Some(id) => o.retain(|x| x.id != id),
             None => o.clear(),
@@ -386,13 +445,13 @@ pub fn phone_unoffer(ph: State<Arc<Phone>>, id: Option<String>) -> Vec<Value> {
 }
 
 fn outbox_json(ph: &Phone) -> Vec<Value> {
-    ph.outbox.lock().unwrap().iter().map(|o| json!({ "id": o.id, "name": o.name, "path": o.path, "size": o.size, "at": o.at })).collect()
+    ph.outbox.lock().unwrap_or_else(|e| e.into_inner()).iter().map(|o| json!({ "id": o.id, "name": o.name, "path": o.path, "size": o.size, "at": o.at })).collect()
 }
 
 /// Teks dari laptop untuk diambil HP.
 #[tauri::command]
 pub fn phone_clip(ph: State<Arc<Phone>>, text: String) -> u64 {
-    let mut c = ph.clip.lock().unwrap();
+    let mut c = ph.clip.lock().unwrap_or_else(|e| e.into_inner());
     *c = (c.0 + 1, text.chars().take(100_000).collect(), now_ms());
     c.0
 }
@@ -429,3 +488,22 @@ $('ob').innerHTML=r.outbox.length?r.outbox.map(o=>'<div class="f"><span>'+o.name
 $('gt').onclick=()=>{$('cl').textContent=last||'(kosong)';if(last&&navigator.clipboard)navigator.clipboard.writeText(last).catch(()=>{})};
 poll();setInterval(poll,4000);
 </script></body></html>"##;
+
+#[cfg(test)]
+mod slot_tests {
+    use super::*;
+
+    #[test]
+    fn slot_dilepas_dan_dibatasi() {
+        static C: AtomicUsize = AtomicUsize::new(0);
+        let a = Slot::take(&C, 2).unwrap();
+        let b = Slot::take(&C, 2).unwrap();
+        assert!(Slot::take(&C, 2).is_none());
+        drop(a);
+        let c = Slot::take(&C, 2);
+        assert!(c.is_some());
+        drop(b);
+        drop(c);
+        assert_eq!(C.load(Ordering::SeqCst), 0);
+    }
+}

@@ -92,7 +92,6 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: def
   white-space: nowrap;
   opacity: 0; pointer-events: none;
   transition: opacity 0.25s, transform 0.45s var(--ease);
-  backdrop-filter: blur(20px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 .toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }

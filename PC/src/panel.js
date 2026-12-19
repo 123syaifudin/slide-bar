@@ -737,17 +737,16 @@ function toggleRemPop(t, row) {
     b.addEventListener("click", () => setRemind(t.id, v));
     pop.append(b);
   }
-  const dt = el("input");
-  dt.type = "datetime-local";
-  const base = new Date((t.remindAt || Date.now() + 3600e3) - new Date().getTimezoneOffset() * 60e3);
-  dt.value = base.toISOString().slice(0, 16);
-  dt.title = "Pilih tanggal & jam";
-  dt.addEventListener("change", () => {
-    const v = new Date(dt.value).getTime();
-    if (v > Date.now()) setRemind(t.id, v);
-    else toast("Pilih waktu yang akan datang");
+  // Pemilih tanggal & jam digambar di dalam panel: pemilih bawaan browser membuka popup
+  // tersendiri yang membuat panel tertutup sebelum jadwal sempat dipilih.
+  const custom = el("button", "", "Pilih tanggal & jam…");
+  const host = el("div", "sp-host hidden");
+  custom.addEventListener("click", () => {
+    if (!host.classList.contains("hidden")) return host.classList.add("hidden");
+    host.classList.remove("hidden");
+    SchedulePicker.mount(host, { value: t.remindAt || 0, onPick: (v) => setRemind(t.id, v), onCancel: () => host.classList.add("hidden") });
   });
-  pop.append(dt);
+  pop.append(custom, host);
   if (t.remindAt) {
     const d = el("button", "del", "Hapus pengingat");
     d.addEventListener("click", () => setRemind(t.id, 0));
@@ -1425,6 +1424,9 @@ const VIEWS = {
   care: { show: () => CareTool.show() },
   receipt: { show: () => ReceiptTool.show() },
   update: { show: () => UpdateTool.show() },
+  alat: { show: () => AlatTool.show() },
+  notif: { show: () => NotifTool.show() },
+  perangkat: { show: () => PerangkatTool.show() },
   dev: { show: () => DevTool.show() },
   store: { show: () => TokoTool.show() },
 };

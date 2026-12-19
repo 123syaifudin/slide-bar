@@ -1,6 +1,6 @@
 [package]
 name = "slide-bar-lite"
-version = "0.7.0"
+version = "0.8.0"
 authors = ["XYZ Institut <https://www.misterx.web.id>"]
 homepage = "https://www.misterx.web.id"
 description = "Slide Bar Lite - teman HP untuk Slide Bar"

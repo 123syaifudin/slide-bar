@@ -55,18 +55,39 @@ fn edge_code(e: Edge) -> u32 {
 
 /// Sisi tempat taskbar Windows berada (bila bilah bergaya "Taskbar", ia menempel di sana).
 pub fn taskbar_edge() -> Edge {
+    taskbar_info().map(|(e, _, _)| e).unwrap_or(Edge::Bottom)
+}
+
+fn to_lay(e: Edge) -> crate::layout::Side {
+    match e {
+        Edge::Left => crate::layout::Side::Left,
+        Edge::Right => crate::layout::Side::Right,
+        Edge::Top => crate::layout::Side::Top,
+        Edge::Bottom => crate::layout::Side::Bottom,
+    }
+}
+
+fn to_r(r: RECT) -> crate::layout::R {
+    crate::layout::R::new(r.left, r.top, r.right, r.bottom)
+}
+
+/// Sisi, kotak, dan status "sembunyi otomatis" taskbar Windows.
+fn taskbar_info() -> Option<(Edge, RECT, bool)> {
     unsafe {
         let mut d = APPBARDATA { cbSize: std::mem::size_of::<APPBARDATA>() as u32, ..Default::default() };
-        if SHAppBarMessage(ABM_GETTASKBARPOS, &mut d) != 0 {
-            return match d.uEdge {
-                x if x == ABE_LEFT => Edge::Left,
-                x if x == ABE_TOP => Edge::Top,
-                x if x == ABE_RIGHT => Edge::Right,
-                _ => Edge::Bottom,
-            };
+        if SHAppBarMessage(ABM_GETTASKBARPOS, &mut d) == 0 {
+            return None;
         }
+        let edge = match d.uEdge {
+            x if x == ABE_LEFT => Edge::Left,
+            x if x == ABE_TOP => Edge::Top,
+            x if x == ABE_RIGHT => Edge::Right,
+            _ => Edge::Bottom,
+        };
+        let mut s = APPBARDATA { cbSize: std::mem::size_of::<APPBARDATA>() as u32, ..Default::default() };
+        let state = SHAppBarMessage(ABM_GETSTATE, &mut s) as u32;
+        Some((edge, d.rc, state & ABS_AUTOHIDE != 0))
     }
-    Edge::Bottom
 }
 
 fn monitor_info(raw: isize) -> MONITORINFO {
@@ -78,31 +99,32 @@ fn monitor_info(raw: isize) -> MONITORINFO {
     }
 }
 
-fn rect_for(r: RECT, edge: Edge, t: i32) -> (i32, i32, i32, i32) {
-    match edge {
-        Edge::Left => (r.left, r.top, t, r.bottom - r.top),
-        Edge::Right => (r.right - t, r.top, t, r.bottom - r.top),
-        Edge::Top => (r.left, r.top, r.right - r.left, t),
-        Edge::Bottom => (r.left, r.bottom - t, r.right - r.left, t),
-    }
+/// Seluruh monitor dikurangi taskbar Windows (tanpa memperhitungkan ruang yang disisihkan bilah sendiri).
+fn usable_area(mi: &MONITORINFO) -> crate::layout::R {
+    let tb = taskbar_info().map(|(e, rc, auto)| (to_lay(e), to_r(rc), auto));
+    crate::layout::clamp_by_taskbar(to_r(mi.rcMonitor), tb)
 }
 
 /// Daftarkan jendela sebagai appbar (menyisihkan ruang layar). Mengembalikan x, y, lebar, tinggi.
+/// Bilah selalu berhenti tepat di atas taskbar Windows, dan jendela lain serta notifikasi
+/// sistem berhenti di tepi bilah.
 pub fn appbar_dock(raw: isize, edge: Edge, thickness: i32) -> (i32, i32, i32, i32) {
     unsafe {
         let mi = monitor_info(raw);
+        let area = usable_area(&mi);
         let mut d = APPBARDATA { cbSize: std::mem::size_of::<APPBARDATA>() as u32, hWnd: hwnd(raw), uEdge: edge_code(edge), rc: mi.rcMonitor, ..Default::default() };
         let _ = SHAppBarMessage(ABM_NEW, &mut d); // aman bila sudah terdaftar
-        d.rc = mi.rcMonitor;
+        // bangun kotak dari area yang sudah dipotong taskbar, lalu minta Windows menyetujuinya
+        let (x, y, w, h) = crate::layout::strip(area, to_lay(edge), thickness);
+        d.rc = RECT { left: x, top: y, right: x + w, bottom: y + h };
         let _ = SHAppBarMessage(ABM_QUERYPOS, &mut d);
-        match edge {
-            Edge::Left => d.rc.right = d.rc.left + thickness,
-            Edge::Right => d.rc.left = d.rc.right - thickness,
-            Edge::Top => d.rc.bottom = d.rc.top + thickness,
-            Edge::Bottom => d.rc.top = d.rc.bottom - thickness,
-        }
+        // ABM_QUERYPOS boleh menggeser sisi dalam; sisi tebal dikunci lagi
+        let a2 = crate::layout::R::new(d.rc.left, d.rc.top, d.rc.right, d.rc.bottom);
+        let a2 = crate::layout::clamp_by_taskbar(a2, taskbar_info().map(|(e, rc, auto)| (to_lay(e), to_r(rc), auto)));
+        let (x, y, w, h) = crate::layout::strip(a2, to_lay(edge), thickness);
+        d.rc = RECT { left: x, top: y, right: x + w, bottom: y + h };
         let _ = SHAppBarMessage(ABM_SETPOS, &mut d);
-        (d.rc.left, d.rc.top, d.rc.right - d.rc.left, d.rc.bottom - d.rc.top)
+        (x, y, w, h)
     }
 }
 
@@ -113,11 +135,10 @@ pub fn appbar_remove(raw: isize) {
     }
 }
 
-/// Posisi bilah tanpa menyisihkan ruang (mode "di belakang jendela"): memakai area kerja layar.
+/// Posisi bilah tanpa menyisihkan ruang (mode "di belakang jendela"): tepat di atas taskbar.
 pub fn overlay_rect(raw: isize, edge: Edge, thickness: i32) -> (i32, i32, i32, i32) {
     let mi = monitor_info(raw);
-    let area = if edge == Edge::Bottom || edge == Edge::Top { mi.rcMonitor } else { mi.rcWork };
-    rect_for(area, edge, thickness)
+    crate::layout::strip(usable_area(&mi), to_lay(edge), thickness)
 }
 
 /// Tanda tangan konfigurasi layar: berubah bila resolusi, skala, taskbar, atau jumlah monitor berubah.
@@ -125,7 +146,8 @@ pub fn screen_signature(raw: isize) -> String {
     let mi = monitor_info(raw);
     let n = unsafe { GetSystemMetrics(SM_CMONITORS) };
     let (m, w) = (mi.rcMonitor, mi.rcWork);
-    format!("{n}|{},{},{},{}|{},{},{},{}", m.left, m.top, m.right, m.bottom, w.left, w.top, w.right, w.bottom)
+    let tb = taskbar_info().map(|(e, r, a)| format!("{},{},{},{},{}", e as u8, r.left, r.top, r.right, r.bottom) + if a { "a" } else { "" }).unwrap_or_default();
+    format!("{n}|{},{},{},{}|{},{},{},{}|{tb}", m.left, m.top, m.right, m.bottom, w.left, w.top, w.right, w.bottom)
 }
 
 // ---------------------------------------------------------------- buka & tampilkan

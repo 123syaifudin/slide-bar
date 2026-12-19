@@ -1,6 +1,6 @@
 [package]
 name = "slide-bar"
-version = "0.17.0"
+version = "0.18.0"
 authors = ["XYZ Institut <https://www.misterx.web.id>"]
 homepage = "https://www.misterx.web.id"
 description = "Slide Bar - sidebar desktop bergaya Apple"

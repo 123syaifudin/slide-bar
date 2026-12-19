@@ -299,6 +299,18 @@ const SB = (() => {
       svg: '<path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2m4 -14h6m-6 4h6m-2 4h2" />',
     },
     {
+      id: "notif", name: "Pusat notifikasi", short: "Notifikasi", g: ["#ff9f0a", "#ff453a"], defOff: true,
+      svg: '<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /> <path d="M9 17v1a3 3 0 0 0 6 0v-1" />',
+    },
+    {
+      id: "perangkat", name: "Manajer perangkat", short: "Perangkat", g: ["#5e5ce6", "#0a84ff"], defOff: true,
+      svg: '<path d="M3 5a1 1 0 0 1 1 -1h10a1 1 0 0 1 1 1v8a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1z" /> <path d="M7 18h4" /> <path d="M9 14v4" /> <path d="M18 8h2a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-8" />',
+    },
+    {
+      id: "alat", name: "Semua alat", short: "Alat", g: ["#0a84ff", "#5ac8fa"], hidden: true,
+      svg: '<path d="M4 4h6v6h-6z" /> <path d="M14 4h6v6h-6z" /> <path d="M4 14h6v6h-6z" /> <path d="M14 17h6m-3 -3v6" />',
+    },
+    {
       id: "update", name: "Pembaruan & catatan rilis", short: "Pembaruan", g: ["#34c759", "#0a84ff"], hidden: true,
       svg: '<path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /> <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" />',
     }
@@ -314,8 +326,8 @@ const SB = (() => {
       const near = { store: "search", dev: "store" }[t.id];
       let at = near ? out.findIndex((x) => x.id === near) + 1 : 0;
       if (near && at === 0 && t.id === "dev") at = out.findIndex((x) => x.id === "search") + 1;
-      if (at > 0) out.splice(at, 0, { ...t, on: true });
-      else out.push({ ...t, on: true });
+      if (at > 0) out.splice(at, 0, { ...t, on: !t.defOff });
+      else out.push({ ...t, on: !t.defOff });
     }
     return out.filter((t) => !t.hidden);
   }
@@ -961,9 +973,10 @@ const SB = (() => {
         ];
       case "update_releases":
         return [
-          { tag: "v0.9.1", name: "Slide Bar 0.9.1", date: new Date().toISOString(), url: "https://github.com/123syaifudin/slide-bar/releases/tag/v0.9.1", body: "• Menu GitHub, pembaruan & versi di dekat jam\n• Catatan rilis tanpa membuka Pengaturan" },
-          { tag: "v0.9.0", name: "Slide Bar 0.9.0", date: new Date(Date.now() - 864e5).toISOString(), url: "https://github.com/123syaifudin/slide-bar/releases/tag/v0.9.0", body: "• Pembaruan otomatis\n• Perawatan laptop\n• Kuitansi & Terbilang, Pas berkas" },
+          { tag: "v0.9.1", name: "Slide Bar 0.9.1", date: new Date().toISOString(), url: "https://github.com/123syaifudin/slide-bar/releases/tag/v0.9.1", has_pkg: true, body: "• Menu GitHub, pembaruan & versi di dekat jam\n• Catatan rilis tanpa membuka Pengaturan" },
+          { tag: "v0.9.0", name: "Slide Bar 0.9.0", date: new Date(Date.now() - 864e5).toISOString(), url: "https://github.com/123syaifudin/slide-bar/releases/tag/v0.9.0", has_pkg: true, body: "• Pembaruan otomatis\n• Perawatan laptop\n• Kuitansi & Terbilang, Pas berkas" },
         ];
+      case "update_install_version":
       case "update_install":
         for (let i = 1; i <= 5; i++) setTimeout(() => demoEmit("update-progress", { stage: "download", done: i * 1e6, total: 5e6 }), i * 250);
         setTimeout(() => demoEmit("update-progress", { stage: "verified", done: 5e6, total: 5e6 }), 1400);
@@ -1029,6 +1042,8 @@ const SB = (() => {
       }
       case "dock_config":
         return { top: a.pos === "top" };
+      case "dock_debug":
+        return { enabled: true, window: true, visible: true, shown: true, pos: [560, 24], size: [760, 150], monitor: { size: [1920, 1080], work: [0, 0, 1920, 1032], scale: 1 } };
       case "dock_layout":
       case "dock_show":
       case "dock_hide":
@@ -1248,7 +1263,18 @@ const SB = (() => {
     }
   }
 
-  const APP_INFO = { name: "DeckCraft", version: "0.17.0", maker: "XYZ Institut", links: { telegram: "", discord: "" }, site: "www.misterx.web.id", url: "https://www.misterx.web.id" };
+  const APP_INFO = { name: "DeckCraft", version: "0.18.0", maker: "XYZ Institut", links: { telegram: "", discord: "" }, site: "www.misterx.web.id", url: "https://www.misterx.web.id" };
 
+  // beri tahu Rust bahwa pengguna aktif (dibatasi tiap 5 detik) — memori dikembalikan ke Windows saat diam
+  if (!DEMO) {
+    let lastTouch = 0;
+    const touch = () => {
+      const n = Date.now();
+      if (n - lastTouch < 5000) return;
+      lastTouch = n;
+      invoke("mem_touch").catch(() => {});
+    };
+    for (const ev of ["pointermove", "pointerdown", "keydown", "wheel"]) addEventListener(ev, touch, { passive: true, capture: true });
+  }
   return { DEMO, LABEL, T, invoke, listen, Store, settings, patchSettings, applyTheme, DEFAULT_SETTINGS, uid, esc, $, $$, el, timeAgo, toast, flip, TOOLS, PANEL_TOOLS, cleanSvg, toolOrder, toolIcon, IconStore, Timer, terbilang, parseAngka, formatAngka, parseReminder, fmtRemind, APP_INFO, reduceMotion, emitDemo: DEMO ? demoEmit : null };
 })();

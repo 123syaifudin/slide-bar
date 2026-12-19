@@ -67,15 +67,15 @@ impl Store {
     }
 
     pub fn get(&self, key: &str) -> Value {
-        self.data.lock().unwrap().get(key).cloned().unwrap_or(Value::Null)
+        self.data.lock().unwrap_or_else(|e| e.into_inner()).get(key).cloned().unwrap_or(Value::Null)
     }
 
     pub fn all(&self) -> Value {
-        Value::Object(self.data.lock().unwrap().clone())
+        Value::Object(self.data.lock().unwrap_or_else(|e| e.into_inner()).clone())
     }
 
     pub fn set(&self, key: &str, value: Value) {
-        let mut d = self.data.lock().unwrap();
+        let mut d = self.data.lock().unwrap_or_else(|e| e.into_inner());
         if value.is_null() {
             d.remove(key);
         } else {
@@ -86,7 +86,7 @@ impl Store {
 
     /// Ubah nilai di tempat, kembalikan nilai barunya.
     pub fn update(&self, key: &str, f: impl FnOnce(&mut Value)) -> Value {
-        let mut d = self.data.lock().unwrap();
+        let mut d = self.data.lock().unwrap_or_else(|e| e.into_inner());
         let mut v = d.get(key).cloned().unwrap_or(Value::Null);
         f(&mut v);
         if v.is_null() {
@@ -108,7 +108,7 @@ impl Store {
     /// Tulis ke disk sekarang juga (dipakai saat Windows dimatikan).
     pub fn flush_now(&self) {
         let text = {
-            let d = self.data.lock().unwrap();
+            let d = self.data.lock().unwrap_or_else(|e| e.into_inner());
             serde_json::to_vec(&Value::Object(d.clone())).unwrap_or_default()
         };
         if text.len() < 2 {
@@ -124,12 +124,12 @@ impl Store {
     // ----- rahasia -----
 
     pub fn secret(&self, name: &str) -> Option<String> {
-        self.secrets.lock().unwrap().get(name).cloned().filter(|s| !s.is_empty())
+        self.secrets.lock().unwrap_or_else(|e| e.into_inner()).get(name).cloned().filter(|s| !s.is_empty())
     }
 
     pub fn set_secret(&self, name: &str, value: Option<&str>) {
         let snapshot = {
-            let mut s = self.secrets.lock().unwrap();
+            let mut s = self.secrets.lock().unwrap_or_else(|e| e.into_inner());
             match value {
                 Some(v) if !v.is_empty() => {
                     s.insert(name.to_string(), v.to_string());
@@ -165,5 +165,8 @@ pub fn state_get(store: State<Arc<Store>>) -> Value {
 #[tauri::command]
 pub fn state_set(app: AppHandle, store: State<Arc<Store>>, key: String, value: Value, origin: String) {
     store.set(&key, value.clone());
+    if key == "settings" {
+        crate::sync_dock_from_settings(&app, &value);
+    }
     emit_changed(&app, &key, value, &origin);
 }

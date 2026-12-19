@@ -250,7 +250,7 @@ function renderTools() {
     b.dataset.tool = t.id;
     b.title = t.name;
     b.addEventListener("click", () => (t.window ? invoke("open_search").catch(() => {}) : openTool(t.id, b)));
-    // tombol tutup seperti ikon aplikasi: alat disembunyikan dari bar (bisa dipasang lagi lewat tombol +)
+    // tombol tutup seperti ikon aplikasi: alat disembunyikan dari bar (dipasang lagi lewat tombol + di judul Alat)
     const x = el("button", "unpin tool-x", MINUS_SVG);
     x.title = "Sembunyikan dari bar";
     x.addEventListener("click", (e) => {
@@ -260,38 +260,12 @@ function renderTools() {
     b.append(x);
     box.append(b);
   }
-  const hidden = toolOrder().filter((x) => !x.on);
-  if (hidden.length) {
-    const add = el("button", "tool tool-add", `<span class="tool-ic add-ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="lbl">Tambah</span>`);
-    add.title = "Tampilkan alat lain";
-    add.addEventListener("click", (e) => showToolPicker(e, hidden));
-    box.append(add);
-  }
   renderBadges();
 }
 
 function setToolOn(id, on) {
   const arr = toolOrder().map((t) => ({ id: t.id, on: t.id === id ? on : t.on }));
   SB.patchSettings({ tools: arr });
-}
-
-/** Daftar alat tersembunyi: klik untuk memasangnya lagi tanpa membuka Pengaturan. */
-function showToolPicker(e, hidden) {
-  e.stopPropagation();
-  const ctx = $("#ctx");
-  ctx.replaceChildren();
-  for (const t of hidden) {
-    const b = el("button", "", `<span class="ctx-ic">${toolIcon(t, 20)}</span>${esc(t.name)}`);
-    b.addEventListener("click", () => {
-      ctx.classList.remove("on");
-      setToolOn(t.id, true);
-    });
-    ctx.append(b);
-  }
-  const r = e.currentTarget.getBoundingClientRect();
-  ctx.style.left = Math.max(6, Math.min(r.left, innerWidth - 220)) + "px";
-  ctx.style.top = Math.min(r.bottom + 4, Math.max(6, innerHeight - 40 - hidden.length * 34)) + "px";
-  ctx.classList.add("on");
 }
 
 function openTool(tool, anchor) {
@@ -489,6 +463,7 @@ for (const [id, key, label] of [["#rb-tg", "telegram", "Telegram"], ["#rb-dc", "
   });
 $("#rb-gh").addEventListener("click", () => invoke("open_item", { path: "https://github.com/123syaifudin/slide-bar" }).catch(() => toast("Tidak bisa membuka browser")));
 $("#rb-ver").addEventListener("click", () => openTool("update", $("#rb-ver")));
+$("#tools-add").addEventListener("click", (e) => (e.stopPropagation(), openTool("alat", e.currentTarget)));
 $("#rb-upd").addEventListener("click", async () => {
   const btn = $("#rb-upd");
   const u = Store.get("updateInfo", null);
@@ -617,6 +592,15 @@ const bannerQueue = [];
 let bannerTimer;
 let curBanner = null;
 function showBanner(b) {
+  if (!b._logged) {
+    // simpan di Pusat notifikasi (hanya perangkat ini, tidak disinkronkan)
+    b._logged = true;
+    try {
+      const log = Store.get("notifLog", []);
+      log.unshift({ icon: b.icon || "", title: String(b.title || "").slice(0, 120), sub: String(b.sub || "").slice(0, 160), at: Date.now() });
+      Store.set("notifLog", log.slice(0, 60));
+    } catch (_) {}
+  }
   if ($("#banner").classList.contains("on")) {
     bannerQueue.push(b);
     return;
@@ -1342,9 +1326,9 @@ $("#btn-settings").addEventListener("click", () => {
       remindBanner(t.id, t.text, true);
     });
   updateMedia();
-  setInterval(updateMedia, 2000);
+  setInterval(updateMedia, 3000);
   updateUsage();
-  setInterval(updateUsage, 4000);
+  setInterval(updateUsage, 10000);
   setInterval(renderTodoWidget, 60000);
 
   setInterval(tick, 1000);

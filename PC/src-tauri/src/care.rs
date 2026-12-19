@@ -496,7 +496,7 @@ pub fn own_tree(sys: &System) -> HashSet<Pid> {
 
 #[tauri::command(async)]
 pub fn care_apps(state: State<AppState>) -> Value {
-    let mut sys = state.sys.lock().unwrap();
+    let mut sys = state.sys.lock().unwrap_or_else(|e| e.into_inner());
     sys.refresh_memory();
     sys.refresh_processes_specifics(sysinfo::ProcessesToUpdate::All, true, sysinfo::ProcessRefreshKind::nothing().with_memory().with_cpu().with_exe(sysinfo::UpdateKind::OnlyIfNotSet));
     let own = own_tree(&sys);
@@ -542,7 +542,7 @@ pub fn care_apps(state: State<AppState>) -> Value {
 
 #[tauri::command(async)]
 pub fn care_close(state: State<AppState>, pids: Vec<u32>, force: bool) -> Result<Value, String> {
-    let mut sys = state.sys.lock().unwrap();
+    let mut sys = state.sys.lock().unwrap_or_else(|e| e.into_inner());
     sys.refresh_processes_specifics(sysinfo::ProcessesToUpdate::All, true, sysinfo::ProcessRefreshKind::nothing().with_exe(sysinfo::UpdateKind::OnlyIfNotSet));
     let own = own_tree(&sys);
     let win = std::env::var("WINDIR").unwrap_or_else(|_| "C:\\Windows".into()).to_lowercase();

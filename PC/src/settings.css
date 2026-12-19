@@ -279,3 +279,6 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.1); }
 .adv-out input { padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(128, 128, 128, 0.35); background: transparent; color: inherit; font: inherit; }
 .adv-out .btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .adv-out .warn { font-size: 12px; color: #ff9f0a; }
+
+svg.ti { display: inline-block; vertical-align: -0.2em; flex: none; }
+.wi i svg.ti { width: 16px; height: 16px; color: #fff; }
