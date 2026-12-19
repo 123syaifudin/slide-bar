@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-18T09:01:02Z",
+  "updated": "2026-12-19T01:19:09Z",
   "tools": [
     {
       "id": "aset",
@@ -225,6 +225,31 @@
           "sha256": "882442ef028cd2bb8af309fc4e6cef6a3d7e2762fc17499e4db665057fb6354a"
         }
       ]
+    },
+    {
+      "id": "tembak-huruf",
+      "name": "Tembak Huruf",
+      "short": "Tembak Kata",
+      "subtitle": "Tembak balok huruf ke lubang kata",
+      "kategori": "Bahasa",
+      "desc": "Game kosakata bahasa Inggris. Kata tampil di atas dengan beberapa lubang, pilih balok huruf yang tepat lalu tembakkan dari meriam ke lubangnya. Ada tiga tingkat kesulitan, batas waktu, kombo, nyawa, dan bonus kecepatan. Kata yang selesai diucapkan, dan di akhir ada daftar kata beserta artinya. Layar melebar di PC dan bisa dibuka penuh, di HP cukup ketuk huruf lalu ketuk lubang.",
+      "version": "1.0.0",
+      "min_app": "0.16.1",
+      "author": "Al-May Abyan Izzy Burhani",
+      "g": [
+        "#22d3ee",
+        "#7c3aed"
+      ],
+      "platform": [
+        "pc",
+        "hp"
+      ],
+      "wide": true,
+      "svg": "<rect x=\"10\" y=\"9\" width=\"20\" height=\"20\" rx=\"5\" stroke=\"#fff\" stroke-width=\"4\"/><rect x=\"34\" y=\"9\" width=\"20\" height=\"20\" rx=\"5\" fill=\"#fff\" fill-opacity=\".35\" stroke=\"#fff\" stroke-width=\"4\" stroke-dasharray=\"5 4\"/><path d=\"M44 52V36m0 0-6 7m6-7 6 7\" stroke=\"#fde68a\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"12\" y=\"38\" width=\"16\" height=\"16\" rx=\"4\" fill=\"#fff\"/>",
+      "notes": "Rilis perdana: game kosakata bahasa Inggris, tembak balok huruf ke lubang kata\nTiga tingkat kesulitan dengan 35 kata tiap tingkat, 10 kata per permainan\nBatas waktu per kata, kombo, tiga nyawa, bonus kecepatan, dan petunjuk setelah dua salah\nKata yang selesai diucapkan lewat suara perangkat bila tersedia\nLayar hasil menampilkan daftar kata beserta artinya\nPapan menyesuaikan lebar 300 px sampai layar penuh PC, tombol minimal 40 px",
+      "file": "tembak-huruf/tembak-huruf-1.0.0.html",
+      "sha256": "93e45f584ba378832fb22078fc9850f0f1913f8c299de6a63d5c815f2c579691",
+      "size": 57789
     },
     {
       "id": "terjemahan",
