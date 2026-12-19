@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-19T21:27:24Z",
+  "updated": "2026-12-19T21:36:41Z",
   "tools": [
     {
       "id": "aset",
@@ -243,6 +243,30 @@
       "file": "mesin-ketik/mesin-ketik-1.0.0.html",
       "sha256": "3212c15070efe477cc1ee51cb70f84a8244fbcf0a5abb644a73463be076881ff",
       "size": 41613
+    },
+    {
+      "id": "penampil-dokumen",
+      "name": "Penampil Dokumen",
+      "short": "Dokumen",
+      "subtitle": "Buka PDF, Excel, Word, PPT",
+      "kategori": "Kantor",
+      "desc": "Buka dan baca PDF, Excel, CSV, Word, dan PowerPoint dalam satu jendela bertab. Cari kata, zoom, salin teks. Semua diproses di perangkat tanpa internet.",
+      "version": "1.0.0",
+      "min_app": "0.16.1",
+      "author": "XYZ Institut",
+      "g": [
+        "#5b8def",
+        "#2b4fb3"
+      ],
+      "platform": [
+        "pc"
+      ],
+      "wide": true,
+      "svg": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z\"/><path d=\"M9 13h6M9 17h6\"/>",
+      "notes": "Rilis pertama: membuka PDF, Excel/CSV, Word (docx), dan PowerPoint (pptx) dalam tab.\nPustaka dimuat hanya saat dibutuhkan, jadi alat tetap ringan.",
+      "file": "penampil-dokumen/penampil-dokumen-1.0.0.html",
+      "sha256": "5f2ee6842d625b31bcf485bfd2d01c2bde08f07e928f321564d021d4e2459bd3",
+      "size": 4112553
     },
     {
       "id": "riko-rubah",
