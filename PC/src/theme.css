@@ -1,0 +1,131 @@
+/* Warna & dasar bersama untuk DeckCraft dan jendela Pengaturan.
+   Tema diatur lewat atribut data-mode="light|dark" pada <html>. */
+
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif;
+  --alpha: 0.74; /* kepekatan latar bar: 1 = solid, 0.1 = sangat transparan */
+
+  --bar-rgb: 242, 242, 247;
+  --card-rgb: 255, 255, 255;
+  --bar-bg: rgba(var(--bar-rgb), var(--alpha));
+  --card: rgba(var(--card-rgb), calc(0.32 + var(--alpha) * 0.55));
+  --card-hover: rgba(var(--card-rgb), 0.95);
+  --window-bg: #f2f2f7;
+  --group-bg: #ffffff;
+  --stroke: rgba(0, 0, 0, 0.07);
+  --text: #1d1d1f;
+  --text-2: #6e6e73;
+  --text-3: #a1a1a6;
+  --accent: #0a84ff;
+  --red: #ff3b30;
+  --green: #34c759;
+  --yellow: #c99a00;
+  --ring-cpu: #0a84ff;
+  --ring-ram: #af52de;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.05);
+  --menu-bg: rgba(250, 250, 252, 0.97);
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root[data-mode="dark"] {
+  --bar-rgb: 28, 28, 30;
+  --card-rgb: 58, 58, 62;
+  --card: rgba(var(--card-rgb), calc(0.25 + var(--alpha) * 0.4));
+  --card-hover: rgba(84, 84, 90, 0.75);
+  --window-bg: #1c1c1e;
+  --group-bg: #2c2c2e;
+  --stroke: rgba(255, 255, 255, 0.08);
+  --text: #f5f5f7;
+  --text-2: #a1a1a6;
+  --text-3: #6e6e73;
+  --yellow: #ffd60a;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --menu-bg: rgba(44, 44, 46, 0.97);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  font-family: var(--font);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+button { font: inherit; color: inherit; border: 0; background: none; cursor: default; }
+
+/* Saklar ala iOS */
+.switch {
+  appearance: none; -webkit-appearance: none;
+  flex: none;
+  width: 42px; height: 26px; border-radius: 13px;
+  background: rgba(120, 120, 128, 0.32);
+  position: relative;
+  transition: background 0.25s;
+}
+.switch::after {
+  content: ""; position: absolute; top: 2px; left: 2px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.3s var(--ease);
+}
+.switch:checked { background: var(--green); }
+.switch:checked::after { transform: translateX(16px); }
+
+/* Tombol bersegmen */
+.seg { display: flex; padding: 2px; border-radius: 9px; background: rgba(128, 128, 128, 0.16); }
+.seg button { flex: 1; padding: 5px 12px; border-radius: 7px; font-size: 12px; font-weight: 500; white-space: nowrap; transition: background 0.2s, box-shadow 0.2s; }
+.seg button.on { background: var(--group-bg); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+:root[data-mode="dark"] .seg button.on { background: #636366; }
+
+/* Toast */
+.toast {
+  position: fixed; left: 50%; bottom: 20px; z-index: 60;
+  transform: translate(-50%, 20px);
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: rgba(30, 30, 32, 0.92); color: #fff;
+  font-size: 12px; font-weight: 500;
+  white-space: nowrap;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s, transform 0.45s var(--ease);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+.toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast button { margin: -2px -6px -2px 0; color: #64d2ff; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+.toast button:hover { background: rgba(255, 255, 255, 0.12); }
+
+/* Ikon alat ala ikon aplikasi iOS */
+.tool-ic {
+  --s: 40px;
+  width: var(--s); height: var(--s);
+  border-radius: calc(var(--s) * 0.26);
+  display: grid; place-items: center; flex: none;
+  background: linear-gradient(160deg, var(--g1), var(--g2));
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.45), 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+.tool-ic svg { width: 58%; height: 58%; fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Gerak dikurangi bila diminta sistem */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.tool-ic.light { box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.14); }
+.tool-ic.light svg { stroke: #ff3b30; }
+
+/* ---------- Scrollbar bening & minimalis di seluruh tampilan ----------
+   Tidak terlihat saat diam, muncul tipis saat area itu disentuh mouse. */
+* { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+*:hover { scrollbar-color: rgba(128, 128, 128, 0.42) transparent; }
+::-webkit-scrollbar { width: 6px; height: 6px; background: transparent; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background: transparent; border-radius: 3px; }
+*:hover::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.42); }
+::-webkit-scrollbar-button { display: none; }
+html { scroll-behavior: smooth; }

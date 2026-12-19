@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Izin dasar semua jendela Slide Bar. Perintah aplikasi sendiri (invoke) selalu boleh; di sini hanya izin bawaan Tauri yang dipakai tampilan.",
+  "windows": ["*"],
+  "permissions": [
+    "core:default",
+    "core:event:default",
+    "core:window:allow-set-focus",
+    "core:webview:allow-webview-position",
+    "dialog:default"
+  ]
+}

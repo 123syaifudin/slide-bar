@@ -1,0 +1,66 @@
+# TEMPLAT workflow: membangun installer PC (Windows) — TANPA rahasia apa pun.
+#
+# Cara pakai (kamu yang memutuskan): salin berkas ini ke  .github/workflows/rilis-pc.yml
+# lalu jalankan dari tab Actions › "Bangun installer PC" › Run workflow.
+# Hasilnya berupa artefak "Slide-Bar-Setup-<versi>.exe". Penandatanganan latest.json
+# sengaja TIDAK dilakukan di sini: kunci privat update tetap di komputermu
+# (python PC/skrip/make_release.py ...), jadi tidak ada secret baru yang perlu dibuat.
+name: Bangun installer PC
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baca versi
+        id: ver
+        shell: bash
+        run: |
+          V=$(python3 -c "import json;print(json.load(open('PC/src-tauri/tauri.conf.json'))['version'])")
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: PC/src-tauri
+
+      - name: Pasang tauri-cli
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - name: Bangun aplikasi (tanpa bundel; installer dibuat NSIS di bawah)
+        working-directory: PC/src-tauri
+        run: cargo tauri build --no-bundle
+
+      - name: Susun berkas installer
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp "PC/src-tauri/target/release/slide-bar.exe" "dist/Slide Bar.exe"
+          # WebView2Loader.dll hanya ada bila dihasilkan build; NSIS membutuhkannya jadi cari di beberapa tempat
+          L=$(find PC/src-tauri/target/release -maxdepth 2 -name WebView2Loader.dll | head -n1 || true)
+          if [ -n "$L" ]; then cp "$L" dist/WebView2Loader.dll; else echo "WebView2Loader.dll tidak dihasilkan; dibuat berkas kosong agar NSIS tidak gagal (aplikasi memakainya hanya bila ada)"; : > dist/WebView2Loader.dll; fi
+          cp PC/src-tauri/icons/icon.ico dist/icon.ico
+          cp PC/packaging/setup.nsi dist/setup.nsi
+
+      - name: Pasang NSIS
+        run: choco install nsis -y --no-progress
+
+      - name: Buat installer
+        working-directory: dist
+        shell: cmd
+        run: |
+          "C:\Program Files (x86)\NSIS\makensis.exe" setup.nsi
+          ren Slide-Bar-Setup.exe Slide-Bar-Setup-${{ steps.ver.outputs.v }}.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Slide-Bar-Setup-${{ steps.ver.outputs.v }}
+          path: dist/Slide-Bar-Setup-${{ steps.ver.outputs.v }}.exe
+          if-no-files-found: error
