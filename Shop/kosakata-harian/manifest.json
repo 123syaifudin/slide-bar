@@ -5,7 +5,7 @@
   "subtitle": "Game belajar 10 kata bahasa Inggris setiap hari",
   "kategori": "Game",
   "desc": "Belajar bahasa Inggris sambil bermain: setiap hari 10 kata baru per tema, lengkap dengan arti dan contoh kalimat. Latihan pilihan ganda, pasangkan kata, susun huruf, susun kalimat, dan dengarkan pelafalan. Ada streak harian, XP, nyawa, dan latihan ulang otomatis untuk kata yang sering salah. 480 kata dalam 48 tema — dari salam sehari-hari sampai istilah kantor dan konstruksi.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "min_app": "0.16.1",
   "author": "XYZ Institut",
   "g": ["#58e07a", "#1f9d55"],
