@@ -27,7 +27,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http://asset.localhost asset:; media-src 'self' blob: data:; font-src 'self' data:; frame-src 'self' about: data: blob:; connect-src 'self' ipc: http://ipc.localhost data: blob: https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'"
+      "null": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http://asset.localhost asset:; media-src 'self' blob: data:; font-src 'self' data:; frame-src 'self' about: data: blob:; connect-src 'self' ipc: http://ipc.localhost data: blob: https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'"
     }
   },
   "bundle": {
