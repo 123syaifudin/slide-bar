@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-19T21:36:41Z",
+  "updated": "2026-12-20T00:38:58Z",
   "tools": [
     {
       "id": "aset",
@@ -243,6 +243,31 @@
       "file": "mesin-ketik/mesin-ketik-1.0.0.html",
       "sha256": "3212c15070efe477cc1ee51cb70f84a8244fbcf0a5abb644a73463be076881ff",
       "size": 41613
+    },
+    {
+      "id": "pelacak-kebiasaan",
+      "name": "Pelacak Kebiasaan",
+      "short": "Kebiasaan",
+      "subtitle": "Habit tracker bergaya GitHub",
+      "kategori": "Produktivitas",
+      "desc": "Catat kebiasaan harian dan jaga streak-mu. Heatmap setahun penuh bergaya GitHub, tampilan mingguan dan fokus, target per minggu, statistik konsistensi, serta ekspor CSV. Data tersimpan di perangkat dan ikut tersinkron antara PC dan HP.",
+      "version": "1.0.0",
+      "min_app": "0.16.1",
+      "author": "XYZ Institut",
+      "g": [
+        "#34d058",
+        "#1a7f37"
+      ],
+      "platform": [
+        "pc",
+        "hp"
+      ],
+      "wide": true,
+      "svg": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><path d=\"M14 17.5l2.5 2.5 4.5-5\"/>",
+      "notes": "Rilis pertama: pelacak kebiasaan dengan heatmap setahun penuh bergaya GitHub, plus tampilan Minggu dan Fokus.\nTarget per minggu (1× sampai setiap hari), streak aktif dan terbaik, konsistensi 30 hari, dan ringkasan semua kebiasaan.\nBerjalan di DeckCraft PC dan DeckCraft Lite (HP); data tersimpan di perangkat dan tersinkron otomatis.\nEkspor riwayat ke CSV.",
+      "file": "pelacak-kebiasaan/pelacak-kebiasaan-1.0.0.html",
+      "sha256": "ecf4ac55db3ab91c6832d91f22a0cc327e451194e043852e813fcaa011219a06",
+      "size": 43631
     },
     {
       "id": "penampil-dokumen",
