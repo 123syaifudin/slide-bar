@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tarik Tambang Angka</title>
+<style>
+/* ================================================================
+   TEMPLATE UI ALAT SLIDE BAR — JANGAN ubah bagian "DASAR" ini.
+   Ubah/ tambah gaya khusus alat Anda di bagian "KHUSUS ALAT" di bawah.
+   ================================================================ */
+/* ---------- DASAR: warna (otomatis terang/gelap) ---------- */
+:root{--tx:#1d1d1f;--sub:#6e6e73;--mute:#8e8e93;--card:#fff;--fill:rgba(118,118,128,.1);--fill2:rgba(118,118,128,.16);--line:rgba(0,0,0,.07);--accent:#0a84ff;--ok:#34c759;--warn:#ff9500;--bad:#ff3b30;--res:#f2f7f2;--res-b:rgba(52,140,70,.14);--res-t:#2f6b3a;--sh:0 1px 2px rgba(0,0,0,.04);color-scheme:light}
+html[data-mode="dark"]{--tx:#f5f5f7;--sub:#a1a1a6;--mute:#8e8e93;--card:#2c2c2e;--fill:rgba(118,118,128,.2);--fill2:rgba(118,118,128,.28);--line:rgba(255,255,255,.08);--res:rgba(52,199,89,.1);--res-b:rgba(52,199,89,.22);--res-t:#7fd18f;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:transparent;color:var(--tx);font:13px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:0 14px 18px;overflow-x:hidden}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.28);border-radius:8px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+/* ---------- DASAR: judul atas (menempel saat digulir) ---------- */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;margin:0 -14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+html[data-mode="light"] .top{background:rgba(246,246,248,.82)}html[data-mode="dark"] .top{background:rgba(38,38,40,.86)}
+.top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back,.ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+.back{background:var(--fill)}.ib{color:var(--sub)}.ib:hover{background:var(--fill)}
+.back svg,.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- DASAR: kartu, judul kelompok, deskripsi ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.pad{padding:12px}
+.grp{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;margin:14px 4px 6px}
+.desc{color:var(--sub);font-size:12px;margin:0 2px 10px;line-height:1.45}
+.hint{font-size:11px;color:var(--mute);margin-top:2px}
+/* ---------- DASAR: tombol ---------- */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;border-radius:999px;font-weight:600;font-size:12.5px;background:var(--fill);color:var(--accent);white-space:nowrap;transition:transform .15s,background .15s}
+.pill:hover{background:var(--fill2)}.pill:active{transform:scale(.96)}
+.pill.pri{background:var(--accent);color:#fff}.pill.danger{background:var(--bad);color:#fff}
+.pill:disabled{opacity:.45;pointer-events:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.acts .pill{flex:1}
+/* ---------- DASAR: menu pilihan (kotak 2 kolom) ---------- */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cat{display:flex;align-items:center;gap:9px;padding:8px 8px 8px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;min-width:0;transition:transform .15s,border-color .15s}
+.cat:hover{border-color:rgba(10,132,255,.35)}.cat:active{transform:scale(.98)}
+.cat .ce{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--fill);font-size:15px;flex:none}
+.cat b{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat .chev{color:var(--mute);font-size:15px}
+/* ---------- DASAR: isian ---------- */
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}.f.wide{grid-column:1/-1}
+.f label{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inp{display:flex;align-items:center;background:var(--fill);border-radius:9px;border:1px solid transparent;transition:border-color .15s,background .15s}
+.inp:focus-within{border-color:var(--accent);background:transparent}
+.inp input{flex:1;min-width:0;width:100%;border:0;background:transparent;padding:7px 4px 7px 9px;outline:0;font-variant-numeric:tabular-nums}
+.inp span{padding-right:9px;color:var(--mute);font-size:11.5px;white-space:nowrap}
+.f select,.txt{width:100%;border:1px solid transparent;background:var(--fill);border-radius:9px;padding:7px 9px;outline:0;font-size:12.5px}
+textarea.txt{min-height:70px;resize:vertical}
+.f select:focus,.txt:focus{border-color:var(--accent);background:transparent}
+.f select option{background:var(--card);color:var(--tx)}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{flex:1;min-width:max-content;padding:5px 8px;border-radius:7px;font-size:12px;font-weight:550;color:var(--sub);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:12.5px;cursor:pointer;user-select:none;grid-column:1/-1}
+.chk input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+/* ---------- DASAR: kotak hasil ---------- */
+.res{margin-top:12px;border-radius:14px;background:var(--res);border:1px solid var(--res-b);padding:12px}
+.res h3{margin:0 0 8px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--res-t);display:flex;justify-content:space-between;gap:8px}
+.big{font-size:26px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.big small{font-size:13px;font-weight:600;color:var(--sub);margin-left:3px}
+.r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--res-b)}.r:first-child{border-top:0;padding-top:2px}
+.r .rn{flex:1;min-width:0}.r .rn b{display:block;font-size:12.5px;font-weight:600;word-break:break-word}.r .rn small{display:block;font-size:11px;color:var(--sub)}
+.r .rq{text-align:right;flex:none;font-variant-numeric:tabular-nums}.r .rq b{font-size:17px;font-weight:700}.r .rq span{font-size:11.5px;color:var(--sub);margin-left:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{font-size:11px;padding:4px 8px;border-radius:999px;background:var(--fill);color:var(--sub)}.chip b{color:var(--tx);font-weight:600}
+.warn{margin-top:8px;font-size:11.5px;color:var(--warn)}
+.empty{color:var(--sub);font-size:12px;padding:6px 0}
+/* ---------- DASAR: daftar item ---------- */
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}.list .it:first-child{border-top:0}
+.it .itx{flex:1;min-width:0}.it .itx b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .itx small{display:block;font-size:11px;color:var(--mute)}
+/* ---------- DASAR: lembar konfirmasi (pengganti confirm/prompt) ---------- */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .2s}
+.sheet .box{width:100%;max-width:420px;margin:10px;border-radius:16px;background:var(--card);padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.sheet h4{margin:0 0 10px;font-size:14px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(20px);opacity:0}}
+.view{animation:vin .28s cubic-bezier(.2,.8,.2,1)}@keyframes vin{from{opacity:0;transform:translateX(10px)}}
+.foot{margin-top:16px;text-align:center;color:var(--mute);font-size:10.5px;line-height:1.5}
+/* ---------- DASAR: responsif (ikuti lebar panel) ---------- */
+@media (max-width:340px){body{padding:0 10px 14px}.top{margin:0 -10px;padding-left:10px;padding-right:10px}.cats{grid-template-columns:1fr}.big{font-size:22px}}
+@media (min-width:560px){.cats{grid-template-columns:repeat(3,1fr)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.layout .res{margin-top:0;position:sticky;top:56px}}
+@media (min-width:860px){.cats{grid-template-columns:repeat(4,1fr)}}
+/* ---------- Tarik Tambang Angka: tampilan arkade retro ---------- */
+html,body{height:100%;overflow:hidden}
+.tt{--bg:#160f2e;--bg2:#241848;--pk:#ff4d8d;--cy:#2de2e6;--yl:#ffd93d;--gr:#6bff95;--pu:#8b5cff;--ink:#fff;--dim:#a99bd6;--ln:#05020f;
+ position:fixed;inset:0;display:flex;flex-direction:column;color:var(--ink);font-family:"Courier New",ui-monospace,Consolas,Menlo,monospace;font-weight:700;background:var(--bg);
+ background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:24px 24px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.tt::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0,rgba(0,0,0,.16) 1px,transparent 1px,transparent 3px);mix-blend-mode:multiply}
+:where(.tt) button,:where(.tt) input{font:inherit}
+.tt button{color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tt input{color:inherit}
+.px{border:4px solid var(--ln);box-shadow:0 6px 0 var(--ln);border-radius:6px}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;background:var(--bg2);border:4px solid var(--ln);border-radius:6px;box-shadow:0 5px 0 var(--ln);text-transform:uppercase;letter-spacing:1px;font-size:14px;transition:transform .06s,box-shadow .06s}
+.bt:active,.bt.press{transform:translateY(4px);box-shadow:0 1px 0 var(--ln)}
+.bt.on{background:var(--yl);color:#2b1d00}
+.bt.pk{background:var(--pk)}.bt.cy{background:var(--cy);color:#04282a}.bt.gr{background:var(--gr);color:#052b12}
+.bt:disabled{opacity:.45}
+/* menu */
+.mn{flex:1;min-height:0;overflow:auto;padding:clamp(10px,2.4vmin,28px);display:grid;gap:clamp(10px,2vmin,22px);grid-template-columns:minmax(0,1fr);align-content:start;max-width:1180px;width:100%;margin:0 auto;position:relative;z-index:2}
+@media(min-width:900px) and (min-aspect-ratio:11/10){.mn{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.mn .ttl{grid-column:1/-1}}
+.ttl{text-align:center;padding-top:clamp(2px,1vmin,10px)}
+.ttl h1{font-size:clamp(28px,7.4vmin,78px);line-height:1;letter-spacing:2px;text-transform:uppercase;color:var(--yl);text-shadow:0 4px 0 var(--pk),0 8px 0 var(--ln),0 0 24px rgba(255,77,141,.55);margin:0}
+.ttl h1 span{display:block;color:var(--cy);font-size:.56em;letter-spacing:7px;text-shadow:0 3px 0 var(--pu),0 6px 0 var(--ln);margin-top:4px}
+.ttl p{margin:clamp(8px,1.8vmin,16px) 0 0;color:var(--dim);font-size:clamp(11px,1.8vmin,17px);letter-spacing:1px}
+.blink{animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:.25}}
+.cd{background:var(--bg2);padding:clamp(10px,1.8vmin,18px)}
+.cd h3{margin:0 0 10px;font-size:clamp(11px,1.7vmin,15px);letter-spacing:2px;color:var(--cy);text-transform:uppercase}
+.row{display:flex;flex-wrap:wrap;gap:clamp(6px,1.2vmin,12px)}
+.row .bt{flex:1 1 auto;font-size:clamp(11px,1.9vmin,17px);padding:clamp(8px,1.5vmin,14px) clamp(8px,1.6vmin,16px);text-align:center;line-height:1.25}
+.row .bt small{display:block;font-size:.7em;opacity:.8;letter-spacing:0;text-transform:none}
+.modes .bt{flex:1 1 220px;flex-direction:column;padding:clamp(12px,2.4vmin,26px) 12px;font-size:clamp(14px,2.6vmin,24px)}
+.modes .bt i{font-style:normal;font-size:2.2em;line-height:1}
+.nm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nm label{display:block;font-size:11px;color:var(--dim);letter-spacing:1px;margin-bottom:4px;text-transform:uppercase}
+.nm input{width:100%;padding:10px 12px;background:#0d0820;border:4px solid var(--ln);border-radius:6px;outline:0;font-size:clamp(14px,2.2vmin,20px);letter-spacing:1px;text-transform:uppercase}
+.nm input:focus{border-color:var(--cy)}
+.go{width:100%;font-size:clamp(20px,4vmin,40px);padding:clamp(12px,2.4vmin,24px);letter-spacing:4px}
+.how{font-size:clamp(11px,1.7vmin,15px);line-height:1.6;color:var(--dim);font-weight:400}.how b{color:var(--yl)}
+.tbar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;position:relative;z-index:3}
+.tbar .bt{padding:6px 11px;font-size:12px;box-shadow:0 4px 0 var(--ln)}
+.tbar .sp{flex:1}
+.hud{display:flex;gap:10px;align-items:center;font-size:clamp(12px,2vmin,18px);letter-spacing:1px}
+.hud b{color:var(--yl)}
+/* arena layar penuh */
+.arena{position:absolute;inset:0;z-index:1;overflow:hidden}
+.scene{position:absolute;inset:0;background:#000}
+.scene canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.tbar.g{position:absolute;left:0;right:0;top:0;z-index:6;pointer-events:none;padding:10px 12px}
+.tbar.g>*{pointer-events:auto}
+.tbar.g .hud{background:rgba(10,5,25,.62);padding:5px 14px;border-radius:6px;text-shadow:0 2px 0 var(--ln);pointer-events:none}
+.tbar.g .bt{background:rgba(36,24,72,.9)}
+.pop{position:absolute;font-size:clamp(14px,3.4vmin,34px);letter-spacing:2px;text-shadow:0 3px 0 var(--ln);pointer-events:none;animation:pp 1s steps(10) forwards;white-space:nowrap;z-index:4}
+@keyframes pp{0%{transform:translateY(8px) scale(.6);opacity:0}15%{transform:translateY(0) scale(1.15);opacity:1}100%{transform:translateY(-34px) scale(1);opacity:0}}
+.bgx{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(40px,14vmin,150px);letter-spacing:4px;color:var(--yl);text-shadow:0 6px 0 var(--pk),0 12px 0 var(--ln);pointer-events:none;z-index:5}
+.bgx.z{animation:zm .9s steps(9) both}@keyframes zm{0%{transform:scale(1.8);opacity:0}25%{opacity:1}100%{transform:scale(.9);opacity:.2}}
+.pnl{position:absolute;z-index:3;top:0;bottom:0;width:50%;display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:clamp(56px,8.5vmin,84px) clamp(8px,2vmin,28px) clamp(10px,2.4vmin,30px);pointer-events:none}
+.pnl.A{left:0;--tc:#3da9ff}.pnl.B{right:0;--tc:#ff4d6d}
+.qbox{pointer-events:auto;align-self:center;width:min(100%,600px);background:rgba(13,8,32,.94);border:4px solid var(--tc);box-shadow:0 0 0 3px #0b0720,0 6px 0 3px #0b0720;border-radius:6px;padding:clamp(4px,.9vmin,10px) clamp(8px,1.4vmin,16px);display:flex;flex-direction:column;gap:2px}
+.ph{display:flex;align-items:center;gap:8px;font-size:clamp(10px,1.7vmin,16px);letter-spacing:1px;text-transform:uppercase}
+.ph .tag{padding:1px 8px;background:var(--tc);color:#000;border-radius:3px}
+.ph .nmx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tc)}
+.ph .sc{color:var(--yl);font-size:1.25em}.ph .cb{color:var(--pk);min-width:3em;text-align:right}
+.qq{text-align:center;display:grid;place-items:center;font-size:clamp(18px,4.2vmin,48px);line-height:1.15;letter-spacing:1px;padding:2px 0;min-height:1.3em;overflow:hidden}
+.qq.t{font-size:clamp(13px,2.7vmin,30px)}
+.pnl.bot .qq{font-size:clamp(14px,2.8vmin,28px)}.qq small{font-size:.7em;color:var(--dim);font-weight:400;margin-left:8px;letter-spacing:2px}
+.ops{pointer-events:auto;align-self:center;width:min(100%,760px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,1vmin,10px)}
+.pnl.bot .ops{display:none}
+.tt .op{position:relative;display:grid;place-items:center;min-height:clamp(40px,8vmin,84px);padding:3px 5px;font-size:clamp(14px,3vmin,34px);background:#2a1d58;border:4px solid var(--cy);border-radius:6px;box-shadow:0 5px 0 #0b0720;transition:transform .05s,box-shadow .05s;min-width:0;overflow:hidden;line-height:1.1;text-align:center;word-break:break-word}
+.tt .op.tx{font-size:clamp(12px,2.3vmin,24px)}
+.ops{background:rgba(11,7,32,.55);padding:clamp(5px,1vmin,10px);border-radius:10px;box-sizing:border-box}
+.tt .op:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ln)}
+.op kbd{position:absolute;left:4px;top:1px;font:700 .4em "Courier New",monospace;color:var(--dim)}
+.tt .op.ok{background:var(--gr);color:#052b12;border-color:#fff}.tt .op.no{background:var(--pk);border-color:#fff}.tt .op.dim{opacity:.5}
+.pnl.frz .op{pointer-events:none}
+.bar{height:clamp(6px,1.2vmin,10px);background:#0d0820;border:3px solid var(--ln);border-radius:4px;overflow:hidden;margin-top:2px}.bar i{display:block;height:100%;background:var(--tc);width:0;transition:width .15s steps(6)}
+.ov{position:absolute;inset:0;z-index:20;background:rgba(10,5,25,.86);display:grid;place-items:center;padding:14px;overflow:auto}
+.rs{width:min(100%,720px);background:var(--bg2);padding:clamp(14px,2.6vmin,28px);text-align:center}
+.rs h2{margin:0;font-size:clamp(26px,7vmin,64px);line-height:1.05;letter-spacing:3px;text-transform:uppercase;color:var(--yl);text-shadow:0 4px 0 var(--pk),0 8px 0 var(--ln)}
+.rs .w{font-size:clamp(14px,3vmin,28px);margin:10px 0 14px;color:var(--cy)}
+.rs table{width:100%;border-collapse:collapse;font-size:clamp(12px,2.2vmin,19px);margin-bottom:14px}
+.rs th,.rs td{padding:7px 6px;border-bottom:3px solid var(--ln)}.rs th{color:var(--dim);font-weight:700;font-size:.8em;letter-spacing:1px}
+.rs td:first-child{text-align:left;color:var(--dim)}
+.rs .A{color:#3da9ff}.rs .B{color:#ff4d6d}
+.rs .row{justify-content:center}
+.pz{width:min(100%,420px);padding:20px;background:var(--bg2);text-align:center}.pz h2{margin:0 0 16px;color:var(--yl);letter-spacing:4px}.pz .bt{width:100%;margin-bottom:12px}
+/* potret / HP */
+@media (max-width:900px){.ops{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-aspect-ratio:1/1){
+ .pnl{left:0;right:0;width:100%;height:37%;top:auto;bottom:auto}
+ .pnl.A{bottom:0}.pnl.B{top:0}
+ .pnl.A{padding-top:6px}
+ .arena.rot .pnl.B{transform:rotate(180deg);padding-top:6px;padding-bottom:clamp(56px,8.5vmin,84px)}
+ .qq{font-size:clamp(18px,7vw,44px)}.qq.t{font-size:clamp(13px,4.2vw,26px)}.op{font-size:clamp(16px,6vw,34px)}.op.tx{font-size:clamp(12px,3.8vw,22px)}
+ .pnl.bot{height:auto}
+}
+@media (max-height:430px) and (min-aspect-ratio:1/1){.tbar.g{padding:4px 8px}.pnl{padding-top:44px;padding-bottom:6px}.op{min-height:34px}.ph{display:none}}
+@media (pointer:coarse){.op kbd{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+  /* ================================================================
+     DASAR: jembatan ke DeckCraft (window.SBX).
+     Saat dibuka langsung di browser untuk uji coba, dipakai cadangan
+     localStorage supaya alat tetap jalan.
+     ================================================================ */
+  const api = window.SBX || {
+    get: async (k) => { try { return JSON.parse(localStorage.getItem("dev:" + k)); } catch (_) { return null; } },
+    set: async (k, v) => localStorage.setItem("dev:" + k, JSON.stringify(v)),
+    toast: async (t) => console.log("[toast]", t),
+    copy: async (t) => navigator.clipboard && navigator.clipboard.writeText(t),
+    pdf: async (doc) => { console.log("[pdf]", doc); return "Laporan.pdf"; },
+    full: async () => { const r = document.documentElement; if (document.fullscreenElement) await document.exitFullscreen(); else await r.requestFullscreen(); return true; },
+    open: async () => {}, reveal: async () => {}, info: async () => ({ version: "dev" }), onTheme: () => {},
+  };
+  if (!window.SBX && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.mode = "dark";
+  if (!document.documentElement.dataset.mode) document.documentElement.dataset.mode = "light";
+
+  /* ---------- DASAR: bantuan ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const fmt = (n, d = 2) => Number(n || 0).toLocaleString("id-ID", { maximumFractionDigits: d });
+  const app = $("#app");
+  function sheet(title, body, okLabel, onOk) {
+    const s = document.createElement("div");
+    s.className = "sheet";
+    s.innerHTML = `<div class="box"><h4>${esc(title)}</h4>${body}<div class="acts" style="margin-bottom:0"><button class="pill" data-x="no">${okLabel ? "Batal" : "Tutup"}</button>${okLabel ? `<button class="pill pri" data-x="ok">${esc(okLabel)}</button>` : ""}</div></div>`;
+    document.body.append(s);
+    s.addEventListener("click", (e) => {
+      if (e.target === s || e.target.dataset.x === "no") s.remove();
+      if (e.target.dataset.x === "ok") (onOk && onOk(), s.remove());
+    });
+    return s;
+  }
+
+  /* ---------- Tarik Tambang Angka ---------- */
+  const KEY = "ttk.v1";
+  const ST = { mode: "solo", subj: "math", op: "campur", lvl: 1, target: 7, time: 0, bot: 2, nameA: "Pemain 1", nameB: "Pemain 2", snd: true, win: 0, played: 0 };
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const save = () => Promise.resolve(api.set(KEY, ST)).catch(() => {});
+
+  /* ---------- bank soal ---------- */
+  const ENG = [
+    [1,"Cat","Kucing"],[1,"Dog","Anjing"],[1,"Book","Buku"],[1,"Water","Air"],[1,"Red","Merah"],[1,"Blue","Biru"],[1,"Eat","Makan"],[1,"Sleep","Tidur"],[1,"Big","Besar"],[1,"Small","Kecil"],[1,"Mother","Ibu"],[1,"Father","Ayah"],
+    [2,"Window","Jendela"],[2,"Chair","Kursi"],[2,"Teacher","Guru"],[2,"School","Sekolah"],[2,"Banana","Pisang"],[2,"Rice","Nasi"],[2,"Happy","Senang"],[2,"Sad","Sedih"],[2,"Run","Berlari"],[2,"Read","Membaca"],[2,"Fish","Ikan"],[2,"Bird","Burung"],
+    [3,"Library","Perpustakaan"],[3,"Kitchen","Dapur"],[3,"Umbrella","Payung"],[3,"Mountain","Gunung"],[3,"Yesterday","Kemarin"],[3,"Tomorrow","Besok"],[3,"Neighbor","Tetangga"],[3,"Hospital","Rumah sakit"],[3,"Brave","Berani"],[3,"Island","Pulau"],[3,"Bridge","Jembatan"],[3,"Farmer","Petani"]
+  ].map(([l, w, a]) => ({ l, q: `Arti kata “${w}” adalah…`, a }));
+  const GEN = [
+    [1,"Hewan yang menghasilkan susu?","Sapi","Ayam|Ikan|Katak"],[1,"Warna daun pada umumnya?","Hijau","Biru|Merah|Ungu"],[1,"Matahari terbit dari arah?","Timur","Barat|Utara|Selatan"],[1,"Jumlah hari dalam seminggu?","7","5|6|8"],[1,"Hewan yang bisa terbang?","Burung","Sapi|Ikan|Kucing"],[1,"Alat tulis di papan tulis?","Kapur","Sendok|Sisir|Gunting"],[1,"Kita bernapas dengan?","Paru-paru","Jantung|Lambung|Hati"],[1,"Air yang membeku menjadi?","Es","Uap|Asap|Awan"],[1,"Lambang negara Indonesia berupa burung?","Garuda","Merpati|Kakatua|Camar"],[1,"Bendera Indonesia berwarna?","Merah Putih","Merah Kuning|Biru Putih|Hijau Putih"],
+    [2,"Planet tempat kita tinggal?","Bumi","Mars|Venus|Jupiter"],[2,"Hewan pemakan tumbuhan disebut?","Herbivora","Karnivora|Omnivora|Insektivora"],[2,"Tumbuhan membuat makanan lewat?","Fotosintesis","Respirasi|Evaporasi|Kondensasi"],[2,"Sila pertama Pancasila?","Ketuhanan Yang Maha Esa","Persatuan Indonesia|Kemanusiaan yang adil|Keadilan sosial"],[2,"Proklamasi kemerdekaan dibacakan tahun?","1945","1944|1946|1950"],[2,"Alat untuk mengukur suhu?","Termometer","Penggaris|Timbangan|Jam"],[2,"Bagian tumbuhan penyerap air?","Akar","Daun|Bunga|Batang"],[2,"Sumber energi terbesar bagi bumi?","Matahari","Bulan|Angin|Batu bara"],[2,"Lagu kebangsaan Indonesia?","Indonesia Raya","Garuda Pancasila|Halo-Halo Bandung|Rayuan Pulau Kelapa"],[2,"Hari Kemerdekaan Indonesia?","17 Agustus","1 Juni|28 Oktober|10 November"],[2,"Hewan berkembang biak dengan bertelur?","Ayam","Kucing|Sapi|Kambing"],[2,"Benda cair berubah jadi uap disebut?","Menguap","Membeku|Mencair|Mengembun"],[2,"Pendamping Bung Hatta saat Proklamasi?","Soekarno","Soeharto|Diponegoro|Kartini"],
+    [3,"Gas yang kita hirup untuk bernapas?","Oksigen","Nitrogen|Karbon dioksida|Hidrogen"],[3,"Benua terbesar di dunia?","Asia","Afrika|Eropa|Amerika"],[3,"Sumpah Pemuda diikrarkan tahun?","1928","1908|1945|1966"],[3,"Planet terdekat dari Matahari?","Merkurius","Venus|Mars|Bumi"],[3,"Tugas jantung?","Memompa darah","Mencerna makanan|Menyaring udara|Menggerakkan otot"],[3,"Ibu kota Provinsi Jawa Timur?","Surabaya","Malang|Semarang|Bandung"],[3,"Penemu lampu pijar?","Thomas Edison","Isaac Newton|Albert Einstein|Graham Bell"],[3,"Satuan gaya?","Newton","Joule|Watt|Pascal"],[3,"Tepung terigu dibuat dari?","Gandum","Padi|Jagung|Singkong"],[3,"Perubahan wujud padat menjadi cair?","Mencair","Membeku|Menguap|Menyublim"],[3,"Jumlah tulang manusia dewasa?","206","106|306|260"]
+  ].map(([l, q, a, w]) => ({ l, q, a, w: w.split("|") }));
+
+  function mathQ(op, lvl) {
+    if (op === "campur") op = pick(["+", "-", "×", "÷"]);
+    let a, b, ans, txt;
+    if (op === "+") { const [lo, hi] = [[1, 10], [10, 99], [100, 899]][lvl - 1]; a = R(lo, hi); b = R(lo, hi); if (lvl === 1 && a + b > 20) b = 20 - a > 0 ? R(1, 20 - a) : 1; ans = a + b; txt = `${a} + ${b}`; }
+    else if (op === "-") { const [lo, hi] = [[5, 20], [20, 150], [200, 999]][lvl - 1]; a = R(lo, hi); b = R(1, lvl === 1 ? a - 1 : Math.max(2, a - 5)); ans = a - b; txt = `${a} − ${b}`; }
+    else if (op === "×") { if (lvl === 1) { a = pick([2, 3, 4, 5, 10]); b = R(1, 10); } else if (lvl === 2) { a = R(2, 9); b = R(2, 10); } else { if (Math.random() < .5) { a = R(6, 12); b = R(6, 15); } else { a = R(12, 99); b = R(2, 9); } } ans = a * b; txt = `${a} × ${b}`; }
+    else { if (lvl === 1) { b = R(2, 5); ans = R(1, 10); } else if (lvl === 2) { b = R(2, 9); ans = R(2, 10); } else { b = R(3, 12); ans = R(5, 20); } a = b * ans; txt = `${a} ÷ ${b}`; }
+    const set = new Set([ans]); const cand = [ans + 1, ans - 1, ans + 2, ans - 2, ans + 10, ans - 10, ans + 5, ans - 5, ans * 2, op === "×" ? ans + a : ans + b, op === "×" ? ans - b : ans - a];
+    for (const c of shuffle(cand)) { if (set.size >= 4) break; if (c > 0 && c !== ans && Number.isInteger(c)) set.add(c); }
+    while (set.size < 4) set.add(ans + R(3, 15));
+    const opts = shuffle([...set]).map(String);
+    return { q: txt + " = ?", t: "", a: String(ans), opts, ci: opts.indexOf(String(ans)), txt: false };
+  }
+  function makeSource() {
+    if (ST.subj === "math") return () => mathQ(ST.op, ST.lvl);
+    const bank = ST.subj === "eng" ? ENG : GEN, L = ST.lvl;
+    let pool = bank.filter((e) => e.l === L || e.l === L - 1); if (pool.length < 6) pool = bank.filter((e) => e.l <= L);
+    let deck = [], allA = [...new Set(bank.map((e) => e.a))];
+    return () => {
+      if (!deck.length) deck = shuffle(pool);
+      const e = deck.pop();
+      const wrong = ST.subj === "eng" ? shuffle(allA.filter((x) => x !== e.a)).slice(0, 3) : shuffle(e.w).slice(0, 3);
+      const opts = shuffle([e.a, ...wrong]);
+      return { q: e.q, a: e.a, opts, ci: opts.indexOf(e.a), txt: true };
+    };
+  }
+
+  /* ---------- suara (chiptune WebAudio) ---------- */
+  let AC = null;
+  function tone(f, d, type = "square", v = .07, at = 0, slide = 0) {
+    if (!ST.snd) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume();
+      const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + at;
+      o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.linearRampToValueAtTime(f + slide, t + d);
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + .02);
+    } catch (_) {}
+  }
+  const sfx = {
+    ok: () => { tone(523, .09, "square", .07); tone(659, .09, "square", .07, .08); tone(784, .14, "square", .07, .16); },
+    combo: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, .1, "square", .07, i * .07)); },
+    no: () => tone(190, .3, "sawtooth", .08, 0, -120),
+    tick: () => tone(440, .08, "square", .06), go: () => tone(880, .35, "square", .08),
+    win: () => { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, .16, "square", .07, i * .13)); },
+    lose: () => { [392, 330, 262, 196].forEach((f, i) => tone(f, .22, "triangle", .09, i * .18)); },
+    pull: () => tone(120, .1, "square", .05),
+  };
+
+  /* ---------- tampilan: menu ---------- */
+  let G = null, raf = 0, view = "menu", canFull = false, isMobile = false, fine = false;
+  const LV = [["Mudah", "Kelas 1–2"], ["Sedang", "Kelas 3–4"], ["Sulit", "Kelas 5–6"]];
+  const chip = (k, v, label, sub) => `<button class="bt ${String(ST[k]) === String(v) ? "on" : ""}" data-k="${k}" data-v="${v}">${label}${sub ? `<small>${sub}</small>` : ""}</button>`;
+  function renderMenu() {
+    view = "menu"; cancelAnimationFrame(raf); G = null;
+    const solo = ST.mode === "solo";
+    app.innerHTML = `<div class="tt"><div class="tbar"><span class="hud">${ST.played ? `MENANG LAWAN ROBOT: <b>${ST.win}</b>/${ST.played}` : ""}</span><span class="sp"></span><button class="bt" data-a="snd">${ST.snd ? "♪ SUARA" : "✕ SENYAP"}</button>${canFull ? `<button class="bt" data-a="full">⛶ LAYAR PENUH</button>` : ""}</div>
+    <div class="mn">
+      <div class="ttl"><h1>Tarik Tambang<span>ANGKA</span></h1><p class="blink">▶ PILIH MODE LALU TEKAN MULAI ◀</p></div>
+      <div style="display:grid;gap:inherit;align-content:start">
+        <div class="cd px"><h3>1. Mode main</h3><div class="row modes">
+          <button class="bt ${solo ? "on" : ""}" data-k="mode" data-v="solo"><i>🤖</i>1 PEMAIN<small>lawan robot</small></button>
+          <button class="bt ${!solo ? "on" : ""}" data-k="mode" data-v="duel"><i>⚔️</i>2 PEMAIN<small>duel satu layar</small></button></div></div>
+        <div class="cd px"><h3>Nama</h3><div class="nm"><div><label>${solo ? "Nama kamu" : "Pemain 1 (kiri)"}</label><input id="nA" maxlength="12" value="${esc(ST.nameA)}" autocomplete="off"></div>${solo ? `<div><label>Lawan</label><input value="ROBOT" disabled></div>` : `<div><label>Pemain 2 (kanan)</label><input id="nB" maxlength="12" value="${esc(ST.nameB)}" autocomplete="off"></div>`}</div></div>
+        <div class="cd px how"><b>CARA MAIN</b> — Jawab soal secepat dan seteliti mungkin. <b>Benar</b> = tali tertarik ke sisimu. <b>Salah</b> = tali mundur. <b>3 benar beruntun</b> = tarikan ganda! Seret lawan melewati garis untuk menang.</div>
+      </div>
+      <div style="display:grid;gap:inherit;align-content:start">
+        <div class="cd px"><h3>2. Pelajaran</h3><div class="row">${chip("subj", "math", "Matematika")}${chip("subj", "eng", "Bahasa Inggris")}${chip("subj", "gen", "IPA & Umum")}</div>
+          ${ST.subj === "math" ? `<div class="row" style="margin-top:10px">${chip("op", "+", "+ Tambah")}${chip("op", "-", "− Kurang")}${chip("op", "×", "× Kali")}${chip("op", "÷", "÷ Bagi")}${chip("op", "campur", "Campur")}</div>` : ""}</div>
+        <div class="cd px"><h3>3. Tingkat</h3><div class="row">${LV.map(([n, s], i) => chip("lvl", i + 1, n, s)).join("")}</div></div>
+        <div class="cd px"><h3>4. Aturan</h3><div class="row">${[5, 7, 10].map((n) => chip("target", n, n + " tarikan")).join("")}</div>
+          <div class="row" style="margin-top:10px">${chip("time", 0, "Tanpa waktu")}${chip("time", 60, "60 detik")}${chip("time", 120, "120 detik")}</div>
+          ${solo ? `<div class="row" style="margin-top:10px">${chip("bot", 1, "Robot santai")}${chip("bot", 2, "Robot biasa")}${chip("bot", 3, "Robot jago")}</div>` : ""}</div>
+        <button class="bt pk go" data-a="start">▶ MULAI!</button>
+      </div></div></div>`;
+  }
+  const nameOk = (s, d) => (String(s || "").trim().slice(0, 12) || d);
+
+  /* ---------- permainan ---------- */
+  const BOT = { 1: { acc: .55, t: 6.2 }, 2: { acc: .75, t: 4.2 }, 3: { acc: .9, t: 2.6 } };
+  function newPlayer(name, bot) { return { name, bot, score: 0, wrong: 0, streak: 0, q: null, frozen: false, ts: 0, times: [], pulls: 0, botT: 0 }; }
+  function startGame() {
+    ST.nameA = nameOk(ST.nameA, "Pemain 1"); ST.nameB = nameOk(ST.nameB, "Pemain 2"); save();
+    const solo = ST.mode === "solo", src = [makeSource(), makeSource()];
+    G = { pos: 0, T: ST.target, state: "count", cd: 3, tl: ST.time, rope: 0, over: null, src, kick: [0, 0], fall: 0, shake: 0, t: 0, last: performance.now(), p: [newPlayer(ST.nameA, false), newPlayer(solo ? "ROBOT" : ST.nameB, solo)], pops: [] };
+    buildGame(); for (let i = 0; i < 2; i++) nextQ(i); runCountdown();
+    cancelAnimationFrame(raf); G.last = performance.now(); raf = requestAnimationFrame(loop);
+  }
+  function buildGame() {
+    view = "game"; const solo = ST.mode === "solo";
+    const ph = (p, i, c) => `<div class="ph"><span class="tag">${i + 1}</span><span class="nmx">${esc(p.name)}</span><span class="cb" id="cb${i}"></span><span class="sc" id="sc${i}">0</span></div>`;
+    const pnl = (i) => { const p = G.p[i], c = i ? "B" : "A"; return p.bot ?
+      `<div class="pnl ${c} bot" id="pn${i}"><div class="qbox">${ph(p, i, c)}<div class="qq" id="qq${i}">🤖<small id="bs">BERPIKIR…</small></div><div class="bar"><i id="bb${i}"></i></div></div><div class="ops"></div></div>` :
+      `<div class="pnl ${c}" id="pn${i}"><div class="qbox">${ph(p, i, c)}<div class="qq" id="qq${i}"></div></div><div class="ops" id="op${i}"></div></div>`; };
+    app.innerHTML = `<div class="tt"><div class="arena ${!solo && isPortrait() ? "rot" : ""}" id="ar"><div class="scene" id="sc"><canvas id="cv"></canvas></div>${pnl(0)}${pnl(1)}</div>
+    <div class="tbar g"><button class="bt" data-a="pause">❚❚ JEDA</button><span class="sp"></span><span class="hud">TARGET <b>${G.T}</b>${ST.time ? ` · WAKTU <b id="tm">${ST.time}</b>` : ""}</span><span class="sp"></span><button class="bt" data-a="snd">${ST.snd ? "♪" : "✕"}</button>${canFull ? `<button class="bt" data-a="full">⛶</button>` : ""}</div></div>`;
+    G.cv = $("#cv"); sizeCanvas();
+  }
+  const isPortrait = () => innerHeight > innerWidth;
+  function sizeCanvas() {
+    if (!G || !G.cv) return; const por = isPortrait();
+    G.W = por ? 176 : 256; G.H = Math.max(90, Math.round(G.W * innerHeight / Math.max(1, innerWidth)));
+    G.cv.width = G.W; G.cv.height = G.H; G.cx = G.cv.getContext("2d"); G.cx.imageSmoothingEnabled = false;
+    G.gy = Math.round(G.H * .5); G.D = Math.min(40, G.W / 2 - 50);
+  }
+  function placePanels() { const ar = $("#ar"); if (!ar) return; ar.classList.toggle("rot", ST.mode === "duel" && isPortrait()); sizeCanvas(); }
+  function nextQ(i) {
+    const p = G.p[i]; p.q = G.src[i](); p.ts = G.t; p.frozen = false;
+    if (p.bot) { const b = BOT[ST.bot]; p.botT = G.t + b.t * (.6 + Math.random() * .8) * (0.8 + ST.lvl * .25); return; }
+    const pn = $("#pn" + i), qq = $("#qq" + i), op = $("#op" + i); if (!pn) return;
+    pn.classList.remove("frz");
+    qq.className = "qq" + (p.q.txt ? " t" : ""); qq.innerHTML = esc(p.q.q);
+    const keys = i === 0 ? ["Q", "W", "E", "R"] : ["U", "I", "O", "P"];
+    op.innerHTML = p.q.opts.map((o, k) => `<button class="op ${p.q.txt ? "tx" : ""}" data-i="${i}" data-k="${k}">${fine && ST.mode === "duel" ? `<kbd>${keys[k]}</kbd>` : fine ? `<kbd>${k + 1}</kbd>` : ""}${esc(o)}</button>`).join("");
+  }
+  function runCountdown() {
+    const sc = $("#sc"); const show = (t) => { const b = document.createElement("div"); b.className = "bgx z"; b.textContent = t; sc.append(b); setTimeout(() => b.remove(), 900); };
+    const step = () => { if (!G || G.state !== "count") return; if (G.cd > 0) { show(G.cd); sfx.tick(); G.cd--; G.cdT = setTimeout(step, 800); } else { show("MULAI!"); sfx.go(); G.state = "play"; for (const p of G.p) p.ts = G.t; } };
+    step();
+  }
+  function answer(i, k) {
+    if (!G || G.state !== "play") return; const p = G.p[i]; if (p.frozen || !p.q) return;
+    const q = p.q, ok = k === q.ci, dt = G.t - p.ts, side = i === 0 ? -1 : 1, sx = i === 0 ? "A" : "B";
+    p.frozen = true;
+    if (ok) {
+      p.score++; p.streak++; p.times.push(dt); let pull = 1;
+      if (p.streak % 3 === 0) { pull = 2; pop(i, "COMBO x2!", "var(--yl)"); sfx.combo(); } else sfx.ok();
+      p.pulls += pull; G.kick[i] = 1; G.pos += side * pull; G.shake = .25;
+    } else { p.wrong++; p.streak = 0; G.pos -= side; sfx.no(); pop(i, "SALAH!", "var(--pk)"); G.kick[1 - i] = .6; }
+    G.pos = Math.max(-G.T, Math.min(G.T, G.pos));
+    const g = G, btns = !p.bot ? $$(`#op${i} .op`) : [];
+    btns.forEach((b, n) => { if (n === q.ci) b.classList.add("ok"); else if (n === k) b.classList.add("no"); else b.classList.add("dim"); });
+    if (!p.bot) $("#pn" + i).classList.add("frz");
+    updateHud();
+    if (Math.abs(G.pos) >= G.T) return finish(G.pos < 0 ? 0 : 1);
+    setTimeout(() => { if (G === g && g.state !== "over") nextQ(i); }, ok ? 380 : 1000);
+  }
+  function pop(i, text, color) {
+    const sc = $("#sc"); if (!sc) return; const d = document.createElement("div"); d.className = "pop"; d.textContent = text; d.style.color = color;
+    d.style[i === 0 ? "left" : "right"] = "14%"; d.style.top = "32%"; sc.append(d); setTimeout(() => d.remove(), 1000);
+  }
+  function updateHud() {
+    G.p.forEach((p, i) => { const s = $("#sc" + i), c = $("#cb" + i); if (s) s.textContent = p.score; if (c) c.textContent = p.streak >= 2 ? `🔥${p.streak}` : ""; const b = $("#bb" + i); if (b) b.style.width = Math.round((p.score / Math.max(1, p.score + p.wrong)) * 100) + "%"; });
+  }
+  function finish(winner) {
+    if (!G || G.state === "over") return; G.state = "over"; G.over = { winner }; clearTimeout(G.cdT);
+    const solo = ST.mode === "solo";
+    if (solo) { ST.played++; if (winner === 0) ST.win++; save(); }
+    if (winner === -1) sfx.tick(); else if (solo && winner === 1) sfx.lose(); else sfx.win();
+    setTimeout(showResult, winner === -1 ? 400 : 1700);
+  }
+  function showResult() {
+    if (!G || view !== "game") return; const w = G.over.winner, solo = ST.mode === "solo", [a, b] = G.p;
+    const acc = (p) => { const n = p.score + p.wrong; return n ? Math.round(p.score / n * 100) + "%" : "-"; };
+    const fast = (p) => p.times.length ? Math.min(...p.times).toFixed(1) + " dtk" : "-";
+    const title = w === -1 ? "SERI!" : solo ? (w === 0 ? "KAMU MENANG!" : "ROBOT MENANG") : "JUARA!";
+    const sub = w === -1 ? "Kekuatan seimbang!" : esc(G.p[w].name) + (solo && w === 1 ? " — coba lagi, ya!" : " menyeret lawan ke lumpur!");
+    const o = document.createElement("div"); o.className = "ov";
+    o.innerHTML = `<div class="rs px"><h2>${title}</h2><div class="w">${sub}</div><table><tr><th></th><th class="A">${esc(a.name)}</th><th class="B">${esc(b.name)}</th></tr>
+      <tr><td>Benar</td><td>${a.score}</td><td>${b.score}</td></tr><tr><td>Salah</td><td>${a.wrong}</td><td>${b.wrong}</td></tr><tr><td>Ketepatan</td><td>${acc(a)}</td><td>${acc(b)}</td></tr><tr><td>Tercepat</td><td>${fast(a)}</td><td>${fast(b)}</td></tr><tr><td>Tarikan</td><td>${a.pulls}</td><td>${b.pulls}</td></tr></table>
+      <div class="row"><button class="bt pk" data-a="again">↻ MAIN LAGI</button><button class="bt" data-a="menu">☰ MENU</button></div></div>`;
+    $(".tt").append(o);
+  }
+  function pauseGame(on) {
+    if (!G || view !== "game" || G.state === "over") return;
+    if (on && G.state === "play") { G.state = "pause"; const o = document.createElement("div"); o.className = "ov"; o.id = "pz"; o.innerHTML = `<div class="pz px"><h2>JEDA</h2><button class="bt gr" data-a="resume">▶ LANJUT</button><button class="bt" data-a="restart">↻ ULANGI</button><button class="bt" data-a="menu">☰ MENU</button></div>`; $(".tt").append(o); }
+    else if (!on && G.state === "pause") { G.state = "play"; const o = $("#pz"); o && o.remove(); G.last = performance.now(); for (const p of G.p) if (p.bot) p.botT = Math.max(p.botT, G.t + 1); }
+  }
+
+  /* ---------- adegan piksel ---------- */
+  const STARS = Array.from({ length: 34 }, () => [Math.random(), Math.random() * .8, Math.random() * 6]);
+  const parts = [];
+  const rect = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
+  function drawKid(c, x, fy, dir, col, hair, t, lean, lying, wob) {
+    x += wob || 0; const RY = fy - 12;
+    rect(c, x - 6, fy, 12, 2, "rgba(0,0,0,.35)");
+    if (lying) {
+      const hx = dir > 0 ? x + 4 : x - 10;
+      rect(c, x - 6, fy - 5, 12, 5, col); rect(c, hx, fy - 6, 6, 6, "#ffcf9f"); rect(c, hx, fy - 6, 6, 2, hair);
+      rect(c, dir > 0 ? x - 10 : x + 6, fy - 5, 4, 2, "#2b2b5e"); rect(c, dir > 0 ? x - 10 : x + 6, fy - 2, 4, 2, "#2b2b5e"); return;
+    }
+    const ls = Math.round(lean);
+    rect(c, x - 3 - dir * ls * .6, fy - 6, 2, 6, "#2b2b5e"); rect(c, x + 1 + dir * ls * .4, fy - 6, 2, 6, "#2b2b5e");
+    rect(c, x - 4 - dir * ls * .6, fy - 1, 3, 1, "#111"); rect(c, x + dir * ls * .4, fy - 1, 3, 1, "#111");
+    for (let r = 0; r < 8; r++) { const sh = -dir * Math.round(ls * (r < 4 ? (4 - r) / 4 + .6 : .3 * (8 - r) / 4)); rect(c, x - 3 + sh, fy - 14 + r, 6, 1, r === 3 ? "#fff" : col); }
+    const hx = x - 3 - dir * (ls + 1);
+    rect(c, hx, fy - 21, 6, 6, "#ffcf9f"); rect(c, hx, fy - 21, 6, 2, hair);
+    rect(c, hx + (dir > 0 ? 3 : 1), fy - 18, 1, 1, "#000"); if (lean > 3) rect(c, hx + (dir > 0 ? 3 : 1), fy - 16, 2, 1, "#8a2b2b");
+    rect(c, hx, fy - 22, 6, 1, col);
+    const sx = x + dir * 1 - dir * ls * .8, sy = fy - 13, hx2 = x + dir * 6;
+    for (let k = 0; k <= 5; k++) { const u = k / 5; rect(c, sx + (hx2 - sx) * u, sy + (RY - sy) * u, 2, 2, "#ffcf9f"); }
+  }
+  function drawScene(g) {
+    const c = g.cx, t = g.t, W = g.W, H = g.H, gy = g.gy, D = g.D, FY = gy + 11, RY = FY - 12, cx0 = W >> 1;
+    const bh = Math.ceil(gy / 7);
+    ["#1b0f3a", "#2d1458", "#4a1a6b", "#7a2a7d", "#b2437f", "#e8606f", "#ff8f6b"].forEach((b, i) => rect(c, 0, i * bh, W, bh + 1, b));
+    for (const s of STARS) if (Math.sin(t * 3 + s[2]) > -.3) rect(c, s[0] * W, s[1] * gy * .8, 1, 1, "#fff");
+    const sy0 = gy - 16;
+    for (let y = -20; y <= 20; y++) { const w = Math.floor(Math.sqrt(400 - y * y)); if (y > 2 && (y % 4 === 0 || y % 4 === 1)) continue; rect(c, cx0 - w, sy0 + y, w * 2, 1, y > 8 ? "#ff5e7e" : "#ffd93d"); }
+    for (let x = 0; x < W; x++) { const h = 13 + Math.round(8 * Math.sin(x / 17) + 5 * Math.sin(x / 7 + 1)); rect(c, x, gy - h, 1, h, "#3a1b66"); }
+    for (let x = 0; x < W; x++) { const h = 6 + Math.round(4 * Math.sin(x / 11 + 2) + 3 * Math.sin(x / 5)); rect(c, x, gy - h, 1, h, "#25104a"); }
+    for (let y = gy; y < H; y++) { const r = y - gy, s = Math.floor(r / 4); rect(c, 0, y, W, 1, r < 2 ? "#7dffb0" : r < 14 ? (s % 2 ? "#28a35a" : "#2fbf6a") : (Math.floor((r - 14) / 4) % 2 ? "#6b3f2a" : "#5a3321")); }
+    for (let x = 0; x < W; x += 8) rect(c, x + ((x / 8) % 2) * 3, gy + 4 + (x % 3) * 3, 2, 1, "#1d7d44");
+    rect(c, cx0 - 16, gy + 4, 32, 12, "#4a2a18"); rect(c, cx0 - 14, gy + 2, 28, 2, "#4a2a18"); rect(c, cx0 - 14, gy + 6, 28, 8, "#5f3a22");
+    for (let i = 0; i < 4; i++) { const bx = cx0 - 10 + i * 7, by = gy + 8 + (((Math.sin(t * 2 + i * 1.7) + 1) * 2.5) | 0); rect(c, bx, by, 2, 2, "#8a5a36"); }
+    for (const s of [-1, 1]) { const lx = cx0 + s * D; for (let y = gy + 2; y < gy + 18; y += 3) rect(c, lx, y, 1, 2, s < 0 ? "#3da9ff" : "#ff4d6d"); }
+    for (let y = gy + 2; y < gy + 18; y += 3) rect(c, cx0, y, 1, 2, "#8a7fb0");
+    g.rope += (g.pos * (D / g.T) - g.rope) * .2; const rx = cx0 + g.rope;
+    const over = g.state === "over" ? g.over.winner : null, lost = over !== null && over >= 0;
+    const rope = (y) => { const x0 = rx - 52, x1 = rx + 52; for (let x = x0; x <= x1; x++) { const u = (x - x0) / (x1 - x0), sag = Math.round(1.5 * Math.sin(Math.PI * u) * (1 - Math.abs(g.pos) / g.T * .6)); rect(c, x, y + sag, 1, 2, (((x - x0) / 3) | 0) % 2 ? "#e8c07d" : "#a8763e"); } };
+    const lean = (i) => g.state === "over" ? 1 : 3 + g.kick[i] * 3 + (g.state === "play" ? Math.sin(t * 9 + i) * .6 : 0);
+    if (!lost || g.fall < .25) rope(RY);
+    for (const i of [0, 1]) for (const k of [0, 1]) {
+      const dir = i === 0 ? 1 : -1, win = over === i, lose = lost && over !== i, off = k ? 40 : 26, x = rx - dir * off, bounce = win ? -Math.abs(Math.sin(t * 8 + k)) * 4 : 0;
+      const lying = lose && g.fall > .25, wob = (g.state === "play" && Math.abs(g.pos) >= g.T - 1 && ((g.pos < 0) === (i === 1))) ? Math.sin(t * 25) * 1.2 : 0;
+      const xx = lying ? x + dir * Math.min(10, (g.fall - .25) * 40) : x;
+      drawKid(c, xx, FY + bounce, dir, i === 0 ? (k ? "#2f7bd6" : "#3da9ff") : (k ? "#d63a58" : "#ff4d6d"), k ? "#7a3b12" : "#2a1608", t, lose && !lying ? 0 : lean(i), lying, wob);
+    }
+    if (!lost || g.fall < .25) { rect(c, rx, RY + 2, 1, 7, "#fff"); rect(c, rx - 3, RY + 5, 7, 7, "#ff4d6d"); rect(c, rx - 3, RY + 8, 7, 2, "#fff"); rect(c, rx - 3, RY + 5, 7, 1, "#ffd93d"); }
+    for (let n = parts.length - 1; n >= 0; n--) { const p = parts[n]; p.x += p.vx; p.y += p.vy; p.vy += .12; p.life -= 1; if (p.life <= 0 || p.y > H) { parts.splice(n, 1); continue; } rect(c, p.x, p.y, 2, 2, p.c); }
+    if (lost) { g.fall += 1 / 60; if (!g.splashed && g.fall > .25) { g.splashed = true; const lx = rx - (over === 0 ? -1 : 1) * 26; for (let n = 0; n < 40; n++) parts.push({ x: lx, y: FY - 4, vx: (Math.random() - .5) * 3, vy: -Math.random() * 3.2 - 1, life: 50, c: pick(["#5f3a22", "#8a5a36", "#4a2a18"]) }); } }
+  }
+  function loop(now) {
+    raf = requestAnimationFrame(loop); if (!G) return;
+    const dt = Math.min(.05, (now - G.last) / 1000); G.last = now;
+    if (G.state !== "pause") G.t += dt;
+    G.kick[0] = Math.max(0, G.kick[0] - dt * 2.2); G.kick[1] = Math.max(0, G.kick[1] - dt * 2.2);
+    if (G.state === "play") {
+      for (let i = 0; i < 2; i++) { const p = G.p[i]; if (p.bot && !p.frozen && p.q && G.t >= p.botT) { const ok = Math.random() < BOT[ST.bot].acc, q = p.q, k = ok ? q.ci : pick([0, 1, 2, 3].filter((n) => n !== q.ci)); const bs = $("#bs"); if (bs) bs.textContent = ok ? "BENAR!" : "SALAH!"; answer(i, k); setTimeout(() => { const b2 = $("#bs"); if (b2) b2.textContent = "BERPIKIR…"; }, 900); } }
+      if (ST.time && G.state === "play") { G.tl -= dt; const tm = $("#tm"); if (tm) tm.textContent = Math.max(0, Math.ceil(G.tl)); if (G.tl <= 0) finish(G.pos < 0 ? 0 : G.pos > 0 ? 1 : -1); }
+    }
+    if (G.shake > 0) { G.shake = Math.max(0, G.shake - dt); const s = $("#sc"); if (s) s.style.transform = G.shake > 0 ? `translate(${(Math.random() - .5) * 4}px,${(Math.random() - .5) * 3}px)` : ""; }
+    if (G.cx) drawScene(G);
+  }
+
+  /* ---------- peristiwa ---------- */
+  app.addEventListener("pointerdown", (e) => {
+    const b = e.target.closest(".op"); if (b) { e.preventDefault(); answer(+b.dataset.i, +b.dataset.k); }
+  });
+  app.addEventListener("click", (e) => {
+    const op = e.target.closest(".op"); if (op) { if (e.detail === 0) answer(+op.dataset.i, +op.dataset.k); return; }
+    const kv = e.target.closest("[data-k]");
+    if (kv && view === "menu") { readNames(); const k = kv.dataset.k, v = kv.dataset.v; ST[k] = ["lvl", "target", "time", "bot"].includes(k) ? +v : v; save(); renderMenu(); return; }
+    const a = e.target.closest("[data-a]"); if (!a) return;
+    switch (a.dataset.a) {
+      case "start": readNames(); startGame(); break;
+      case "snd": ST.snd = !ST.snd; save(); a.textContent = view === "menu" ? (ST.snd ? "♪ SUARA" : "✕ SENYAP") : (ST.snd ? "♪" : "✕"); if (ST.snd) sfx.tick(); break;
+      case "full": try { api.full(); } catch (_) {} break;
+      case "pause": pauseGame(true); break;
+      case "resume": pauseGame(false); break;
+      case "restart": case "again": G && clearTimeout(G.cdT); startGame(); break;
+      case "menu": G && clearTimeout(G.cdT); renderMenu(); break;
+    }
+  });
+  function readNames() { const a = $("#nA"), b = $("#nB"); if (a) ST.nameA = a.value; if (b) ST.nameB = b.value; }
+  const KEYS = { q: [0, 0], w: [0, 1], e: [0, 2], r: [0, 3], u: [1, 0], i: [1, 1], o: [1, 2], p: [1, 3] };
+  addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (view === "menu") { if (e.key === "Enter") { readNames(); startGame(); } return; }
+    if (view !== "game" || !G) return;
+    if (e.key === "Escape") { pauseGame(G.state !== "pause"); return; }
+    if (ST.mode === "solo" && /^[1-4]$/.test(e.key)) return answer(0, +e.key - 1);
+    const m = KEYS[e.key.toLowerCase()]; if (m && (ST.mode === "duel" || m[0] === 0)) answer(m[0], m[1]);
+  });
+  addEventListener("resize", () => { if (view === "game") placePanels(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(true); });
+
+  (async () => {
+    try { const o = await api.get(KEY); if (o && typeof o === "object") Object.assign(ST, o); } catch (_) {}
+    try { const i = await api.info(); canFull = !!(i && i.canFull && !i.mobile); isMobile = !!(i && i.mobile); } catch (_) {}
+    fine = matchMedia("(pointer:fine)").matches; if (!ST.lvl || ST.lvl < 1 || ST.lvl > 3) ST.lvl = 1;
+    renderMenu();
+  })();
+})();
+</script></body></html>
