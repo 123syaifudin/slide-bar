@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-20T00:49:57Z",
+  "updated": "2026-12-20T05:47:01Z",
   "tools": [
     {
       "id": "aset",
@@ -352,6 +352,31 @@
           "sha256": "7bc5cce5663c9b2fc757800623568cf2094f6a2c872e37ee10c9332181e0afce"
         }
       ]
+    },
+    {
+      "id": "tarik-tambang-angka",
+      "name": "Tarik Tambang Angka",
+      "short": "Tarik Angka",
+      "subtitle": "Duel tarik tambang soal SD",
+      "kategori": "Pendidikan",
+      "desc": "Game duel untuk anak SD di layar digital kelas, PC, dan HP. Jawab soal lebih cepat dan benar untuk menarik tali ke sisimu, jawaban salah membuat tali mundur, dan tiga benar beruntun memberi tarikan ganda. Main sendiri melawan robot (tiga tingkat) atau duel dua pemain satu layar. Pelajaran: matematika (tambah, kurang, kali, bagi, campur), bahasa Inggris, dan IPA serta pengetahuan umum untuk kelas 1 sampai 6. Tampilan arkade retro dengan suara chiptune.",
+      "version": "1.0.0",
+      "min_app": "0.16.1",
+      "author": "XYZ Institut",
+      "g": [
+        "#ff4d8d",
+        "#7a4dff"
+      ],
+      "platform": [
+        "pc",
+        "hp"
+      ],
+      "wide": true,
+      "svg": "<circle cx=\"5\" cy=\"7\" r=\"2\"/><circle cx=\"19\" cy=\"7\" r=\"2\"/><path d=\"M5 9v5l-2 5M5 14l3 5M19 9v5l2 5M19 14l-3 5\"/><path d=\"M7 11h10\"/><path d=\"M12 11v4\"/>",
+      "notes": "Rilis pertama: game duel tarik tambang untuk anak SD dengan tampilan arkade retro.\nMode 1 pemain melawan robot (santai, biasa, jago) dan mode 2 pemain satu layar.\nPelajaran matematika (tambah, kurang, kali, bagi, campur), bahasa Inggris, dan IPA serta umum, tingkat kelas 1 sampai 6.\nPilihan target tarikan 5, 7, atau 10, batas waktu 60 atau 120 detik, dan tarikan ganda untuk tiga jawaban benar beruntun.\nLayar penuh untuk layar digital kelas, tombol sentuh besar dengan bingkai berbeda warna dari soal, dan tata letak menyesuaikan PC, HP tegak, dan HP miring.",
+      "file": "tarik-tambang-angka/tarik-tambang-angka-1.0.0.html",
+      "sha256": "bb373022978186c86ffab3b0470b75bbc53c46cb5d2dfbd20142522d356bef4f",
+      "size": 49182
     },
     {
       "id": "tecloud",
