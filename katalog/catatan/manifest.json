@@ -1,0 +1,20 @@
+{
+  "id": "catatan",
+  "name": "Catatan",
+  "short": "Catatan",
+  "subtitle": "Catatan kartu lembut, folder label, daftar centang, pengingat",
+  "kategori": "Produktivitas",
+  "desc": "Catatan dengan tampilan baru yang lembut dan rapi: panel samping, label berbentuk folder berwarna, kartu catatan berwarna, daftar centang, sematan, arsip, sampah (30 hari), pencarian, dan pengingat yang berbunyi lewat To-do. Panel info di layar lebar, mode layar penuh di PC, dan tata letak menyesuaikan HP. Tersinkron PC dan HP lewat Telegram. Semua catatan bisa disalin sebagai JSON untuk cadangan.",
+  "version": "1.2.0",
+  "min_app": "0.16.1",
+  "author": "XYZ Institut",
+  "g": [
+    "#8ec5ff",
+    "#3d7bff"
+  ],
+  "platform": [
+    "pc",
+    "hp"
+  ],
+  "wide": true
+}
