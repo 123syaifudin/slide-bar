@@ -1,0 +1,14 @@
+{
+  "id": "pelacak-kebiasaan",
+  "name": "Pelacak Kebiasaan",
+  "short": "Kebiasaan",
+  "subtitle": "Habit tracker bergaya GitHub",
+  "kategori": "Produktivitas",
+  "desc": "Catat kebiasaan harian dan jaga streak-mu. Heatmap setahun penuh bergaya GitHub, tampilan mingguan dan fokus, target per minggu, statistik konsistensi, serta ekspor CSV. Data tersimpan di perangkat dan ikut tersinkron antara PC dan HP.",
+  "version": "1.0.0",
+  "min_app": "0.16.1",
+  "author": "XYZ Institut",
+  "g": ["#34d058", "#1a7f37"],
+  "platform": ["pc", "hp"],
+  "wide": true
+}
