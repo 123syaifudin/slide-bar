@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-20T05:47:01Z",
+  "updated": "2026-12-20T14:53:20Z",
   "tools": [
     {
       "id": "aset",
@@ -33,25 +33,26 @@
       "id": "catatan",
       "name": "Catatan",
       "short": "Catatan",
-      "subtitle": "Catatan bergaya Keep: kartu warna, daftar centang, label, pengingat",
+      "subtitle": "Catatan kartu lembut, folder label, daftar centang, pengingat",
       "kategori": "Produktivitas",
-      "desc": "Catatan bergaya Google Keep: kartu berwarna, daftar centang, sematan, label, arsip, sampah (30 hari), pencarian, dan pengingat yang berbunyi lewat To-do. Tersinkron PC dan HP lewat Telegram. Semua catatan bisa disalin sebagai JSON untuk cadangan.",
-      "version": "1.1.0",
+      "desc": "Catatan dengan tampilan baru yang lembut dan rapi: panel samping, label berbentuk folder berwarna, kartu catatan berwarna, daftar centang, sematan, arsip, sampah (30 hari), pencarian, dan pengingat yang berbunyi lewat To-do. Panel info di layar lebar, mode layar penuh di PC, dan tata letak menyesuaikan HP. Tersinkron PC dan HP lewat Telegram. Semua catatan bisa disalin sebagai JSON untuk cadangan.",
+      "version": "1.2.0",
       "min_app": "0.16.1",
       "author": "XYZ Institut",
       "g": [
-        "#ffd60a",
-        "#e0a000"
+        "#8ec5ff",
+        "#3d7bff"
       ],
       "platform": [
         "pc",
         "hp"
       ],
-      "svg": "<path d=\"M5 3m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z\" />  <path d=\"M9 7l6 0\" />  <path d=\"M9 11l6 0\" />  <path d=\"M9 15l4 0\" />",
-      "notes": "Tampilan baru bergaya Google Keep: kartu berwarna, tulis cepat di bagian atas, tampilan kartu atau daftar\nDaftar centang di dalam catatan, sematan, label, arsip, dan sampah (otomatis kosong setelah 30 hari)\nPengingat catatan dengan pemilih tanggal dan jam; bunyinya lewat To-do (butuh DeckCraft 0.18.0 atau lebih baru)\nCatatan lama tetap terbaca",
-      "file": "catatan/catatan-1.1.0.html",
-      "sha256": "cd6df1d3b2d3b9a52f6d415a0d27de5fdf5532607ee50854bf8f5fa8831bac0b",
-      "size": 50664,
+      "wide": true,
+      "svg": "<path d=\"M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878\"/>",
+      "notes": "Tampilan dirancang ulang: panel samping, kartu catatan lembut dengan tanggal, dan panel Info di layar lebar\nLabel kini tampil sebagai kartu folder di halaman utama (folder terpilih berwarna biru, isi catatan terbaru mengintip)\nTombol Catatan baru, layar penuh di PC, dan tata letak yang menyesuaikan tablet dan HP\nMode gelap yang lebih rapi, penyunting catatan lebih lega\nIkon aplikasi baru; tampilan Disematkan ditambahkan di panel samping\nData catatan lama tetap terbaca dan cara kerja tidak berubah",
+      "file": "catatan/catatan-1.2.0.html",
+      "sha256": "7bd402914064249e5281c6e7064d073f6c2aeea30a57ca21e67d8e82ca05bd11",
+      "size": 76964,
       "shots": [
         {
           "file": "catatan/shots/1-beranda.png",
