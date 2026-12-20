@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-20T00:38:58Z",
+  "updated": "2026-12-20T00:49:57Z",
   "tools": [
     {
       "id": "aset",
@@ -145,6 +145,31 @@
           "sha256": "33f6f11f9228466ceaa39966c9e20e6a1e7e30336fd6039954c3e28171fe732a"
         }
       ]
+    },
+    {
+      "id": "kasku-pro",
+      "name": "KasKu Pro",
+      "short": "KasKu",
+      "subtitle": "Keuangan pribadi dan proyek",
+      "kategori": "Keuangan",
+      "desc": "Catat pemasukan, pengeluaran, dan transfer antar dompet. Lengkap dengan anggaran bulanan, target tabungan, utang dan piutang, transaksi berulang, grafik arus kas, laporan PDF, ekspor CSV, dan cadangan data. Berjalan tanpa internet dan tersinkron antara PC dan HP.",
+      "version": "1.0.0",
+      "min_app": "0.16.1",
+      "author": "XYZ Institut",
+      "g": [
+        "#10b981",
+        "#0e7490"
+      ],
+      "platform": [
+        "pc",
+        "hp"
+      ],
+      "wide": true,
+      "svg": "<path d=\"M4 7.5A2.5 2.5 0 0 1 6.5 5H18a1 1 0 0 1 1 1v2\"/><path d=\"M4 7.5V17a2 2 0 0 0 2 2h12.5a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 1 4 7.5z\"/><circle cx=\"15.5\" cy=\"13.5\" r=\"1.2\"/>",
+      "notes": "Rilis pertama: dompet ganda, transaksi (pemasukan, pengeluaran, transfer), anggaran bulanan, target tabungan, utang dan piutang.\nRingkasan dengan grafik arus kas 6 bulan, pengeluaran per kategori, dan pengeluaran harian.\nTransaksi berulang otomatis, kategori sendiri, pengingat anggaran dan jatuh tempo.\nLaporan PDF bulanan, ekspor CSV, serta cadangan dan pemulihan data.\nBerjalan di DeckCraft PC (layar penuh) dan DeckCraft Lite (HP).",
+      "file": "kasku-pro/kasku-pro-1.0.0.html",
+      "sha256": "b7dd568b5e57dac098d390830743475ac0d0f09d7faedcb42ab0502cbbb772f2",
+      "size": 95520
     },
     {
       "id": "kosakata-harian",
