@@ -101,6 +101,7 @@ Contoh manifest.json:
   "author": "Nama Anda",
   "g": ["#5ee0c8", "#00a3a3"],         ← 2 warna gradasi ikon (atas → bawah)
   "platform": ["pc", "hp"],            ← di mana alat bisa dipakai: PC, HP, atau keduanya
+  "net": ["api.contoh.com"],           ← opsional: alamat internet untuk api.fetch
   "wide": false                        ← opsional: true = panel 2× lebih lebar
 }
 Ikon diambil dari icon.svg; catatan perubahan dari CATATAN.md bagian versi
@@ -131,7 +132,8 @@ di browser.
                                        tersimpan di Documents\Slide Bar\<Nama Alat>
   await api.open(path)               → buka PDF yang baru dibuat
   await api.reveal(path)             → tampilkan PDF di folder
-  await api.info()                   → { version, app, mode, platform: "pc"|"hp", mobile }
+  await api.info()                   → { version, app, mode, platform: "pc"|"hp", mobile, lang }
+                                       lang = "id" atau "en" (bahasa DeckCraft)
   const url = await api.photo()      → pilih/ambil foto (HP: kamera atau galeri;
                                        PC: pilih file). Hasil: data URL JPEG
                                        maks 1600 px — bisa langsung dipakai <img>.
@@ -143,6 +145,55 @@ letak PDF-nya.
 
 Tema: atribut <html data-mode="light|dark"> diatur otomatis oleh
 DeckCraft. Cukup pakai var(--...) maka warna menyesuaikan sendiri.
+Perhatikan: fn menerima OBJEK, jadi bandingkan t.mode === "dark",
+bukan t === "dark".
+
+Dua bahasa: tulis alat dalam bahasa Indonesia, lalu buat berkas
+bahasa/en.json berisi {"teks Indonesia": "English"} ("{}" untuk bagian
+yang berubah) dan jalankan: python Shop/_skrip/pasang_bahasa.py nama-alat
+Teks buatan pengguna diberi atribut data-raw supaya tidak diterjemahkan.
+
+Fungsi baru mulai DeckCraft 0.23.0 (hanya PC — tulis "min_app": "0.23.0",
+dan periksa dulu: if (api.save) ...):
+
+  await api.openUrl("https://...")   → buka tautan di browser (pengguna ditanya)
+  await api.save("laporan.csv", dataUrl)
+                                     → simpan berkas lewat dialog Simpan
+                                       (maks 64 MB; .exe, .bat, dst. ditolak)
+  const f = await api.pickFile(".csv,.txt")
+                                     → { name, size, data: ArrayBuffer }
+  const r = await api.fetch(url, { method, body, binary })
+                                     → minta data internet, GET/POST saja.
+                                       Alamatnya wajib didaftarkan di manifest:
+                                       "net": ["api.contoh.com"]
+                                       Pengguna ditanya sekali dan bisa mencabut.
+                                       Jawaban maks 8 MB.
+  const png = await api.removeBg(dataUrl)
+                                     → hapus latar gambar di laptop, tanpa
+                                       internet (mesin 2,3 MB diunduh sekali)
+  Di HP (DeckCraft Lite 0.9.0): openUrl, pickFile, dan fetch sama; save
+  mengirim berkas ke TeCloud di PC; removeBg dan ocr hanya ada di PC.
+  await api.ocr()                    → pengguna memilih area layar, teksnya
+                                       langsung tersalin ke clipboard
+
+Fungsi baru mulai DeckCraft 0.25.0 ("min_app": "0.25.0"):
+
+  await api.background(true)         → (PC) alat tetap berjalan setelah panel
+                                       ditutup. Pengguna ditanya sekali.
+                                       Panggil dari tombol, bukan saat dibuka,
+                                       dan api.background(false) bila selesai.
+  await api.notify("Judul", "Isi")   → (PC) notifikasi Windows, paling sering
+                                       tiap 10 detik; perlu izin di atas
+  api.on("background", (d) => ...)   → alat berhenti berjalan di latar:
+                                       d.why = "tool" | "user" | "time" | "memory"
+  const f = await api.opened()       → (HP 0.10.0) berkas yang dibuka dari
+                                       WhatsApp/Files: { name, size, data },
+                                       atau null. Hanya diberikan sekali.
+  Aturan main di latar: paling banyak 3 alat, paling lama 12 jam, dan alat
+  dihentikan bila DeckCraft memakai lebih dari ±900 MB. Tanpa izin ini, alat
+  yang tidak dilihat ditutup setelah beberapa menit. Jangan mengandalkan
+  setInterval untuk menghitung waktu: simpan waktu mulai (Date.now()) lalu
+  hitung selisihnya, karena Windows memperlambat timer yang tidak terlihat.
 
 
 --------------------------------------------------------------------------
@@ -230,6 +281,13 @@ Pola yang dipakai alat resmi:
     penghitung error merah — klik untuk melihat pesan error beserta
     nomor barisnya, termasuk apa saja yang diblokir.
  9. Ikon tempat sampah melepas alat dari DeckCraft; file Anda tidak dihapus.
+
+ UJI LANGSUNG DI HP (DeckCraft Lite 0.10.0 ke atas):
+10. Kirim index.html dan manifest.json ke HP, lalu buka DeckCraft Lite › Alat ›
+    "Coba alat buatan sendiri dari berkas…" dan pilih keduanya. Alat berjalan
+    di ruang tertutup yang sama dengan alat Shop. Ketuk penghitung error di
+    atas alat untuk membaca dan menyalin pesannya. Alat yang memakai folder
+    aset/ harus diuji di PC dulu atau setelah terbit.
 
 
 --------------------------------------------------------------------------
@@ -418,7 +476,11 @@ textarea.txt{min-height:70px;resize:vertical}
     toast: async (t) => console.log("[toast]", t),
     copy: async (t) => navigator.clipboard && navigator.clipboard.writeText(t),
     pdf: async (doc) => { console.log("[pdf]", doc); return "Laporan.pdf"; },
-    open: async () => {}, reveal: async () => {}, info: async () => ({ version: "dev" }), onTheme: () => {},
+    open: async () => {}, reveal: async () => {}, info: async () => ({ version: "dev", platform: "pc", lang: "id" }), onTheme: () => {},
+    openUrl: async (u) => window.open(u, "_blank"), opened: async () => null,
+    save: async (n, d) => { const a = document.createElement("a"); a.href = d; a.download = n; a.click(); return n; },
+    pickFile: (accept) => new Promise((ok, no) => { const i = document.createElement("input"); i.type = "file"; i.accept = accept || ""; i.onchange = async () => { const f = i.files[0]; f ? ok({ name: f.name, size: f.size, data: await f.arrayBuffer() }) : no(new Error("Batal")); }; i.click(); }),
+    background: async () => true, notify: async (t, b) => console.log("[notifikasi]", t, b), on: () => {},
   };
   if (!window.SBX && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.mode = "dark";
   if (!document.documentElement.dataset.mode) document.documentElement.dataset.mode = "light";
