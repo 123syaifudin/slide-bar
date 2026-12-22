@@ -6,7 +6,33 @@ permissions:
   contents: read
 
 jobs:
+  # Tes dijalankan dulu; installer tidak dibangun bila ada yang gagal.
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Periksa sintaks JavaScript
+        run: find PC/src HP/src -name "*.js" -not -path "*/vendor/*" -print0 | xargs -0 -n1 node --check
+
+      - name: Pustaka untuk membangun di Linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: PC/src-tauri
+
+      - name: Tes inti Rust
+        working-directory: PC/src-tauri
+        run: cargo test --locked
+
   windows:
+    needs: uji
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
