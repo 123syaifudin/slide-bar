@@ -904,8 +904,10 @@ async fn open_panel(app: AppHandle, tool: String, ax: f64, ay: f64) -> Result<()
 
     // Klik tombol yang sama saat panel terbuka = tutup (toggle).
     {
-        let ps = state.panel.lock().unwrap_or_else(|e| e.into_inner());
+        // `is_visible` menunggu thread utama. Tanyakan SEBELUM mengunci: thread utama bisa sedang
+        // menunggu kunci yang sama di `hide_panel`, dan keduanya saling menunggu selamanya.
         let visible = existing.as_ref().map(|p| p.is_visible().unwrap_or(false)).unwrap_or(false);
+        let ps = state.panel.lock().unwrap_or_else(|e| e.into_inner());
         let just_hidden = ps.hidden_at.map(|t| t.elapsed() < Duration::from_millis(350)).unwrap_or(false);
         if ps.tool == tool && (just_hidden || visible) {
             drop(ps);
