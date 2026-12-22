@@ -168,12 +168,12 @@ pub fn update_releases_hp() -> Result<Vec<Value>, String> {
 pub fn hp_releases(list: &[Value]) -> Vec<Value> {
     let gh = |u: &str| if u.starts_with("https://github.com/") { u.to_string() } else { String::new() };
     list.iter()
-        .filter(|r| r["draft"] != true && r["tag_name"].as_str().is_some_and(|t| t.starts_with("lite-v")))
+        .filter(|r| r["draft"] != true && r["tag_name"].as_str().is_some_and(|t| t.starts_with("lite-v") || t.starts_with("hp-v")))
         .take(10)
         .map(|r| {
             let apk = r["assets"].as_array().into_iter().flatten().find(|a| a["name"].as_str().is_some_and(|n| n.to_lowercase().ends_with(".apk")));
             json!({
-                "tag": r["tag_name"], "version": r["tag_name"].as_str().unwrap_or("").trim_start_matches("lite-v"),
+                "tag": r["tag_name"], "version": r["tag_name"].as_str().unwrap_or("").trim_start_matches("lite-v").trim_start_matches("hp-v"),
                 "name": r["name"], "body": r["body"], "date": r["published_at"],
                 "url": gh(r["html_url"].as_str().unwrap_or("")),
                 "apk": apk.map(|a| gh(a["browser_download_url"].as_str().unwrap_or(""))).unwrap_or_default(),

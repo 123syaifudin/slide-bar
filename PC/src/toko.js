@@ -19,7 +19,7 @@ const TokoTool = (() => {
   const view = () => $('.view[data-view="store"]');
   const visible = () => view() && view().classList.contains("on");
   const exts = () => Store.get("exts", {}) || {};
-  const fmtSize = (b) => (b >= 1e6 ? (b / 1e6).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round((b || 0) / 1e3)) + " KB");
+  const fmtSize = (b) => (b >= 1e6 ? (b / 1e6).toFixed(1).replace(".", SB.DEC) + " MB" : Math.max(1, Math.round((b || 0) / 1e3)) + " KB");
   const plain = (x) => String(x || "").replace(/[<>&"]/g, "");
   // alat khusus HP (platform tanpa "pc") tidak ditampilkan di PC
   const tools = () => ((cat && cat.tools) || []).filter((t) => !Array.isArray(t.platform) || t.platform.includes("pc"));
@@ -239,9 +239,11 @@ const TokoTool = (() => {
     const items = [];
     if (p.includes("aset")) items.push(["download", "Mengunduh file dari GitHub resmi DeckCraft", "Setiap file dicek keasliannya. Skrip tidak pernah dijalankan otomatis."]);
     if (p.includes("lapangan")) items.push(["doc", "Foto proyek & PDF laporan", "Membaca foto yang Anda pilih sendiri atau dari folder proyek di TeCloud, lalu menyimpan PDF laporan ke Dokumen › Slide Bar › Catatan Lapangan. Tidak bisa membaca file lain."]);
-    if (p.includes("telegram")) items.push(["globe", "Terhubung ke Telegram lewat bot milik Anda", "Hanya menghubungi api.telegram.org. Token bot disimpan di Windows Credential Manager dan tidak bisa dibaca alat. Alat hanya membaca file yang Anda pilih atau seret sendiri."]);
+    if (p.includes("telegram")) items.push(["globe", "Terhubung ke Telegram lewat bot milik Anda", "Hanya menghubungi api.telegram.org. Token bot disimpan terenkripsi di laptop ini dan tidak bisa dibaca alat. Alat hanya membaca file yang Anda pilih atau seret sendiri."]);
     if (p.includes("translate")) items.push(["globe", "Mengirim teks ke layanan penerjemah MyMemory", "Hanya teks yang Anda minta diterjemahkan. Tidak ada data lain yang dikirim."]);
-    items.push(["lock", "Berjalan di ruang tertutup", p.length ? "Selain izin di atas, alat tidak bisa membaca file Anda atau mengakses internet." : "Tidak bisa membaca file Anda dan tidak mengakses internet."]);
+    const net = (Array.isArray(t.net) ? t.net : []).filter((x) => typeof x === "string").map(plain);
+    if (net.length) items.push(["globe", "Memakai internet (ditanyakan dulu)", `Hanya ke: ${esc(net.join(", "))}. Alat lain dan alamat lain tetap tertutup.`]);
+    items.push(["lock", "Berjalan di ruang tertutup", p.length || net.length ? "Selain izin di atas, alat tidak bisa membaca file Anda atau mengakses internet." : "Tidak bisa membaca file Anda dan tidak mengakses internet."]);
     items.push(["shield", "Ditandatangani resmi", `Diperiksa dan ditandatangani ${esc(plain(t.author || "XYZ Institut"))}.`]);
     const ic = {
       download: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>',
@@ -251,6 +253,82 @@ const TokoTool = (() => {
       shield: '<path d="M12 3.5l7 3v5c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9v-5z"/><path d="M9 12l2 2 4-4"/>',
     };
     return items.map(([k, a, b]) => `<div class="as2-priv"><span>${svg(ic[k])}</span><div><b>${a}</b><small>${b}</small></div></div>`).join("");
+  }
+
+  /* ---------- Ulasan tanpa server ----------
+     Satu ulasan = satu Issue di repo dengan judul "[ulasan] <id-alat> ★N". Dikirim pengguna dari akun
+     GitHub-nya sendiri; aplikasi hanya membaca daftar terbuka itu (cache 6 jam). Ulasan terakhir per
+     akun yang dihitung. Pengelola menyembunyikan ulasan dengan menutup Issue sebagai "not planned". */
+  const REPO = "123syaifudin/slide-bar";
+  let ulas = null, ulasP = null;
+  function parseUlasan(list) {
+    const out = {};
+    const seen = new Set();
+    for (const i of Array.isArray(list) ? list : []) {
+      const m = /^\[ulasan\]\s+([a-z0-9-]{1,48})\s+★\s*([1-5])\s*$/i.exec(String(i.title || ""));
+      if (!m || i.pull_request || i.state_reason === "not_planned" || !i.user) continue;
+      const k = m[1].toLowerCase() + "|" + i.user.login;
+      if (seen.has(k)) continue; // daftar terbaru dulu
+      seen.add(k);
+      (out[m[1].toLowerCase()] ||= []).push({ n: Number(m[2]), by: String(i.user.login).slice(0, 40), at: Date.parse(i.created_at) || 0, text: String(i.body || "").replace(/<!--[\s\S]*?-->/g, "").trim().slice(0, 600) });
+    }
+    return out;
+  }
+  function loadUlasan(force) {
+    if (ulas && !force) return Promise.resolve(ulas);
+    return (ulasP ||= (async () => {
+      let c = null;
+      try { c = JSON.parse(localStorage.getItem("sb_ulasan") || "null"); } catch (_) {}
+      if (c && !force && Date.now() - c.at < 6 * 3600e3) return (ulas = c.data);
+      try {
+        let all = [];
+        for (let p = 1; p <= 5; p++) {
+          const r = await fetch(`https://api.github.com/repos/${REPO}/issues?state=all&per_page=100&sort=created&direction=desc&page=${p}`, { headers: { Accept: "application/vnd.github+json" } });
+          if (!r.ok) throw 0;
+          const l = await r.json();
+          all = all.concat(l);
+          if (l.length < 100) break;
+        }
+        ulas = parseUlasan(all);
+        try { localStorage.setItem("sb_ulasan", JSON.stringify({ at: Date.now(), data: ulas })); } catch (_) {}
+      } catch (_) { ulas = (c && c.data) || {}; }
+      return ulas;
+    })().finally(() => (ulasP = null)));
+  }
+  const rata = (l) => (l && l.length ? l.reduce((a, x) => a + x.n, 0) / l.length : 0);
+  const bintang = (n) => `<span class="ul-st" aria-hidden="true"><i style="width:${(Math.max(0, Math.min(5, n)) / 5) * 100}%">★★★★★</i>★★★★★</span>`;
+  function boxUlasan(main, t) {
+    const head = el("div", "as2-sec", "<span>Ulasan</span>");
+    const box = el("div", "ul-box");
+    main.append(head, box);
+    const draw = () => {
+      const l = (ulas && ulas[t.id]) || [];
+      box.innerHTML = "";
+      const top = el("div", "ul-top");
+      const n = (x) => l.filter((r) => r.n === x).length;
+      top.innerHTML = l.length
+        ? `<div class="ul-big"><b data-raw>${rata(l).toFixed(1).replace(".", SB.DEC)}</b>${bintang(rata(l))}<small>${l.length} ulasan</small></div><div class="ul-bars">${[5, 4, 3, 2, 1].map((x) => `<div><small data-raw>${x}</small><i><em style="width:${(n(x) / l.length) * 100}%"></em></i></div>`).join("")}</div>`
+        : `<p class="as2-desc">Belum ada ulasan. Jadilah yang pertama.</p>`;
+      box.append(top);
+      const ask = el("div", "ul-ask", "<span>Beri nilai</span>");
+      for (let i = 1; i <= 5; i++) {
+        const b = el("button", "", "★");
+        b.title = i + " / 5";
+        b.addEventListener("mouseenter", () => ask.querySelectorAll("button").forEach((x, j) => x.classList.toggle("on", j < i)));
+        b.addEventListener("click", () => {
+          const u = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`[ulasan] ${t.id} ★${i}`)}&body=${encodeURIComponent(SB.lang() === "en" ? "<!-- Write your review here (optional), then press Create. Do not change the title. -->\n" : "<!-- Tulis ulasan Anda di sini (boleh kosong), lalu tekan Create. Jangan ubah judulnya. -->\n")}`;
+          invoke("open_url", { url: u }).catch((e) => toast(String(e)));
+          localStorage.removeItem("sb_ulasan");
+        });
+        ask.append(b);
+      }
+      ask.addEventListener("mouseleave", () => ask.querySelectorAll("button").forEach((x) => x.classList.remove("on")));
+      ask.append(el("small", "", "Dikirim lewat akun GitHub Anda dan bisa dilihat semua orang."));
+      box.append(ask);
+      for (const r of l.filter((x) => x.text).slice(0, 6)) box.append(el("div", "ul-r", `<div>${bintang(r.n)}<b data-raw>${esc(r.by)}</b><small>${esc(SB.timeAgo(r.at))}</small></div><p data-raw>${esc(r.text)}</p>`));
+    };
+    draw();
+    loadUlasan().then(() => box.isConnected && draw());
   }
 
   function pageDetail(main, id) {
@@ -271,7 +349,34 @@ const TokoTool = (() => {
     }
     head.append(act);
     main.append(head);
-    const net = (t.perms || []).length ? "Perlu" : "Tidak perlu";
+    const net = (t.perms || []).length || (t.net || []).length ? "Perlu" : "Tidak perlu";
+    if (inst) {
+      const more = el("div", "as2-more");
+      const grant = ((Store.get("netGrants", {}) || {})[t.id] || []).length;
+      if (inst.prev && inst.prev.version) {
+        const rb = el("button", "pill-btn", `Kembali ke versi ${plain(inst.prev.version)}`);
+        rb.title = "Pakai versi sebelum pembaruan terakhir. Data tidak berubah.";
+        rb.addEventListener("click", async () => {
+          try {
+            const m = await invoke("ext_rollback", { id: t.id });
+            toast(`Kembali ke versi ${plain(m.version)}`);
+          } catch (e) { toast(String(e)); }
+        });
+        more.append(rb);
+      }
+      if (grant) {
+        const rv = el("button", "pill-btn", "Cabut izin internet");
+        rv.addEventListener("click", () => {
+          const g = { ...(Store.get("netGrants", {}) || {}) };
+          delete g[t.id];
+          Store.set("netGrants", g);
+          toast("Izin internet dicabut");
+          render();
+        });
+        more.append(rv);
+      }
+      if (more.children.length) main.append(more);
+    }
     main.append(el("div", "as2-strip", [
       ["VERSI", plain(t.version), inst ? `terpasang ${plain(inst.version)}` : "terbaru"],
       ["KATEGORI", svg(CAT_ICON[t.kategori] || CAT_ICON._), plain(t.kategori || "Lainnya")],
@@ -299,6 +404,7 @@ const TokoTool = (() => {
     }
     main.append(el("div", "as2-sec", "<span>Tentang alat ini</span>"), el("p", "as2-desc", esc(plain(t.desc))));
     if (t.notes) main.append(el("div", "as2-sec", `<span>Yang baru</span><small>Versi ${esc(plain(t.version))}</small>`), el("p", "as2-desc", esc(plain(t.notes))));
+    if (!t.dev) boxUlasan(main, t);
     main.append(el("div", "as2-sec", "<span>Privasi & izin</span>"), el("div", "as2-privs", privacy(t)));
     main.append(el("div", "as2-sec", "<span>Informasi</span>"));
     main.append(el("div", "as2-info", [
@@ -396,7 +502,7 @@ const TokoTool = (() => {
       };
       sv.addEventListener("click", () => {
         let v = inp.value.trim();
-        if (v && !/^https:\/\//i.test(v)) return toast("Harus diawali https://");
+        if (v && !/^https:\/\/(raw\.githubusercontent\.com|cdn\.jsdelivr\.net|[a-z0-9-]+\.github\.io)\//i.test(v)) return toast("Pakai alamat raw.githubusercontent.com, github.io, atau cdn.jsdelivr.net");
         if (v && !v.endsWith("/")) v += "/";
         apply(v);
       });

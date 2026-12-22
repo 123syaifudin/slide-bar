@@ -550,7 +550,7 @@ function clipItem(text, at, id, pinned) {
   b.dataset.key = (pinned ? "p" : "h") + id;
   b.tabIndex = 0;
   const t = el("div", "clip-text");
-  t.textContent = text;
+  t.textContent = text; t.dataset.raw = "";
   const meta = el("div", "clip-meta", pinned ? "Disematkan" : timeAgo(at) + (text.length > 200 ? ` · ${text.length} karakter` : ""));
   const acts = el("div", "clip-acts");
   const pin = el("button", "ib pin" + (pinned ? " on" : ""), PIN_SVG);
@@ -680,7 +680,7 @@ function todoItem(t) {
   c.addEventListener("click", () => toggleTodo(t.id, row));
   const wrap = el("div", "tx-wrap");
   const tx = el("div", "tx");
-  tx.textContent = t.text;
+  tx.textContent = t.text; tx.dataset.raw = "";
   tx.title = "Klik dua kali untuk mengubah";
   tx.addEventListener("dblclick", () => editTodo(t.id, tx));
   wrap.append(tx);
@@ -1225,7 +1225,7 @@ async function renderMusic() {
   $("#mu-empty").classList.toggle("hidden", !!has);
   if (has) {
     $("#mu-body").classList.toggle("paused", !m.playing);
-    $("#mu-title").textContent = m.title || "Tanpa judul";
+    $("#mu-title").textContent = m.title || "Tanpa judul"; $("#mu-title").toggleAttribute("data-raw", !!m.title);
     $("#mu-artist").textContent = m.artist || "";
     const app = String(m.app || "").split(/[\\!]/).pop().replace(/\.exe$/i, "");
     $("#mu-app").textContent = app ? "dari " + app.charAt(0).toUpperCase() + app.slice(1) : "";
@@ -1320,7 +1320,7 @@ function renderCalView() {
   const box = $("#pcal-day");
   let h = `<div class="cxd-h"><b>${Cal.longDate(d)}</b><span>${esc(Cal.subLine(d, { hijri: s.calHijri !== false, pasaran: s.calPasaran !== false }))}</span></div>`;
   if (hol) h += `<span class="cxd-hol ${hol.type === "cuti" ? "cuti" : ""}">${hol.type === "cuti" ? "🏖️ " : "🎉 "}${esc(hol.name)}</span>`;
-  h += `<div class="cxd-list">${list.length ? list.map((t) => `<div class="cxd-item${t.done ? " done" : ""}" data-id="${t.id}"><button class="check${t.done ? " on" : ""}"><svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3L9.5 3.6"/></svg></button><span>${esc(t.text)}</span></div>`).join("") : `<div class="cxd-empty">Tidak ada tugas di tanggal ini.</div>`}</div>`;
+  h += `<div class="cxd-list">${list.length ? list.map((t) => `<div class="cxd-item${t.done ? " done" : ""}" data-id="${t.id}"><button class="check${t.done ? " on" : ""}"><svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3L9.5 3.6"/></svg></button><span data-raw>${esc(t.text)}</span></div>`).join("") : `<div class="cxd-empty">Tidak ada tugas di tanggal ini.</div>`}</div>`;
   h += `<form class="cxd-add"><span>+</span><input placeholder="Tambah tugas untuk ${d.getDate()} ${Cal.MONTHS[d.getMonth()].slice(0, 3)}…" maxlength="300" /></form>`;
   box.innerHTML = h;
   box.querySelectorAll(".cxd-item .check").forEach((c) =>
@@ -1426,6 +1426,9 @@ const VIEWS = {
   update: { show: () => UpdateTool.show() },
   alat: { show: () => AlatTool.show() },
   notif: { show: () => NotifTool.show() },
+  cap: { show: () => CapTool.show() },
+  asisten: { show: () => AsistenTool.show() },
+  otomasi: { show: () => OtomasiTool.show() },
   perangkat: { show: () => PerangkatTool.show() },
   dev: { show: () => DevTool.show() },
   store: { show: () => TokoTool.show() },
@@ -1435,6 +1438,7 @@ const VIEWS = {
 
 (async function start() {
   await Store.init();
+  await Store.load("clipHistory");
   applyTheme(settings(), false);
   ensureExtViews();
   renderTabs();

@@ -1,0 +1,85 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>DeckCraft</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--tx:#1c1c1e;--mu:#6e6e73;--ac:#0a84ff;--ln:#e5e5ea;--fl:rgba(118,118,128,.12)}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--tx:#f2f2f7;--mu:#98989d;--ln:#2c2c2e;--fl:rgba(118,118,128,.28)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0 auto;max-width:560px;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,Segoe UI,Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
+h1{font-size:22px;margin:6px 0 2px}.s{color:var(--mu);margin:0 0 16px;font-size:14px;display:flex;align-items:center;gap:7px}.s i{width:9px;height:9px;border-radius:50%;background:#34c759}.s.off i{background:#ff453a}
+.c{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px}.c h2{font-size:15px;margin:0 0 10px}
+button,label.b{display:block;width:100%;border:0;border-radius:12px;background:var(--ac);color:#fff;font:600 16px -apple-system,Segoe UI,Roboto,sans-serif;padding:13px;text-align:center;margin-top:8px}button:active{opacity:.7}
+button.g{background:transparent;color:var(--ac);border:1px solid var(--ln)}textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--ln);background:transparent;color:var(--tx);padding:10px;font:16px -apple-system,Segoe UI,Roboto,sans-serif}
+input[type=file]{display:none}.f{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--ln);font-size:14px;word-break:break-all}.f:first-child{border:0}.f a{color:var(--ac);text-decoration:none;font-weight:600;white-space:nowrap}
+.mu{font-size:14px;color:var(--mu)}#st{margin-top:8px;min-height:18px}.bar{height:5px;border-radius:5px;background:var(--fl);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:var(--ac)}
+.row{display:flex;gap:8px}.row button{background:var(--fl);color:var(--tx);margin-top:0;padding:14px 4px}.row button svg{width:24px;height:24px;fill:currentColor;display:block;margin:auto}
+.now{margin:0 0 12px;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.now small{display:block;color:var(--mu);font-weight:400;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+input[type=range]{width:100%;accent-color:var(--ac);height:34px;margin:8px 0 6px}.hide{display:none!important}
+</style></head><body>
+<h1>DeckCraft</h1><p class="s" id="dev"><i></i><span id="devt"></span></p>
+<div class="c"><h2 data-t="h1"></h2>
+<label class="b" for="pf" data-t="pick"></label><input id="pf" type="file" multiple>
+<label class="b" for="cf" style="background:#248a3d" data-t="cam"></label><input id="cf" type="file" accept="image/*" capture="environment" multiple>
+<div class="bar hide" id="pb"><i></i></div><div id="st" class="mu"></div><button class="g hide" id="re" data-t="retry"></button></div>
+<div class="c hide" id="rm"><h2 data-t="h4"></h2><div id="rmoff" class="mu hide" data-t="rmoff"></div><div id="rmon">
+<div class="now" id="now"></div>
+<div class="row"><button data-m="prev" data-l="prev"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg></button><button data-m="toggle" data-l="play"><svg viewBox="0 0 24 24"><path d="M4 5v14l9-7zM15 5h2.5v14H15zM19 5h2.5v14H19z"/></svg></button><button data-m="next" data-l="next"><svg viewBox="0 0 24 24"><path d="M15.500 5H18v14h-2.500zM4 5v14l10.500-7z"/></svg></button></div>
+<input type="range" id="vol" min="0" max="100"><div class="mu" style="margin:6px 0 8px" data-t="slide"></div>
+<div class="row"><button data-k="left" data-t="back"></button><button data-k="right" data-t="fwd"></button></div><div class="row" style="margin-top:8px"><button data-k="f5" data-t="start"></button><button data-k="esc" data-t="stop"></button></div></div></div>
+<div class="c"><h2 data-t="h2"></h2><textarea id="tx"></textarea>
+<button id="sd" data-t="send"></button><button class="g" id="gt" data-t="get"></button><div id="cl" style="margin-top:8px;white-space:pre-wrap;font-size:14px;word-break:break-word"></div></div>
+<div class="c"><h2 data-t="h3"></h2><div id="ob" class="mu"></div></div>
+<script>
+const ID=/^(id|ms|jv|su)\b/i.test(navigator.language||'id');document.documentElement.lang=ID?'id':'en';
+const L=ID?{on:'Tersambung ke laptop',off:'Terputus — mencoba lagi…',h1:'Kirim foto & file ke laptop',pick:'Pilih foto / file',cam:'Foto dokumen (kamera)',retry:'Kirim ulang yang gagal',h2:'Teks bersama',ph:'Ketik atau tempel teks di sini',send:'Kirim ke laptop',get:'Ambil teks dari laptop',h3:'File dari laptop',none:'Belum ada file.',dl:'Unduh',up:'Mengirim',of:'dari',sent:'file terkirim',tok:'Teks terkirim ✓',tno:'Gagal mengirim',empty:'(kosong)',h4:'Remote laptop',rmoff:'Nyalakan di laptop: Sambung HP › Pengaturan › Remote dari HP.',nop:'Tidak ada yang diputar',slide:'Kendali slide presentasi',back:'‹ Mundur',fwd:'Maju ›',start:'Mulai',stop:'Selesai',prev:'Sebelumnya',play:'Putar atau jeda',next:'Berikutnya',bat:'baterai',vol:'Volume',scan:'Pindai ulang kode QR di laptop',safe:'🔒 Isi kiriman terenkripsi'}
+:{on:'Connected to the PC',off:'Disconnected — trying again…',h1:'Send photos & files to the PC',pick:'Choose photos / files',cam:'Photograph a document',retry:'Send the failed ones again',h2:'Shared text',ph:'Type or paste text here',send:'Send to PC',get:'Get text from PC',h3:'Files from the PC',none:'No files yet.',dl:'Download',up:'Sending',of:'of',sent:'files sent',tok:'Text sent ✓',tno:'Could not send',empty:'(empty)',h4:'PC remote',rmoff:'Turn it on at the PC: Phone link › Settings › Remote from phone.',nop:'Nothing is playing',slide:'Slide control',back:'‹ Back',fwd:'Next ›',start:'Start',stop:'End',prev:'Previous',play:'Play or pause',next:'Next',bat:'battery',vol:'Volume',scan:'Scan the QR code on the PC again',safe:'🔒 Everything you send is encrypted'};
+const $=s=>document.getElementById(s);
+/* ChaCha20-Poly1305 (RFC 8439). Peramban mematikan crypto.subtle di halaman http, jadi ditulis sendiri. */
+let K=null;try{const b=atob(location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/'));if(b.length==32)K=Uint8Array.from(b,c=>c.charCodeAt(0))}catch(e){}
+const u32=(b,o)=>(b[o]|b[o+1]<<8|b[o+2]<<16|b[o+3]<<24)>>>0;
+function chacha(k,n,ctr,data){const st=new Uint32Array(16),x=new Uint32Array(16),out=new Uint8Array(data.length),kb=new Uint8Array(x.buffer);st.set([0x61707865,0x3320646e,0x79622d32,0x6b206574]);for(let i=0;i<8;i++)st[4+i]=u32(k,i*4);st[12]=ctr;for(let i=0;i<3;i++)st[13+i]=u32(n,i*4);
+for(let p=0;p<data.length;p+=64){let[a,b,c,d,e,f,g,h,i,j,l,m,o,q,r,s]=st;
+for(let z=0;z<10;z++){
+a=a+e|0;o^=a;o=o<<16|o>>>16;i=i+o|0;e^=i;e=e<<12|e>>>20;a=a+e|0;o^=a;o=o<<8|o>>>24;i=i+o|0;e^=i;e=e<<7|e>>>25;
+b=b+f|0;q^=b;q=q<<16|q>>>16;j=j+q|0;f^=j;f=f<<12|f>>>20;b=b+f|0;q^=b;q=q<<8|q>>>24;j=j+q|0;f^=j;f=f<<7|f>>>25;
+c=c+g|0;r^=c;r=r<<16|r>>>16;l=l+r|0;g^=l;g=g<<12|g>>>20;c=c+g|0;r^=c;r=r<<8|r>>>24;l=l+r|0;g^=l;g=g<<7|g>>>25;
+d=d+h|0;s^=d;s=s<<16|s>>>16;m=m+s|0;h^=m;h=h<<12|h>>>20;d=d+h|0;s^=d;s=s<<8|s>>>24;m=m+s|0;h^=m;h=h<<7|h>>>25;
+a=a+f|0;s^=a;s=s<<16|s>>>16;l=l+s|0;f^=l;f=f<<12|f>>>20;a=a+f|0;s^=a;s=s<<8|s>>>24;l=l+s|0;f^=l;f=f<<7|f>>>25;
+b=b+g|0;o^=b;o=o<<16|o>>>16;m=m+o|0;g^=m;g=g<<12|g>>>20;b=b+g|0;o^=b;o=o<<8|o>>>24;m=m+o|0;g^=m;g=g<<7|g>>>25;
+c=c+h|0;q^=c;q=q<<16|q>>>16;i=i+q|0;h^=i;h=h<<12|h>>>20;c=c+h|0;q^=c;q=q<<8|q>>>24;i=i+q|0;h^=i;h=h<<7|h>>>25;
+d=d+e|0;r^=d;r=r<<16|r>>>16;j=j+r|0;e^=j;e=e<<12|e>>>20;d=d+e|0;r^=d;r=r<<8|r>>>24;j=j+r|0;e^=j;e=e<<7|e>>>25}
+const v=[a,b,c,d,e,f,g,h,i,j,l,m,o,q,r,s];for(let y=0;y<16;y++)x[y]=v[y]+st[y];const w=Math.min(64,data.length-p);for(let y=0;y<w;y++)out[p+y]=data[p+y]^kb[y];st[12]++}return out}
+function poly(key,msg){const M=0x3fffff,W=4194304,lim=(b,o,h)=>{const a=u32(b,o),c=u32(b,o+4),d=u32(b,o+8),e=u32(b,o+12);return[a&M,(a>>>22|c<<10)&M,(c>>>12|d<<20)&M,d>>>2&M,(d>>>24|e<<8)&M,e>>>14|h<<18]};
+const rk=key.slice(0,16);[3,7,11,15].forEach(i=>rk[i]&=15);[4,8,12].forEach(i=>rk[i]&=252);const[r0,r1,r2,r3,r4,r5]=lim(rk,0,0),s1=r1*20,s2=r2*20,s3=r3*20,s4=r4*20,s5=r5*20;let a=0,b=0,c=0,d=0,e=0,f=0;
+for(let p=0;p<msg.length;p+=16){const m=lim(msg,p,1);a+=m[0];b+=m[1];c+=m[2];d+=m[3];e+=m[4];f+=m[5];
+let A=a*r0+b*s5+c*s4+d*s3+e*s2+f*s1,B=a*r1+b*r0+c*s5+d*s4+e*s3+f*s2,C=a*r2+b*r1+c*r0+d*s5+e*s4+f*s3,D=a*r3+b*r2+c*r1+d*r0+e*s5+f*s4,E=a*r4+b*r3+c*r2+d*r1+e*r0+f*s5,F=a*r5+b*r4+c*r3+d*r2+e*r1+f*r0,q;
+q=Math.floor(A/W);a=A-q*W;B+=q;q=Math.floor(B/W);b=B-q*W;C+=q;q=Math.floor(C/W);c=C-q*W;D+=q;q=Math.floor(D/W);d=D-q*W;E+=q;q=Math.floor(E/W);e=E-q*W;F+=q;q=Math.floor(F/W);f=F-q*W;a+=q*20;q=Math.floor(a/W);a-=q*W;b+=q}
+let h=0n;[f,e,d,c,b,a].forEach(x=>h=(h<<22n)+BigInt(x));h%=(1n<<130n)-5n;let s=0n;for(let i=31;i>15;i--)s=s<<8n|BigInt(key[i]);h+=s;const t=new Uint8Array(16);for(let i=0;i<16;i++){t[i]=Number(h&255n);h>>=8n}return t}
+function tag(k,n,aad,ct){const pa=-aad.length&15,pc=-ct.length&15,m=new Uint8Array(aad.length+pa+ct.length+pc+16),v=new DataView(m.buffer);m.set(aad);m.set(ct,aad.length+pa);v.setUint32(m.length-16,aad.length,true);v.setUint32(m.length-8,ct.length,true);return poly(chacha(k,n,0,new Uint8Array(32)),m)}
+const tb=s=>new TextEncoder().encode(s);function join(...l){const o=new Uint8Array(l.reduce((a,b)=>a+b.length,0));let p=0;for(const b of l)o.set(b,p),p+=b.length;return o}
+function seal(k,n,aad,p){const c=chacha(k,n,1,p);return join(n,c,tag(k,n,aad,c))}
+function open_(k,aad,m){if(m.length<28)return null;const n=m.slice(0,12),c=m.slice(12,-16),t=m.slice(-16),x=tag(k,n,aad,c);let d=0;for(let i=0;i<16;i++)d|=t[i]^x[i];return d?null:chacha(k,n,1,c)}
+/* satu permintaan terenkripsi; sesi laptop berganti tiap aplikasinya dinyalakan ulang */
+let S='';async function call(op,a,bin){for(let i=0;i<2;i++){const n=crypto.getRandomValues(new Uint8Array(12)),j=tb(JSON.stringify({...a,op,s:S})),l=new Uint8Array(4);new DataView(l.buffer).setUint32(0,j.length,true);
+const r=await fetch('/x',{method:'POST',body:seal(K,n,tb('hp>pc'),join(l,j,bin||new Uint8Array(0)))});if(!r.ok)return{ok:false,code:r.status};const p=open_(K,join(tb('pc>hp'),n),new Uint8Array(await r.arrayBuffer()));if(!p)throw 0;
+const w=u32(p,0),v=JSON.parse(new TextDecoder().decode(p.subarray(4,4+w)));if(v.s){S=v.s;continue}v.bin=p.subarray(4+w);return v}return{ok:false}}
+document.querySelectorAll('[data-t]').forEach(e=>e.textContent=L[e.dataset.t]);document.querySelectorAll('[data-l]').forEach(e=>e.setAttribute('aria-label',L[e.dataset.l]));$('tx').placeholder=L.ph;$('vol').setAttribute('aria-label',L.vol);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));let bat='';
+function live(ok){$('dev').classList.toggle('off',!ok);$('devt').textContent=(ok?L.on:L.off)+(ok&&bat?' · '+bat:'')}K&&live(true);
+// satu berkas, sepotong demi sepotong; bila putus (layar mati, pindah ruangan) dilanjutkan, bukan diulang
+const PC=512*1024;async function one(f,b,last,prog){const id=Math.random().toString(36).slice(2)+Date.now().toString(36);let off=0,miss=0;
+do{let r;try{r=await call('up',{id,name:f.name,size:f.size,off,batch:b,last},new Uint8Array(await f.slice(off,off+PC).arrayBuffer()))}catch(e){r=null}
+if(!r||r.code==429){if(++miss>6)return 0;await wait(1000*miss);continue}if(!r.ok)return r.error&&f.size>2**31?-1:0;miss=0;off=r.got;prog(f.size?off/f.size:1);if(off>=f.size)return 1}while(1)}
+let bad=[],busy=false;
+async function up(files){if(!files.length||busy)return;busy=true;bad=[];$('re').classList.add('hide');$('pb').classList.remove('hide');const b=Math.random().toString(36).slice(2);let ok=0,lock=null;try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+for(let i=0;i<files.length;i++){const f=files[i];$('st').textContent=L.up+' '+(i+1)+'/'+files.length+': '+f.name;const r=await one(f,b,i==files.length-1,p=>$('pb').firstChild.style.width=((i+p)/files.length*100)+'%');r==1?ok++:bad.push(f)}
+if(lock)lock.release();$('pb').classList.add('hide');$('st').textContent=ok+' '+L.of+' '+files.length+' '+L.sent+(ok==files.length?' ✓':'');$('re').classList.toggle('hide',!bad.length);busy=false}
+$('re').onclick=()=>up(bad.slice());['pf','cf'].forEach(k=>$(k).onchange=e=>{const l=[...e.target.files];e.target.value='';up(l)});
+$('sd').onclick=async()=>{const t=$('tx').value.trim();if(!t)return;let ok=false;try{ok=(await call('text',{text:t})).ok}catch(e){}$('cl').textContent=ok?L.tok:L.tno;if(ok)$('tx').value=''};
+let last='',obk='';async function poll(){if(document.hidden||!K)return;try{const r=await call('state');if(!r.ok)return live(false);last=r.clip.text||'';const k=JSON.stringify(r.outbox);
+if(k!==obk){obk=k;const o=$('ob');o.replaceChildren();if(!r.outbox.length)o.textContent=L.none;for(const f of r.outbox){const d=document.createElement('div'),s=document.createElement('span'),a=document.createElement('a');d.className='f';s.textContent=f.name;a.textContent=L.dl;a.href='#';a.onclick=e=>{e.preventDefault();get(f,a)};d.append(s,a);o.append(d)}}
+const m=r.remote;$('rm').classList.toggle('hide',!m);bat='';if(m){$('rmoff').classList.toggle('hide',m.on);$('rmon').classList.toggle('hide',!m.on);if(m.battery)bat=L.bat+' '+m.battery.level+'%'+(m.battery.charging?' ⚡':'');if(m.on){const n=$('now');n.replaceChildren(m.media?m.media.title||'—':L.nop);if(m.media&&m.media.artist){const s=document.createElement('small');s.textContent=m.media.artist;n.append(s)}if(m.volume&&!drag)$('vol').value=Math.round(m.volume.level*100)}}live(true)}catch(e){live(false)}}
+const got={};async function get(f,a){if(a.dataset.b)return;a.dataset.b=1;try{if(!got[f.id]){const l=[];let n=0;while(n<f.size){let r=null;for(let i=0;i<5&&!r;i++){try{r=await call('file',{id:f.id,off:n})}catch(e){await wait(1000*(i+1))}}if(!r||!r.ok||!r.bin.length)throw 0;l.push(new Blob([r.bin]));n+=r.bin.length;a.textContent=Math.floor(n/f.size*100)+'%'}got[f.id]=URL.createObjectURL(new File(l,f.name))}const x=document.createElement('a');x.href=got[f.id];x.download=f.name;document.body.append(x);x.click();x.remove()}catch(e){live(false)}a.textContent=L.dl;delete a.dataset.b}
+let drag=0;const ctl=b=>call('remote',b).then(()=>setTimeout(poll,350)).catch(()=>live(false));
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>ctl({media:b.dataset.m}));document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{navigator.vibrate&&navigator.vibrate(15);ctl({key:b.dataset.k})});
+$('vol').oninput=()=>{clearTimeout(drag);drag=setTimeout(()=>{drag=0;ctl({volume:+$('vol').value/100})},140)};
+$('gt').onclick=()=>{$('cl').textContent=last||L.empty;if(last&&navigator.clipboard)navigator.clipboard.writeText(last).catch(()=>{})};
+$('ob').textContent=L.none;if(!K){document.querySelectorAll('.c').forEach(c=>c.remove());$('dev').className='s off';$('devt').textContent=L.scan}else $('st').textContent=L.safe;poll();setInterval(poll,4000);document.addEventListener('visibilitychange',poll);
+</script></body></html>

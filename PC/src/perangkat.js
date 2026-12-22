@@ -50,7 +50,7 @@ const PerangkatTool = (() => {
     const l2 = el("div", "up-list");
     if (!lan || !lan.enabled) l2.innerHTML = '<div class="ln-empty">Berbagi jaringan (LAN) belum aktif.</div>';
     else if (!peers.length) l2.innerHTML = '<div class="ln-empty">Belum ada laptop lain yang terlihat di jaringan ini.</div>';
-    else for (const p of peers) l2.append(el("div", "nt-row", `<span class="nt-ic">💻</span><span class="nt-t"><b>${esc(p.name)}</b><small>${esc(p.ip || "")}</small></span>`));
+    else for (const p of peers) l2.append(el("div", "nt-row", `<span class="nt-ic">💻</span><span class="nt-t"><b data-raw>${esc(p.name)}</b><small>${esc(p.ip || "")}</small></span>`));
     body.append(l2);
     if (lan) body.append(el("p", "ln-note", `Perangkat ini tampil sebagai <b>${esc(lan.name || "")}</b>. Gunakan LAN dan Sambung HP hanya di jaringan yang Anda percaya.`));
   }

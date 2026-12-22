@@ -94,7 +94,7 @@ function fillDock(s) {
 
 /* ---------- Pembaruan ---------- */
 let updInfo = null;
-const fmtMb = (b) => (b / 1e6).toFixed(1).replace(".", ",") + " MB";
+const fmtMb = (b) => (b / 1e6).toFixed(1).replace(".", SB.DEC) + " MB";
 async function checkUpdate(manual) {
   const btn = $("#upd-btn");
   btn.disabled = true;
@@ -359,14 +359,14 @@ function renderToolList() {
 }
 
 /* ---------- Memori DeckCraft ---------- */
-const fmb = (b) => (b >= 1e9 ? (b / 1e9).toFixed(2).replace(".", ",") + " GB" : Math.round(b / 1e6) + " MB");
+const fmb = (b) => (b >= 1e9 ? (b / 1e9).toFixed(2).replace(".", SB.DEC) + " GB" : Math.round(b / 1e6) + " MB");
 async function updateMem() {
   try {
     const u = await invoke("app_usage");
     $("#mem-total").textContent = fmb(u.total);
     const pct = (x) => (u.total ? Math.max(3, (x / u.total) * 100) : 0);
     $("#mem-grid").innerHTML = `<div class="membar"><i style="width:${pct(u.core)}%;background:var(--accent)"></i><i style="width:${pct(u.view)}%;background:#af52de"></i></div>
-      <div class="memleg"><span><i style="background:var(--accent)"></i>Aplikasi inti <b>${fmb(u.core)}</b></span><span><i style="background:#af52de"></i>Tampilan WebView2 <b>${fmb(u.view)}</b></span><span>${u.processes} proses · CPU ${u.cpu.toFixed(1).replace(".", ",")}%</span></div>`;
+      <div class="memleg"><span><i style="background:var(--accent)"></i>Aplikasi inti <b>${fmb(u.core)}</b></span><span><i style="background:#af52de"></i>Tampilan WebView2 <b>${fmb(u.view)}</b></span><span>${u.processes} proses · CPU ${u.cpu.toFixed(1).replace(".", SB.DEC)}%</span></div>`;
   } catch (_) {}
 }
 
@@ -704,7 +704,7 @@ $("#btn-bk-list").addEventListener("click", async () => {
     box.replaceChildren();
     if (!list.length) return void box.append(mk("small", {}, "Belum ada cadangan. Cadangan dibuat otomatis tiap 6 jam (maks. 5 versi)."));
     for (const b of list) {
-      const when = new Date(b.at).toLocaleString("id-ID", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      const when = new Date(b.at).toLocaleString(SB.locale(), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
       const btn = mk("button", { class: "pill ghost" }, "Pulihkan");
       btn.addEventListener("click", async () => {
         if (restoreArmed !== b.m) {
@@ -924,36 +924,114 @@ document.addEventListener("contextmenu", (e) => {
 })();
 
 
-/* ---------- Laporan diagnostik (tanpa data pribadi) ---------- */
+/* ---------- Bahasa ---------- */
+$$("#seg-lang button").forEach((b) => {
+  b.classList.toggle("on", b.dataset.v === SB.lang());
+  b.addEventListener("click", () => b.dataset.v !== SB.lang() && patchSettings({ lang: b.dataset.v }));
+});
+
+/* ---------- Notifikasi ---------- */
+const NT_SRC = [["lan", "Berbagi"], ["hp", "HP"], ["ingat", "Pengingat"], ["fokus", "Fokus"], ["update", "Pembaruan"], ["shop", "Shop"], ["cap", "LiteCap"], ["auto", "Otomasi"]];
+$("#nt-src").innerHTML = NT_SRC.map(([k, l]) => `<label><input type="checkbox" data-src="${k}" /> <span>${l}</span></label>`).join("");
+function fillMore() {
+  const s = settings(), n = s.notif;
+  $("#nt-on").checked = n.on;
+  $("#nt-more").classList.toggle("hidden", !n.on);
+  $$("[data-nt]").forEach((x) => (x.checked = n[x.dataset.nt] !== false));
+  $$("[data-src]").forEach((x) => (x.checked = !(n.off || []).includes(x.dataset.src)));
+  $$("#seg-ntlong button").forEach((b) => b.classList.toggle("on", (b.dataset.v === "1") === !!n.long));
+  $$("#seg-eco button").forEach((b) => b.classList.toggle("on", b.dataset.v === s.eco));
+}
+$("#nt-on").addEventListener("change", (e) => patchSettings({ notif: { on: e.target.checked } }));
+$$("[data-nt]").forEach((x) => x.addEventListener("change", () => patchSettings({ notif: { [x.dataset.nt]: x.checked } })));
+$$("[data-src]").forEach((x) => x.addEventListener("change", () => patchSettings({ notif: { off: $$("[data-src]").filter((y) => !y.checked).map((y) => y.dataset.src) } })));
+$$("#seg-ntlong button").forEach((b) => b.addEventListener("click", () => patchSettings({ notif: { long: b.dataset.v === "1" } })));
+$$("#seg-eco button").forEach((b) => b.addEventListener("click", () => patchSettings({ eco: b.dataset.v })));
+$("#nt-test").addEventListener("click", async () => {
+  const n = settings().notif;
+  const ok = await invoke("notify_show", { title: "🔔 DeckCraft", body: SB.tr("Notifikasi bekerja."), sound: !!n.sound, long: !!n.long, dnd: false, data: {} }).catch((e) => (toast(String(e)), false));
+  if (!ok) toast("Notifikasi Windows tidak tersedia di sini");
+});
+$("#cache-clear").addEventListener("click", async () => {
+  await invoke("cache_clear").catch(() => {});
+  $("#cache-hint").textContent = "Cache dikosongkan";
+});
+
+/* ---------- Pintasan keyboard ---------- */
+const KEYS = [["bar", "Tampilkan / sembunyikan bilah", "ctrl+alt+b"], ["search", "Pencarian cepat", "ctrl+alt+space"], ["cap", "Gunting layar", "ctrl+alt+g"], ["text", "Salin teks dari layar", "ctrl+alt+t"], ["dock", "Tampilkan Dock", "ctrl+alt+d"]];
+let recKey = null;
+const pretty = (c) => (c ? c.split("+").map((x) => ({ ctrl: "Ctrl", alt: "Alt", shift: "Shift", super: "Win", space: SB.lang() === "id" ? "Spasi" : "Space" })[x] || x.toUpperCase()).join(" + ") : "Mati");
+function drawKeys() {
+  const k = settings().keys;
+  $("#keys-box").replaceChildren(
+    ...KEYS.map(([id, label, def]) => {
+      const row = el("div", "row", `<span>${label}</span>`);
+      const b = el("button", "pill ghost key-btn", recKey === id ? "Tekan kombinasi…" : `<span data-raw>${pretty(k[id] ?? def)}</span>`);
+      b.title = "Klik lalu tekan kombinasi baru. Backspace = matikan, Esc = batal";
+      b.addEventListener("click", () => ((recKey = recKey === id ? null : id), drawKeys()));
+      row.append(b);
+      return row;
+    })
+  );
+}
+document.addEventListener("keydown", (e) => {
+  if (!recKey) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const save = (v) => { const id = recKey; recKey = null; patchSettings({ keys: { ...settings().keys, [id]: v } }); drawKeys(); };
+  if (e.key === "Escape") return void ((recKey = null), drawKeys());
+  if (e.key === "Backspace") return save("");
+  const m = e.code.match(/^(?:Key([A-Z])|Digit(\d)|(F\d{1,2})|(Space))$/);
+  if (!m) return; // masih menekan Ctrl/Alt/Shift
+  const mods = [e.ctrlKey && "ctrl", e.altKey && "alt", e.shiftKey && "shift", e.metaKey && "super"].filter(Boolean);
+  const key = (m[1] || m[2] || m[3] || m[4]).toLowerCase();
+  if (mods.length < 2 && !m[3]) return toast("Pakai minimal dua tombol bantu, mis. Ctrl + Alt");
+  const combo = [...mods, key].join("+");
+  const cur = settings().keys;
+  if (KEYS.some(([id, , def]) => id !== recKey && (cur[id] ?? def) === combo)) return toast("Kombinasi itu sudah dipakai DeckCraft");
+  save(combo);
+}, true);
+SB.Store.on("settings", () => (fillMore(), drawKeys()));
+SB.listen("settings-open", () => ((recKey = null), drawKeys()));
+const waitStore = setInterval(() => {
+  if (!SB.Store.data.settings && !DEMO && !Object.keys(SB.Store.data).length) return;
+  clearInterval(waitStore);
+  fillMore();
+  drawKeys();
+}, 60);
+
+/* ---------- Laporan diagnostik (tanpa isi data) ---------- */
+async function showProcs() {
+  const d = await invoke("diag_report").catch(() => null);
+  if (!d) return null;
+  $("#mem-procs").innerHTML = d.processes.map((p) => `<div><span>${esc(p.kind)}</span><b data-raw>${fmb(p.mem)}</b></div>`).join("");
+  return d;
+}
+new IntersectionObserver((x, o) => { if (x.some((e) => e.isIntersecting)) (o.disconnect(), showProcs()); }).observe($("#mem-procs").parentElement);
 $("#btn-diag-report").addEventListener("click", async () => {
   const hint = $("#diag-hint");
-  const L = [];
-  const add = (k, v) => L.push(`${k}: ${v}`);
-  add("DeckCraft", SB.APP_INFO.version);
+  hint.textContent = "Mengumpulkan…";
+  const L = [], add = (k, v) => L.push(`${k}: ${v}`);
+  const s = settings(), d = await showProcs();
+  add("DeckCraft", SB.APP_INFO.version + (d && d.version !== SB.APP_INFO.version ? ` (inti ${d.version})` : ""));
   add("Waktu", new Date().toString());
-  add("Mesin tampilan", navigator.userAgent);
-  add("Layar", `${screen.width}×${screen.height} @${window.devicePixelRatio}`);
-  const s = settings();
-  add("Mode bar", s.reserve === false ? "di belakang jendela" : "sisihkan ruang");
-  add("Dock aktif", !!(s.dock && s.dock.enabled));
-  add("Pembaruan otomatis", (s.update || {}).auto !== false);
-  try {
-    const u = await invoke("app_usage");
-    add("Memori", `total ${fmb(u.total)} · inti ${fmb(u.core)} · WebView ${fmb(u.view)}`);
-  } catch (e) {
-    add("Memori", "gagal: " + e);
+  add("Layar", `${screen.width}×${screen.height} @${window.devicePixelRatio}, area ${screen.availWidth}×${screen.availHeight}`);
+  add("Bilah", `${s.side}, ${s.reserve === false ? "di belakang jendela" : "sisihkan ruang"}, kaca ${s.blur ? "ya" : "tidak"}, hemat ${s.eco}, bahasa ${SB.lang()}`);
+  if (d) {
+    add("Windows", `${d.os || "?"} ${d.arch}, WebView2 ${d.webview || "?"}`);
+    add("Menyala", Math.round((d.uptime || 0) / 60) + " menit");
+    add("Memori total", fmb(d.memTotal));
+    for (const p of d.processes) L.push(`  ${p.kind} (${p.pid}): ${fmb(p.mem)}`);
+    add("Jendela", d.windows.map((w) => `${w.label}${w.visible ? "" : " (tersembunyi)"}${w.closing ? " (akan dihapus)" : ""}`).join(", "));
+    add("Data tersimpan", `${Math.round(d.storeBytes / 1024)} KB: ` + d.store.map(([k, n]) => `${k} ${Math.round(n / 1024)}`).join(", "));
+    add("Cache", `ikon ${Math.round(d.iconCache / 1024)} KB, foto ${Math.round(d.photoCache / 1024)} KB, disk ${fmb(d.diskCache)}`);
   }
   try {
-    const d = await invoke("dock_debug", { force: false });
-    add("Dock", `jendela ${d.window ? "ada" : "tidak ada"}, terlihat ${d.visible ? "ya" : "tidak"}, pos ${d.pos ? d.pos.join(",") : "-"}, ukuran ${d.size ? d.size.join("×") : "-"}`);
+    const k = await invoke("dock_debug", { force: false });
+    add("Dock", `aktif ${k.enabled}, jendela ${k.window}, terlihat ${k.visible}, pos ${k.pos || "-"}, ukuran ${k.size || "-"}, layar ${JSON.stringify(k.monitor || {})}`);
   } catch (e) {
     add("Dock", "gagal: " + e);
   }
-  const text = L.join("\n");
-  try {
-    await navigator.clipboard.writeText(text);
-    hint.textContent = "Laporan disalin — tempel di laporan masalah Anda";
-  } catch (_) {
-    hint.textContent = text.split("\n").slice(0, 3).join(" · ") + " …";
-  }
+  if (d && d.log) L.push("", "Catatan terakhir:", d.log);
+  await invoke("copy_text", { text: L.join("\n") }).then(() => (hint.textContent = "Laporan disalin. Tempel di laporan masalah Anda"), (e) => (hint.textContent = String(e)));
 });

@@ -1,8 +1,6 @@
 //! Pembantu khusus Windows: appbar, ikon & thumbnail file, media, volume, Start Menu, tangkap layar.
 //!
-//! CATATAN: berkas ini hanya dikompilasi di Windows (`#[cfg(windows)] mod win;`) dan belum dapat
-//! diperiksa kompiler di lingkungan Linux tempat repositori ini disusun ulang. Bila ada galat
-//! kompilasi pada build pertama di GitHub Actions, perbaikannya biasanya kecil (tanda tangan API).
+//! Hanya dikompilasi di Windows (cara memeriksanya dari Linux: `PC/skrip/cek-windows.sh`).
 
 #![cfg(windows)]
 
@@ -253,6 +251,38 @@ pub fn thumb_png(path: &str, size: i32) -> Option<Vec<u8>> {
     shell_image(path, size, SIIGBF_THUMBNAILONLY).or_else(|| shell_image(path, size, SIIGBF(0)))
 }
 
+// ---------------------------------------------------------------- baca teks dari gambar (OCR Windows)
+
+/// Teks di dalam gambar, memakai mesin OCR bawaan Windows (tanpa internet, tanpa model tambahan).
+pub fn ocr(rgba: &[u8], w: u32, h: u32) -> Result<String, String> {
+    use windows::Graphics::Imaging::{BitmapPixelFormat, SoftwareBitmap};
+    use windows::Media::Ocr::OcrEngine;
+    use windows::Storage::Streams::DataWriter;
+    let e = |x: windows::core::Error| x.message().to_string();
+    let engine = OcrEngine::TryCreateFromUserProfileLanguages().map_err(|_| "Paket bahasa OCR Windows belum terpasang (Settings › Time & language › Language)".to_string())?;
+    let max = OcrEngine::MaxImageDimension().unwrap_or(10000);
+    if w > max || h > max {
+        return Err("Gambar terlalu besar untuk OCR".into());
+    }
+    let wr = DataWriter::new().map_err(e)?;
+    wr.WriteBytes(rgba).map_err(e)?;
+    let buf = wr.DetachBuffer().map_err(e)?;
+    let bmp = SoftwareBitmap::CreateCopyFromBuffer(&buf, BitmapPixelFormat::Rgba8, w as i32, h as i32).map_err(e)?;
+    let bmp = SoftwareBitmap::Convert(&bmp, BitmapPixelFormat::Bgra8).map_err(e)?;
+    let r = engine.RecognizeAsync(&bmp).map_err(e)?.get().map_err(e)?;
+    let mut out = String::new();
+    for l in r.Lines().map_err(e)? {
+        out.push_str(&l.Text().map(|t| t.to_string()).unwrap_or_default());
+        out.push('\n');
+    }
+    Ok(out.trim_end().to_string())
+}
+
+/// Pengguna sedang presentasi, main game, atau memakai aplikasi layar penuh → jangan ganggu.
+pub fn busy_fullscreen() -> bool {
+    unsafe { SHQueryUserNotificationState().map(|s| s == QUNS_BUSY || s == QUNS_RUNNING_D3D_FULL_SCREEN || s == QUNS_PRESENTATION_MODE).unwrap_or(false) }
+}
+
 // ---------------------------------------------------------------- media
 
 pub struct Media {
@@ -429,7 +459,7 @@ pub fn recycle_empty() -> bool {
 
 // ---------------------------------------------------------------- tangkap layar (pipet warna)
 
-/// Gambar RGBA seluruh monitor yang sedang dipegang kursor + posisi kursor di monitor itu.
+/// Gambar RGBA seluruh monitor yang sedang dipegang kursor + sudut kiri-atas monitor itu (x, y).
 pub fn capture_cursor_monitor() -> Option<(Vec<u8>, i32, i32, i32, i32)> {
     unsafe {
         let mut pt = POINT::default();
@@ -451,11 +481,41 @@ pub fn capture_cursor_monitor() -> Option<(Vec<u8>, i32, i32, i32, i32)> {
         let _ = DeleteObject(bmp.into());
         let _ = DeleteDC(mem);
         ReleaseDC(None, screen);
-        let b = out?;
-        let mut rgba = Vec::with_capacity(b.px.len());
-        for p in b.px.chunks_exact(4) {
-            rgba.extend_from_slice(&[p[2], p[1], p[0], 255]);
+        let mut rgba = out?.px;
+        // tukar BGRA → RGBA di tempat: layar 4K = 33 MB, tidak perlu salinan kedua
+        for p in rgba.chunks_exact_mut(4) {
+            p.swap(0, 2);
+            p[3] = 255;
         }
-        Some((rgba, w, h, pt.x - r.left, pt.y - r.top))
+        Some((rgba, w, h, r.left, r.top))
     }
+}
+
+/// Benar bila aplikasi penyalin meminta isinya tidak direkam (pengelola kata sandi, mode penyamaran).
+pub fn clip_private() -> bool {
+    use windows::{
+        core::w,
+        Win32::System::DataExchange::{IsClipboardFormatAvailable, RegisterClipboardFormatW},
+    };
+    [w!("ExcludeClipboardContentFromMonitorProcessing"), w!("CanIncludeInClipboardHistory"), w!("Clipboard Viewer Ignore")]
+        .into_iter()
+        .any(|n| unsafe {
+            let f = RegisterClipboardFormatW(n);
+            f != 0 && IsClipboardFormatAvailable(f).is_ok()
+        })
+}
+
+/// Tekan satu tombol presentasi (dari remote HP).
+pub fn press_key(name: &str) -> bool {
+    use windows::Win32::UI::Input::KeyboardAndMouse::{SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYBD_EVENT_FLAGS, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, VK_ESCAPE, VK_F5, VK_LEFT, VK_RIGHT};
+    let (vk, ext) = match name {
+        "left" => (VK_LEFT, true),
+        "right" => (VK_RIGHT, true),
+        "f5" => (VK_F5, false),
+        "esc" => (VK_ESCAPE, false),
+        _ => return false,
+    };
+    let base = if ext { KEYEVENTF_EXTENDEDKEY } else { KEYBD_EVENT_FLAGS(0) };
+    let mk = |f| INPUT { r#type: INPUT_KEYBOARD, Anonymous: INPUT_0 { ki: KEYBDINPUT { wVk: vk, dwFlags: f, ..Default::default() } } };
+    unsafe { SendInput(&[mk(base), mk(base | KEYEVENTF_KEYUP)], std::mem::size_of::<INPUT>() as i32) == 2 }
 }

@@ -30,7 +30,7 @@
     const list = Store.get("syncConflicts", []) || [];
     if (!list.length) return out().replaceChildren(note("Belum ada konflik. Bila dua perangkat mengubah hal yang sama, versi yang kalah disimpan di sini selama 30 hari."));
     const rows = list.map((c) => {
-      const when = new Date(c.at).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      const when = new Date(c.at).toLocaleString(SB.locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
       const prev = typeof c.lose.v === "string" ? c.lose.v : JSON.stringify(c.lose.v);
       const btn = mk("button", { class: "pill ghost" }, "Pulihkan versi ini");
       btn.addEventListener("click", async () => {

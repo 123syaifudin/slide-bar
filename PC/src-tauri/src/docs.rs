@@ -697,7 +697,7 @@ pub fn images_to_pdf(app: AppHandle, paths: Vec<String>, opts: ImgPdfOpts) -> R<
 // Gambar: ubah ukuran / format / pas ke KB
 // ---------------------------------------------------------------------------
 
-fn encode_jpeg(img: &DynamicImage, q: u8) -> R<Vec<u8>> {
+pub fn encode_jpeg(img: &DynamicImage, q: u8) -> R<Vec<u8>> {
     let mut buf = Vec::new();
     image::codecs::jpeg::JpegEncoder::new_with_quality(&mut buf, q.clamp(1, 100)).encode_image(&img.to_rgb8()).map_err(|e| e.to_string())?;
     Ok(buf)
@@ -820,7 +820,7 @@ pub fn image_fit(app: AppHandle, paths: Vec<String>, opts: FitOpts) -> R<Value> 
 // ---------------------------------------------------------------------------
 
 #[cfg(windows)]
-fn render_page(path: &str, index: u32, width: u32) -> R<Vec<u8>> {
+pub fn render_page(path: &str, index: u32, width: u32) -> R<Vec<u8>> {
     use windows::{
         core::HSTRING,
         Data::Pdf::{PdfDocument, PdfPageRenderOptions},
@@ -851,7 +851,7 @@ fn render_page(path: &str, index: u32, width: u32) -> R<Vec<u8>> {
 }
 
 #[cfg(not(windows))]
-fn render_page(_path: &str, _index: u32, _width: u32) -> R<Vec<u8>> {
+pub fn render_page(_path: &str, _index: u32, _width: u32) -> R<Vec<u8>> {
     Err("Pratinjau PDF hanya tersedia di Windows".into())
 }
 
@@ -1127,7 +1127,7 @@ pub fn rename_files(app: AppHandle, pairs: Vec<RenamePair>) -> R<Value> {
     Ok(json!({ "done": done }))
 }
 
-fn decode_data_url(url: &str) -> R<Vec<u8>> {
+pub fn decode_data_url(url: &str) -> R<Vec<u8>> {
     let b64 = url.split_once(',').map(|x| x.1).ok_or("Data gambar tidak valid")?;
     base64::engine::general_purpose::STANDARD.decode(b64.trim()).map_err(|e| e.to_string())
 }

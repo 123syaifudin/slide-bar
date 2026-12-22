@@ -282,3 +282,10 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.1); }
 
 svg.ti { display: inline-block; vertical-align: -0.2em; flex: none; }
 .wi i svg.ti { width: 16px; height: 16px; color: #fff; }
+
+.key-btn { min-width: 130px; font-variant-numeric: tabular-nums; }
+#nt-src { flex-wrap: wrap; gap: 8px 14px; }
+#mem-procs { margin-top: 6px; }
+#mem-procs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; font-size: 12px; }
+#mem-procs div { display: flex; justify-content: space-between; color: var(--text-2); }
+#mem-procs b { color: var(--text); }

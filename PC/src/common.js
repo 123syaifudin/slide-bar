@@ -5,6 +5,15 @@
    Di browser biasa berjalan sebagai "mode demo".
    ========================================================= */
 
+/* Bahasa: dibaca sebelum apa pun tampil. Indonesia = tanpa kamus (tanpa memori tambahan). */
+(() => {
+  let l = "id";
+  try { l = localStorage.getItem("sb_lang") || "id"; } catch (_) {}
+  if (l === "id" || !/^[a-z]{2}$/.test(l)) return;
+  window.SB_LANG_ID = l;
+  if (document.readyState === "loading") document.write(`<script src="lang/${l}.js"><\/script><script src="i18n.js"><\/script>`);
+})();
+
 const SB = (() => {
   const T = window.__TAURI__;
   const DEMO = !T;
@@ -37,15 +46,36 @@ const SB = (() => {
 
   /* ---------- Penyimpanan bersama ---------- */
   const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+  /* Data besar hanya ada di bilah dan Pengaturan; jendela lain memuatnya saat perlu (Store.load). */
+  const FULL_STATE = DEMO || LABEL === "main" || LABEL === "settings";
+  const isLazy = (k) => k === "clipHistory" || String(k).startsWith("ext:");
+  const loaded = new Set();
   const Store = {
     data: {},
+    ready: (k) => FULL_STATE || !isLazy(k) || loaded.has(k),
+    /** Muat data besar yang tidak ikut saat jendela dibuka. Aman dipanggil berulang. */
+    async load(...keys) {
+      for (const k of keys) {
+        if (this.ready(k)) continue;
+        const v = await invoke("state_get_key", { key: k });
+        if (v !== null && v !== undefined) this.data[k] = v;
+        loaded.add(k);
+      }
+    },
+    unload(k) {
+      if (FULL_STATE || !loaded.delete(k)) return;
+      delete this.data[k];
+    },
     subs: new Map(),
     async init() {
       this.data = (await invoke("state_get")) || {};
       syncExtTools();
       this.on("exts", syncExtTools);
+      syncLang();
+      this.on("settings", syncLang);
       listen("state-changed", (p) => {
         if (!p || p.origin === LABEL) return;
+        if (!this.ready(p.key)) return; // tidak dipakai jendela ini
         this.data[p.key] = p.value;
         this.fire(p.key, p.value, p.origin);
       });
@@ -55,6 +85,7 @@ const SB = (() => {
       return v === undefined || v === null ? clone(fallback) : clone(v);
     },
     set(key, value, tag) {
+      if (!this.ready(key)) return console.error("Data belum dimuat, tidak ditimpa:", key);
       this.data[key] = clone(value);
       invoke("state_set", { key, value, origin: LABEL }).catch((e) => console.warn("state_set", e));
       this.fire(key, value, tag || LABEL);
@@ -91,6 +122,29 @@ const SB = (() => {
     },
   };
 
+  /* ---------- Bahasa ---------- */
+  const LANGS = { id: ["Indonesia", "id-ID"], en: ["English", "en-GB"] };
+  const lang = () => window.SB_LANG_ID || "id";
+  const locale = () => (LANGS[lang()] || LANGS.id)[1];
+  /** Tanda desimal bahasa yang dipakai: "," (Indonesia) atau "." (Inggris). */
+  const DEC = (1.5).toLocaleString((LANGS[window.SB_LANG_ID || "id"] || LANGS.id)[1]).charAt(1);
+  const tr = (t) => (window.SB_TR ? window.SB_TR(t) : t);
+  /** Samakan salinan bahasa (dibaca sebelum halaman tampil) dengan Pengaturan; berbeda = muat ulang. */
+  function syncLang() {
+    const s = Store.data.settings || {};
+    let want = s.lang;
+    if (!LANGS[want]) {
+      // pemasangan baru di Windows berbahasa selain Indonesia/Melayu dimulai dalam bahasa Inggris;
+      // pengguna lama (sudah punya pengaturan) tidak pernah diubah bahasanya
+      const fresh = !Object.keys(s).length && !(Store.data.items || []).length;
+      want = fresh && !/^(id|ms|jv|su)\b/i.test(navigator.language || "id") ? "en" : "id";
+      if (fresh && LABEL === "main") Store.set("settings", { ...s, lang: want });
+    }
+    let ok = false;
+    try { localStorage.setItem("sb_lang", want); ok = localStorage.getItem("sb_lang") === want; } catch (_) {}
+    if (ok && want !== lang()) location.reload();
+  }
+
   /* ---------- Pengaturan bawaan ---------- */
   const DEFAULT_SETTINGS = {
     side: "right",
@@ -114,6 +168,12 @@ const SB = (() => {
     // Dock melayang ala Mac (opsional)
     dock: { enabled: false, pos: "auto", mode: "always", offset: 0, v2: true, size: 50, mag: 1.7, running: true, preview: true, minimized: true, bin: true, clock: false, battery: false, music: false, v3: true },
     appearanceAt: 0,
+    lang: null, // "id" | "en"; null = belum dipilih
+    // Pemberitahuan: tampil lewat notifikasi Windows, bisa diatur per sumber
+    notif: { on: true, sound: true, long: false, dnd: true, off: [] },
+    // Hemat: "auto" = saat baterai 25% ke bawah dan tidak dicas
+    eco: "auto",
+    keys: {},
   };
   function settings() {
     const s = Store.get("settings", {});
@@ -123,6 +183,8 @@ const SB = (() => {
       widgets: { ...DEFAULT_SETTINGS.widgets, ...(s.widgets || {}) },
       pomodoro: { ...DEFAULT_SETTINGS.pomodoro, ...(s.pomodoro || {}) },
       dock: { ...DEFAULT_SETTINGS.dock, ...(s.dock || {}) },
+      notif: { ...DEFAULT_SETTINGS.notif, ...(s.notif || {}) },
+      keys: { ...(s.keys || {}) },
     };
   }
   /** Ubah sebagian pengaturan. Field tampilan ikut menandai waktu (untuk sinkron). */
@@ -132,6 +194,7 @@ const SB = (() => {
     const next = { ...cur, ...patch };
     if (patch.widgets) next.widgets = { ...cur.widgets, ...patch.widgets };
     if (patch.pomodoro) next.pomodoro = { ...cur.pomodoro, ...patch.pomodoro };
+    if (patch.notif) next.notif = { ...cur.notif, ...patch.notif };
     if (patch.dock) next.dock = { ...cur.dock, ...patch.dock };
     if (APPEARANCE.some((k) => k in patch)) next.appearanceAt = Date.now();
     Store.set("settings", next);
@@ -163,7 +226,7 @@ const SB = (() => {
     if (d < 3600) return Math.round(d / 60) + " mnt lalu";
     if (d < 86400) return Math.round(d / 3600) + " jam lalu";
     if (d < 86400 * 7) return Math.round(d / 86400) + " hari lalu";
-    return new Date(ms).toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+    return new Date(ms).toLocaleDateString(locale(), { day: "numeric", month: "short" });
   }
 
   function el(tag, cls, html) {
@@ -182,7 +245,7 @@ const SB = (() => {
       t.id = "toast";
       document.body.append(t);
     }
-    t.replaceChildren(document.createTextNode(msg));
+    t.replaceChildren(document.createTextNode(tr(String(msg))));
     if (actionLabel) {
       const b = el("button", "", esc(actionLabel));
       b.addEventListener("click", () => {
@@ -299,6 +362,18 @@ const SB = (() => {
       svg: '<path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2m4 -14h6m-6 4h6m-2 4h2" />',
     },
     {
+      id: "cap", name: "LiteCap · Tangkap layar", short: "LiteCap", g: ["#5ac8fa", "#5856d6"],
+      svg: '<path d="M4 8v-2a2 2 0 0 1 2 -2h2" /> <path d="M4 16v2a2 2 0 0 0 2 2h2" /> <path d="M16 4h2a2 2 0 0 1 2 2v2" /> <path d="M16 20h2a2 2 0 0 0 2 -2v-2" /> <path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" />',
+    },
+    {
+      id: "asisten", name: "Asisten AI", short: "Asisten", g: ["#c084fc", "#6366f1"],
+      svg: '<path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2z" /> <path d="M16 6a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2z" /> <path d="M9 18a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z" />',
+    },
+    {
+      id: "otomasi", name: "Otomasi", short: "Otomasi", g: ["#fbbf24", "#f97316"],
+      svg: '<path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" />',
+    },
+    {
       id: "notif", name: "Pusat notifikasi", short: "Notifikasi", g: ["#ff9f0a", "#ff453a"], defOff: true,
       svg: '<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /> <path d="M9 17v1a3 3 0 0 0 6 0v-1" />',
     },
@@ -371,27 +446,33 @@ const SB = (() => {
   }
 
   /* ---------- Pengingat: baca waktu dari teks ("jam 3 sore", "besok jam 9", "30 menit lagi") ---------- */
+  /** Bentuk Inggris: "at 3 pm", "at 15:30", "3:30pm". "at 3" saja hanya dianggap jam bila ada "tomorrow". */
+  function enTime(t, dayGiven) {
+    const m = t.match(/\s(?:at\s+)(\d{1,2})(?:[.:](\d{2}))?\s*(am|pm)?(?=\s)/i) || t.match(/\s(\d{1,2})(?:[.:](\d{2}))?\s*(am|pm)(?=\s)/i);
+    return m && (m[2] || m[3] || dayGiven) ? m : null;
+  }
   function parseReminder(text, nowMs = Date.now()) {
     let t = " " + text + " ";
     const now = new Date(nowMs);
     let at = null;
-    const rel = t.match(/\s(\d+)\s*(menit|mnt|jam)\s+lagi(?=\s)/i);
+    const rel = t.match(/\s(\d+)\s*(menit|mnt|jam)\s+lagi(?=\s)/i) || t.match(/\sin\s+(\d+)\s*(minutes?|mins?|hours?|hrs?)(?=\s)/i);
     if (rel) {
-      at = nowMs + Number(rel[1]) * (/jam/i.test(rel[2]) ? 3600e3 : 60e3);
+      at = nowMs + Number(rel[1]) * (/^(jam|h)/i.test(rel[2]) ? 3600e3 : 60e3);
       t = t.replace(rel[0], " ");
     } else {
       let offset = 0;
-      const day = t.match(/\s(besok|lusa)(?=\s)/i);
+      const day = t.match(/\s(besok|lusa|tomorrow)(?=\s)/i);
       if (day) {
-        offset = day[1].toLowerCase() === "besok" ? 1 : 2;
+        offset = day[1].toLowerCase() === "lusa" ? 2 : 1;
         t = t.replace(day[0], " ");
       }
-      const tm = t.match(/\s(?:jam|pukul|pkl\.?)\s*(\d{1,2})(?:[.:](\d{2}))?(?:\s+(pagi|siang|sore|malam))?(?=\s)/i);
+      const tm = t.match(/\s(?:jam|pukul|pkl\.?)\s*(\d{1,2})(?:[.:](\d{2}))?(?:\s+(pagi|siang|sore|malam))?(?=\s)/i) || enTime(t, offset);
       if (tm) {
         let h = Number(tm[1]);
         const m = Number(tm[2] || 0);
         const part = (tm[3] || "").toLowerCase();
-        if ((part === "sore" || part === "malam") && h < 12) h += 12;
+        if (part === "am" && h === 12) h = 0;
+        if ((part === "sore" || part === "malam" || part === "pm") && h < 12) h += 12;
         if (part === "siang" && h < 11) h += 12;
         if (part === "pagi" && h === 12) h = 0;
         if (h <= 23 && m <= 59) {
@@ -410,12 +491,12 @@ const SB = (() => {
   function fmtRemind(at, nowMs = Date.now()) {
     const d = new Date(at);
     const n = new Date(nowMs);
-    const hm = d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }).replace(":", ".");
+    const hm = d.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
     const dayDiff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5);
     if (dayDiff === 0) return hm;
     if (dayDiff === 1) return "Besok " + hm;
     if (dayDiff === -1) return "Kemarin " + hm;
-    return d.toLocaleDateString("id-ID", { day: "numeric", month: "short" }) + " " + hm;
+    return d.toLocaleDateString(locale(), { day: "numeric", month: "short" }) + " " + hm;
   }
   /* ---------- Ikon alat dari folder Icon/ (satu tempat untuk PC, Shop & HP) ----------
      Taruh gambar PNG (latar transparan) di folder Icon/ pada repo dengan nama = id alat:
@@ -472,14 +553,28 @@ const SB = (() => {
       if (!d) return;
       document.querySelectorAll(`[data-ic="${id}"]`).forEach((n) => {
         n.classList.add("png");
+        n.classList.remove("light");
         n.innerHTML = `<img alt="" draggable="false" src="${d}">`;
       });
       window.dispatchEvent(new CustomEvent("sb-icons", { detail: id }));
     }
+    // Ikon diperbarui di jendela lain (Shop, panel, bilah, dock): pakai hasil yang sama di sini.
+    // Dulu tiap jendela memegang salinan lamanya sendiri, sehingga ikon di Shop dan di alat berbeda.
+    addEventListener("storage", (e) => {
+      if (e.key !== KEY && e.key !== "sb_icon_base") return;
+      let next = {};
+      try { next = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (_) {}
+      const old = cache;
+      cache = next;
+      for (const id of new Set([...document.querySelectorAll("[data-ic]")].map((n) => n.dataset.ic))) {
+        if (next[id] && next[id].d && (!old[id] || old[id].d !== next[id].d)) apply(id);
+        else if (!next[id]) want(id);
+      }
+    });
     const css = document.createElement("style");
     css.textContent = ".tool-ic.png,.aicon.png{background:none!important;box-shadow:none!important;border:0!important}.tool-ic.png::before,.tool-ic.png::after{display:none!important}.tool-ic.png img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.22))}";
     (document.head || document.documentElement).append(css);
-    return { get, want, apply, idOf, clear() { cache = {}; try { localStorage.removeItem(KEY); } catch (_) {} } };
+    return { get, want, apply, idOf, base, clear() { cache = {}; try { localStorage.removeItem(KEY); } catch (_) {} } };
   })();
   function toolIcon(t, size = 40) {
     const id = IconStore.idOf(t.id);
@@ -898,6 +993,21 @@ const SB = (() => {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="11" fill="${c}"/><text x="24" y="32" font-family="Segoe UI,Arial" font-size="22" font-weight="700" fill="#fff" text-anchor="middle">${name[0] || "?"}</text></svg>`;
         return "data:image/svg+xml," + encodeURIComponent(svg);
       }
+      case "ai_status": { const k = JSON.parse(localStorage.getItem("sb-ai") || "{}"); return Object.fromEntries(["openai", "anthropic", "gemini", "groq", "openrouter", "ollama", "lmstudio"].map((p) => [p, { key: !!k[p], local: p === "ollama" || p === "lmstudio" }])); }
+      case "ai_key_set": { const k = JSON.parse(localStorage.getItem("sb-ai") || "{}"); k[a.providerId] = a.key ? 1 : 0; localStorage.setItem("sb-ai", JSON.stringify(k)); return; }
+      case "ai_models": return ["contoh-besar", "contoh-kecil"];
+      case "ai_cancel": window.__aiStop = a.req; return;
+      case "ai_image": return "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+      case "ai_chat": {
+        window.__aiReq = a;
+        for (const w of (window.__aiReply || "Berikut **ringkasannya**:\n\n1. Revisi RAB lantai 2\n2. Kirim gambar kerja\n\n| Item | Jumlah |\n|---|---|\n| Beton | 12,48 m³ |\n\n```js\nconst a = 1 < 2;\n```\nSaya siapkan pengingatnya.\n```deckcraft\n{\"do\":\"todo\",\"text\":\"Kirim RAB ke Pak Budi\",\"at\":\"2099-01-02T09:00\"}\n```").match(/[\s\S]{1,14}/g)) {
+          if ((window.__aiStop || 0) >= a.req) return false;
+          await new Promise((r) => setTimeout(r, 12));
+          a.on.onmessage(w);
+        }
+        return true;
+      }
+      case "auto_move": window.__moved = a; return a.to + "/" + a.path.split(/[\\/]/).pop();
       case "care_disks":
         return [{ mount: "C:\\", name: "Windows", total: 476e9, free: 38e9, removable: false }, { mount: "D:\\", name: "Data", total: 1000e9, free: 412e9, removable: false }];
       case "care_scan":
@@ -993,7 +1103,7 @@ const SB = (() => {
         const ph = st.phone || {};
         const on = !!ph.enabled;
         window.__phOut = window.__phOut || [];
-        return { enabled: on, listening: on, ip: "192.168.1.12", port: 47822, url: on ? "http://192.168.1.12:47822/?t=" + (cmd === "phone_reset" ? "9c1e44d07ab2f3e1c5d6a7b8" : "3f9a2b7c4d1e8f6a0b5c9d2e") : null, devices: on ? [{ id: "d1", name: "iPhone", ip: "192.168.1.40" }] : [], outbox: window.__phOut, clip: { seq: 0, text: "", at: 0 }, folder: ph.folder || "C:\\Users\\Ahmad\\Downloads\\Slide Bar\\Dari HP", autoclip: ph.autoclip !== false };
+        return { enabled: on, listening: on, ip: "192.168.1.12", port: 47822, url: on ? "http://192.168.1.12:47822/#" + (cmd === "phone_reset" ? "9c1e44d07ab2f3e1c5d6a7b8" : "3f9a2b7c4d1e8f6a0b5c9d2e") : null, devices: on ? [{ id: "d1", name: "iPhone", ip: "192.168.1.40" }] : [], outbox: window.__phOut, clip: { seq: 0, text: "", at: 0 }, folder: ph.folder || "C:\\Users\\Ahmad\\Downloads\\Slide Bar\\Dari HP", autoclip: ph.autoclip !== false };
       }
       case "phone_offer":
         window.__phOut = [...a.paths.map((p, i) => ({ id: "o" + Date.now() + i, name: p.split(/[\\/]/).pop(), path: p, size: 1.8e6 + i * 7e5, at: Date.now() })), ...(window.__phOut || [])];
@@ -1004,7 +1114,7 @@ const SB = (() => {
       case "phone_clip":
         return 1;
       case "lan_peers":
-        return (st.lan || {}).enabled ? [{ id: "p-kantor", name: "PC Kantor", ip: "192.168.1.20", port: 47821 }, { id: "p-budi", name: "Budi (LAPTOP-BUDI)", ip: "192.168.1.31", port: 47821 }] : [];
+        return (st.lan || {}).enabled ? [{ secure: true, av: "e:🦊", id: "p-kantor", name: "PC Kantor", ip: "192.168.1.20", port: 47821 }, { id: "p-budi", name: "Budi (LAPTOP-BUDI)", ip: "192.168.1.31", port: 47821 }] : [];
       case "lan_config":
       case "lan_answer":
       case "lan_forget":
@@ -1040,6 +1150,34 @@ const SB = (() => {
         }, 250);
         return;
       }
+      case "state_get_key":
+        return JSON.parse(localStorage.getItem("sb-demo") || "{}")[a.key] ?? null;
+      case "lan_preview":
+      case "preview_file": {
+        const n = String(a.path || "").toLowerCase();
+        if (/\.xlsx$/.test(n)) return { kind: "sheet", sheets: [{ name: "RAB", rows: [["No", "Uraian", "Volume", "Satuan"], ["1", "Galian tanah", "12.5", "m3"], ["2", "Pasangan batu kali", "8.2", "m3"], ["3", "Beton K-250", "4.75", "m3"]] }, { name: "Rekap", rows: [["Total", "148500000"]] }] };
+        if (/\.docx$/.test(n)) return { kind: "doc", paras: [{ t: "Laporan Mingguan", s: "h1" }, { t: "Pekerjaan pondasi selesai 80%.", s: "" }, { t: "Pasang bekisting", s: "li" }] };
+        if (/\.pdf$/.test(n)) return { kind: "pdf", pages: 3, url: (await demoInvoke("pdf_thumbs", { pages: [a.page || 0] }))[0].url };
+        return { kind: "image", w: 800, h: 600, url: await demoInvoke("file_thumb", {}) };
+      }
+      case "lan_profile":
+        return { photo: null };
+      case "lan_code":
+        return a.peer === "p-kantor" ? "4821 0937 5512" : null;
+      case "ext_photo":
+        return demoInvoke("file_thumb", {});
+      case "rmbg_status":
+        return { ready: false, size: 2.3e6 };
+      case "cap_data":
+        return window.__demoCap || null;
+      case "cap_done":
+        window.__capDone = a;
+        return a.save ? { path: "C:\\Users\\Ahmad\\Pictures\\DeckCraft\\contoh.png", w: a.w, h: a.h, copied: a.copy } : { w: a.w, h: a.h, copied: a.copy };
+      case "diag_report":
+        return { version: "0.25.0", os: "Windows 11 24H2", arch: "x86_64", webview: "143.0", uptime: 5400, memTotal: 118e6, processes: [{ pid: 1, kind: "tampilan", mem: 61e6 }, { pid: 2, kind: "grafis", mem: 27e6 }, { pid: 3, kind: "inti Rust", mem: 11e6 }, { pid: 4, kind: "induk WebView2", mem: 12e6 }, { pid: 5, kind: "layanan", mem: 7e6 }], windows: [{ label: "main", visible: true, closing: false }, { label: "settings", visible: true, closing: false }], storeBytes: 220000, store: [["ext:catatan", 120000], ["clipHistory", 60000]], iconCache: 3e5, photoCache: 0, diskCache: 24e6, log: "" };
+      case "notify_show":
+        (window.__notes ||= []).push(a);
+        return false;
       case "dock_config":
         return { top: a.pos === "top" };
       case "dock_debug":
@@ -1263,7 +1401,7 @@ const SB = (() => {
     }
   }
 
-  const APP_INFO = { name: "DeckCraft", version: "0.18.0", maker: "XYZ Institut", links: { telegram: "", discord: "" }, site: "www.misterx.web.id", url: "https://www.misterx.web.id" };
+  const APP_INFO = { name: "DeckCraft", version: "0.25.0", maker: "XYZ Institut", links: { telegram: "", discord: "" }, site: "www.misterx.web.id", url: "https://www.misterx.web.id" };
 
   // beri tahu Rust bahwa pengguna aktif (dibatasi tiap 5 detik) — memori dikembalikan ke Windows saat diam
   if (!DEMO) {
@@ -1276,5 +1414,12 @@ const SB = (() => {
     };
     for (const ev of ["pointermove", "pointerdown", "keydown", "wheel"]) addEventListener(ev, touch, { passive: true, capture: true });
   }
-  return { DEMO, LABEL, T, invoke, listen, Store, settings, patchSettings, applyTheme, DEFAULT_SETTINGS, uid, esc, $, $$, el, timeAgo, toast, flip, TOOLS, PANEL_TOOLS, cleanSvg, toolOrder, toolIcon, IconStore, Timer, terbilang, parseAngka, formatAngka, parseReminder, fmtRemind, APP_INFO, reduceMotion, emitDemo: DEMO ? demoEmit : null };
+  // galat halaman dicatat di deckcraft.log (dipakai Laporan diagnostik), paling banyak 20 per jendela
+  if (!DEMO) {
+    let n = 0;
+    const log = (m) => n++ < 20 && invoke("diag_log", { msg: String(m).slice(0, 500) }).catch(() => {});
+    addEventListener("error", (e) => e.message && log(`${e.message} @${String(e.filename || "").split("/").pop()}:${e.lineno}`));
+    addEventListener("unhandledrejection", (e) => log("Promise: " + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason)));
+  }
+  return { LANGS, lang, locale, DEC, tr, DEMO, LABEL, T, invoke, listen, Store, settings, patchSettings, applyTheme, DEFAULT_SETTINGS, uid, esc, $, $$, el, timeAgo, toast, flip, TOOLS, PANEL_TOOLS, cleanSvg, toolOrder, toolIcon, IconStore, Timer, terbilang, parseAngka, formatAngka, parseReminder, fmtRemind, APP_INFO, reduceMotion, emitDemo: DEMO ? demoEmit : null };
 })();

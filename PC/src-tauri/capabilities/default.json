@@ -7,6 +7,7 @@
     "core:default",
     "core:event:default",
     "core:window:allow-set-focus",
+    "core:window:allow-start-dragging",
     "core:webview:allow-webview-position",
     "dialog:default"
   ]

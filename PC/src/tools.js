@@ -6,7 +6,7 @@
 
 const DocTools = (() => {
   const { Store, invoke, listen, settings, uid, esc, $, $$, el, toast, DEMO, T } = SB;
-  const fmtSize = (b) => (b >= 1e6 ? (b / 1e6).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1e3)) + " KB");
+  const fmtSize = (b) => (b >= 1e6 ? (b / 1e6).toFixed(1).replace(".", SB.DEC) + " MB" : Math.max(1, Math.round(b / 1e3)) + " KB");
   const base = (p) => p.split(/[\\/]/).pop();
   const dirOf = (p) => p.slice(0, Math.max(p.lastIndexOf("\\"), p.lastIndexOf("/")));
   const extOf = (p) => (base(p).includes(".") ? base(p).split(".").pop().toLowerCase() : "");

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="id" data-mode="dark">
+<head>
+  <meta charset="utf-8" />
+  <!-- jendela ini tidak menampilkan alat Shop, jadi skrip sisipan ditutup total -->
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self'" />
+  <title>LiteCap</title>
+  <link rel="stylesheet" href="theme.css" />
+  <style>
+    html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+    .bar { position: absolute; inset: 8px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 20px; background: rgba(28,28,30,.96); color: #fff; box-shadow: 0 6px 22px rgba(0,0,0,.4); font: 600 13px var(--font); }
+    .grip { align-self: stretch; width: 16px; cursor: move; background: radial-gradient(circle, rgba(255,255,255,.4) 1.4px, transparent 1.6px) 0 50%/8px 8px; }
+    button { height: 36px; min-width: 36px; padding: 0 12px; border-radius: 18px; background: rgba(255,255,255,.12); display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+    button:hover { background: rgba(255,255,255,.2); }
+    button.rec { background: #ff3b30; } button.off { opacity: .45; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; background: #fff; } .on .dot { border-radius: 3px; }
+    .time { font-variant-numeric: tabular-nums; min-width: 44px; } .sp { flex: 1; }
+    .live .time::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ff3b30; margin-right: 6px; animation: bl 1.2s infinite; } @keyframes bl { 50% { opacity: .25; } }
+    select { height: 30px; border-radius: 9px; border: 0; background: rgba(255,255,255,.12); color: #fff; font: 600 12px var(--font); } option { color: #000; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="bar" id="bar">
+    <span class="grip" id="grip" title="Geser"></span>
+    <button class="rec" id="go"><span class="dot"></span><span id="lbl">Rekam</span></button>
+    <button id="pause" hidden title="Jeda">⏸</button>
+    <span class="time" id="time" data-raw>0:00</span>
+    <span class="sp"></span>
+    <button id="snd" title="Suara komputer">🔊</button>
+    <button id="mic" class="off" title="Mikrofon">🎤</button>
+    <select id="q" title="Kualitas"><option value="2.5">Hemat</option><option value="6" selected>Bagus</option><option value="14">Tinggi</option></select>
+    <button id="x" title="Tutup">✕</button>
+  </div>
+  <script src="common.js"></script>
+  <script src="rec.js"></script>
+</body>
+</html>

@@ -3,14 +3,14 @@
 //! Satu bot + satu grup. Isinya: foto/berkas proyek (galeri TeCloud) dan data sinkron
 //! (to-do, catatan, progres alat, dll.). Semuanya dicatat di berkas indeks `tecloud-index.json`
 //! yang di-pin bot di grup; format sama persis dengan DeckCraft Lite (HP), jadi HP bisa sinkron
-//! langsung dari JSON ini tanpa menunggu PC. Token bot disimpan di `secrets.json`, tidak pernah
+//! langsung dari JSON ini tanpa menunggu PC. Token bot disimpan di `secrets.dat` (terenkripsi), tidak pernah
 //! dikirim ke tampilan, dan tidak ikut di pesan galat.
 //!
+//! Indeks yang besar dipecah menjadi berkas-berkas kecil (lihat `indeks.rs`).
 //! Beban JSON: indeks hanya diunduh ulang bila `file_unique_id`-nya berubah, data sinkron digabung
 //! per unit (hanya unit yang berubah dikirim), dan unit yang dihapus dipangkas setelah 30 hari.
 
 use std::{
-    collections::HashMap,
     io::Read,
     path::PathBuf,
     sync::{
@@ -35,11 +35,30 @@ const MAX_BACKUPS: usize = 5;
 #[derive(Default)]
 pub struct Tg {
     write: Mutex<()>,
-    cache: Mutex<Option<(String, Value)>>,
+    /// Indeks galeri terakhir (dipakai bersama tanpa disalin).
+    cache: Mutex<Option<(String, i64, Arc<Value>)>>,
     index_at: AtomicI64,
     last_sync: AtomicI64,
     err: Mutex<String>,
-    thumbs: Mutex<HashMap<String, String>>,
+    thumbs: Thumbs,
+    parts: crate::indeks::Cache,
+}
+
+/// Thumbnail di RAM paling banyak 12 MB; sisanya di cache disk.
+struct Thumbs(crate::cache::Lru);
+impl Default for Thumbs {
+    fn default() -> Self {
+        Thumbs(crate::cache::Lru::new(12 << 20))
+    }
+}
+
+impl Tg {
+    pub fn thumb_bytes(&self) -> usize {
+        self.thumbs.0.bytes()
+    }
+    pub fn thumb_clear(&self) {
+        self.thumbs.0.clear();
+    }
 }
 
 fn now_ms() -> i64 {
@@ -52,14 +71,18 @@ fn base() -> String {
     std::env::var("SB_TG_API").unwrap_or_else(|_| "https://api.telegram.org".into())
 }
 
-fn agent() -> ureq::Agent {
-    let mut b = ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(15)).timeout(Duration::from_secs(120));
-    // ureq memakai native-tls: konektor TLS harus dipasang sendiri, kalau tidak https ditolak
-    // ("Unknown Scheme: cannot make HTTPS request because no TLS backend is configured").
-    if let Ok(tls) = native_tls::TlsConnector::new() {
-        b = b.tls_connector(std::sync::Arc::new(tls));
-    }
-    b.build()
+/// Satu penghubung untuk semua permintaan: koneksi TLS dipakai ulang, tidak dibuat baru tiap foto.
+fn agent() -> &'static ureq::Agent {
+    static A: std::sync::OnceLock<ureq::Agent> = std::sync::OnceLock::new();
+    A.get_or_init(|| {
+        let mut b = ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(15)).timeout(Duration::from_secs(120)).max_idle_connections_per_host(6);
+        // ureq memakai native-tls: konektor TLS harus dipasang sendiri, kalau tidak https ditolak
+        // ("Unknown Scheme: cannot make HTTPS request because no TLS backend is configured").
+        if let Ok(tls) = native_tls::TlsConnector::new() {
+            b = b.tls_connector(std::sync::Arc::new(tls));
+        }
+        b.build()
+    })
 }
 
 fn hide(s: String, token: &str) -> String {
@@ -220,58 +243,137 @@ fn empty_index(chat: i64) -> Value {
     json!({ "tecloud": 1, "chat": chat, "items": [], "folders": [], "inbox": [], "sb": { "u": {} } })
 }
 
-fn read_index(t: &Tg, c: &Cfg, force: bool) -> Result<(i64, Value), String> {
+fn read_index(t: &Tg, c: &Cfg, force: bool) -> Result<(i64, Arc<Value>), String> {
+    read_full(t, c, force).map(|(id, _, v)| (id, v))
+}
+
+/// (pesan yang di-pin, file_unique_id-nya, isi utuh). Pesan 0 = belum ada indeks.
+fn pinned(c: &Cfg) -> Result<(i64, String, String), String> {
     let ch = call(&c.token, "getChat", json!({ "chat_id": c.chat }))?;
     let pin = &ch["pinned_message"];
     let doc = &pin["document"];
     let mine = c.bot_id == 0 || pin["from"]["id"].as_i64() == Some(c.bot_id);
     if doc["file_name"].as_str() != Some(INDEX_NAME) || !mine {
-        return Ok((0, empty_index(c.chat)));
+        return Ok((0, String::new(), String::new()));
     }
-    let id = pin["message_id"].as_i64().unwrap_or(0);
-    let uniq = doc["file_unique_id"].as_str().unwrap_or("").to_string();
+    Ok((pin["message_id"].as_i64().unwrap_or(0), doc["file_unique_id"].as_str().unwrap_or("").into(), doc["file_id"].as_str().unwrap_or("").into()))
+}
+
+fn read_full(t: &Tg, c: &Cfg, force: bool) -> Result<(i64, String, Arc<Value>), String> {
+    let (id, uniq, file) = pinned(c)?;
+    if id == 0 {
+        return Ok((0, uniq, Arc::new(empty_index(c.chat))));
+    }
     if !force && !uniq.is_empty() {
-        if let Some((u, v)) = t.cache.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        if let Some((u, _, v)) = t.cache.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
             if *u == uniq {
-                return Ok((id, v.clone()));
+                return Ok((id, uniq, v.clone()));
             }
         }
     }
-    let bytes = download(&c.token, doc["file_id"].as_str().unwrap_or(""))?;
-    let v: Value = serde_json::from_slice(&bytes).map_err(|_| "Indeks TeCloud rusak — tidak dapat dibaca".to_string())?;
+    let head: Value = serde_json::from_slice(&download(&c.token, &file)?).map_err(|_| "Indeks TeCloud rusak — tidak dapat dibaca".to_string())?;
+    let get = |_: &str, hash: &str, f: &str| match t.parts.get(hash) {
+        Some(b) => Ok(b),
+        None => download(&c.token, f).inspect(|b| t.parts.put(hash, b)),
+    };
+    let v = Arc::new(crate::indeks::join(head, get, |d, s| sb_merge(d, s, now_ms()))?);
+    t.parts.prune(&v["parts"]);
     if !uniq.is_empty() {
-        *t.cache.lock().unwrap_or_else(|e| e.into_inner()) = Some((uniq, v.clone()));
+        *t.cache.lock().unwrap_or_else(|e| e.into_inner()) = Some((uniq.clone(), id, v.clone()));
     }
     t.index_at.store(now_ms(), Ordering::SeqCst);
-    Ok((id, v))
+    Ok((id, uniq, v))
 }
 
-fn write_index(t: &Tg, c: &Cfg, msg: i64, v: &Value) -> Result<(), String> {
-    let body = serde_json::to_vec(v).map_err(|e| e.to_string())?;
-    *t.cache.lock().unwrap_or_else(|e| e.into_inner()) = None; // file_unique_id berubah
+/// Indeks yang sudah ada di RAM (tanpa bertanya ke Telegram); bila belum ada, dibaca biasa.
+/// Untuk melihat foto: satu putaran jaringan per kelompok gambar tidak perlu.
+fn quick_index(t: &Tg, c: &Cfg) -> Result<Arc<Value>, String> {
+    if let Some((_, _, v)) = t.cache.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        return Ok(v.clone());
+    }
+    read_index(t, c, false).map(|x| x.1)
+}
+
+const CAPTION: &str = "TeCloud — daftar folder (jangan dihapus)";
+/// Perangkat lain menulis indeks di saat yang sama: baca ulang lalu terapkan lagi.
+const CLASH: &str = "Perangkat lain sedang menyimpan. Coba lagi sebentar.";
+
+/// Ganti isi berkas di pesan `msg`; bila tidak bisa (terhapus) atau belum ada, kirim pesan baru.
+fn put_doc(c: &Cfg, msg: i64, name: &str, caption: &str, body: Vec<u8>) -> Result<Value, String> {
     if msg != 0 {
-        let media = json!({ "type": "document", "media": "attach://idx", "caption": "TeCloud — daftar folder (jangan dihapus)" }).to_string();
-        if upload(&c.token, "editMessageMedia", &[("chat_id", c.chat.to_string()), ("message_id", msg.to_string()), ("media", media)], &[("idx".into(), INDEX_NAME.into(), body.clone())]).is_ok() {
-            return Ok(());
+        let media = json!({ "type": "document", "media": "attach://idx", "caption": caption }).to_string();
+        match upload(&c.token, "editMessageMedia", &[("chat_id", c.chat.to_string()), ("message_id", msg.to_string()), ("media", media)], &[("idx".into(), name.into(), body.clone())]) {
+            Ok(m) => return Ok(m),
+            Err(e) if e.starts_with("OFFLINE") => return Err(e),
+            Err(_) => {}
         }
     }
-    let m = upload(&c.token, "sendDocument", &[("chat_id", c.chat.to_string()), ("disable_notification", "true".into()), ("caption", "TeCloud — daftar folder (jangan dihapus)".into())], &[("document".into(), INDEX_NAME.into(), body)])?;
-    let id = m["message_id"].as_i64().unwrap_or(0);
-    let _ = call(&c.token, "pinChatMessage", json!({ "chat_id": c.chat, "message_id": id, "disable_notification": true }));
+    upload(&c.token, "sendDocument", &[("chat_id", c.chat.to_string()), ("disable_notification", "true".into()), ("caption", caption.into())], &[("document".into(), name.into(), body)])
+}
+
+/// Tulis indeks. `uniq` = file_unique_id yang dibaca sebelumnya (untuk mengenali tulisan perangkat lain).
+fn write_index(t: &Tg, c: &Cfg, msg: i64, uniq: &str, mut v: Value) -> Result<(), String> {
+    use crate::indeks;
+    *t.cache.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    let had = v["parts"].is_object();
+    let mut body = if had { Vec::new() } else { serde_json::to_vec(&v).map_err(|e| e.to_string())? };
+    if indeks::wants_split(&v, body.len()) {
+        let (mut head, parts) = indeks::split(&v)?;
+        if !had {
+            // sekali saja: indeks lama yang utuh ditinggal di grup sebagai cadangan
+            let m = put_doc(c, 0, "tecloud-index-lama.json", "Cadangan indeks TeCloud sebelum dipecah (boleh dihapus nanti)", std::mem::take(&mut body))?;
+            head["lama"] = json!({ "m": m["message_id"], "f": m["document"]["file_id"], "at": now_ms() });
+        }
+        for p in parts {
+            let before = &v["parts"][&p.name];
+            let m = put_doc(c, before["m"].as_i64().unwrap_or(0), &indeks::file_name(&p.name), "TeCloud — bagian daftar (jangan dihapus)", p.gz.clone())?;
+            let f = m["document"]["file_id"].as_str().ok_or("Telegram tidak menerima bagian indeks")?;
+            head["parts"][&p.name] = indeks::entry(m["message_id"].as_i64().unwrap_or(0), f, &p.hash, before);
+            t.parts.put(&p.hash, &p.gz);
+        }
+        body = serde_json::to_vec(&head).map_err(|e| e.to_string())?;
+        v["parts"] = head["parts"].take();
+        v["lama"] = head["lama"].take();
+        v["tecloud"] = json!(2);
+    }
+    if msg != 0 && pinned(c)?.1 != uniq {
+        return Err(CLASH.into());
+    }
+    let m = put_doc(c, msg, INDEX_NAME, CAPTION, body)?;
+    let id = m["message_id"].as_i64().unwrap_or(msg);
+    if id != msg {
+        let _ = call(&c.token, "pinChatMessage", json!({ "chat_id": c.chat, "message_id": id, "disable_notification": true }));
+    }
+    // jawaban Telegram memuat tanda berkas yang baru: tidak perlu diunduh ulang
+    if let Some(u) = m["document"]["file_unique_id"].as_str().filter(|u| !u.is_empty()) {
+        *t.cache.lock().unwrap_or_else(|e| e.into_inner()) = Some((u.into(), id, Arc::new(v)));
+        t.index_at.store(now_ms(), Ordering::SeqCst);
+    }
     Ok(())
 }
 
-/// Baca terbaru → ubah → tulis; dicoba ulang sekali bila HP menulis di saat yang sama.
-fn edit_index(t: &Tg, c: &Cfg, mut f: impl FnMut(&mut Value) -> bool) -> Result<Value, String> {
+/// Baca terbaru → ubah → tulis; diulang bila perangkat lain menulis di saat yang sama.
+fn edit_index(t: &Tg, c: &Cfg, mut f: impl FnMut(&mut Value) -> bool) -> Result<(), String> {
     let _g = t.write.lock().unwrap_or_else(|e| e.into_inner());
     let mut last = Err("Gagal menulis indeks".to_string());
-    for _ in 0..2 {
-        let (msg, mut v) = read_index(t, c, false)?;
-        if !f(&mut v) {
-            return Ok(v);
+    for n in 0..4 {
+        if n > 0 {
+            std::thread::sleep(Duration::from_millis(300 * n + now_ms() as u64 % 400));
         }
-        match write_index(t, c, msg, &v) {
-            Ok(()) => return Ok(v),
+        let (msg, uniq, arc) = read_full(t, c, false)?;
+        // ambil dari cache supaya diubah di tempat (tanpa salinan kedua di RAM)
+        let held = t.cache.lock().unwrap_or_else(|e| e.into_inner()).take();
+        let key = held.map(|(u, i, _)| (u, i));
+        let mut v = Arc::unwrap_or_clone(arc);
+        if !f(&mut v) {
+            if let Some((u, i)) = key {
+                *t.cache.lock().unwrap_or_else(|e| e.into_inner()) = Some((u, i, Arc::new(v)));
+            }
+            return Ok(());
+        }
+        match write_index(t, c, msg, &uniq, v) {
+            Ok(()) => return Ok(()),
+            Err(e) if e.starts_with("OFFLINE") => return Err(e),
             Err(e) => last = Err(e),
         }
     }
@@ -344,7 +446,7 @@ fn msg_to_item(m: &Value) -> Option<Value> {
     } else if m["document"].is_object() {
         let dc = &m["document"];
         let name = dc["file_name"].as_str().unwrap_or("berkas").to_string();
-        if name == INDEX_NAME {
+        if name == INDEX_NAME || crate::indeks::is_part_file(&name) {
             return None;
         }
         let ex = name.rsplit_once('.').map(|x| x.1.to_lowercase()).unwrap_or_default();
@@ -443,7 +545,7 @@ fn do_sync(app: &AppHandle, t: &Tg) -> Result<bool, String> {
         }
     }
     let mut changed = false;
-    let v = edit_index(t, &c, |v| {
+    edit_index(t, &c, |v| {
         let mut ch = put_items(v, &new_items);
         // titipan dari HP: pesan yang dikirim bot sendiri tidak muncul di getUpdates
         let inbox = v["inbox"].as_array().cloned().unwrap_or_default();
@@ -456,7 +558,6 @@ fn do_sync(app: &AppHandle, t: &Tg) -> Result<bool, String> {
         changed = ch;
         ch
     })?;
-    let _ = v;
     if max != offset {
         cfg_set(app, |c| c["offset"] = json!(max));
     }
@@ -468,7 +569,7 @@ fn do_sync(app: &AppHandle, t: &Tg) -> Result<bool, String> {
 fn status(app: &AppHandle, t: &Tg, items: Option<usize>) -> Value {
     let c = load(app);
     let (token, chat, bot, title) = c.as_ref().map(|c| (true, c.chat, c.bot.clone(), c.title.clone())).unwrap_or((false, 0, String::new(), String::new()));
-    let count = items.or_else(|| t.cache.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|(_, v)| v["items"].as_array().map(|a| a.iter().filter(|i| i["gone"].as_bool() != Some(true) && i["hid"].as_bool() != Some(true)).count()).unwrap_or(0))).unwrap_or(0);
+    let count = items.or_else(|| t.cache.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|(_, _, v)| v["items"].as_array().map(|a| a.iter().filter(|i| i["gone"].as_bool() != Some(true) && i["hid"].as_bool() != Some(true)).count()).unwrap_or(0))).unwrap_or(0);
     json!({ "token": token, "ok": token && chat != 0, "bot": bot, "group": title, "chat": chat, "lastSync": t.last_sync.load(Ordering::SeqCst), "error": t.err.lock().unwrap_or_else(|e| e.into_inner()).clone(), "count": count })
 }
 
@@ -598,10 +699,9 @@ fn tg_inner(app: &AppHandle, t: &Tg, cmd: &str, a: &Value) -> Result<Value, Stri
             *t.cache.lock().unwrap_or_else(|e| e.into_inner()) = None;
             let c = ready(app)?;
             let g = t.write.lock().unwrap_or_else(|e| e.into_inner());
-            let (msg, mut v) = read_index(t, &c, true)?;
+            let (msg, _) = read_index(t, &c, true)?;
             if msg == 0 {
-                v["chat"] = json!(id);
-                write_index(t, &c, 0, &v)?;
+                write_index(t, &c, 0, "", empty_index(id))?;
             }
             drop(g);
             let _ = do_sync(app, t);
@@ -611,7 +711,7 @@ fn tg_inner(app: &AppHandle, t: &Tg, cmd: &str, a: &Value) -> Result<Value, Stri
             store(app).set_secret("tg_token", None);
             store(app).set("tgcfg", json!({}));
             *t.cache.lock().unwrap_or_else(|e| e.into_inner()) = None;
-            t.thumbs.lock().unwrap_or_else(|e| e.into_inner()).clear();
+            t.thumb_clear();
             Ok(json!(true))
         }
         "sync" => {
@@ -632,12 +732,18 @@ fn tg_inner(app: &AppHandle, t: &Tg, cmd: &str, a: &Value) -> Result<Value, Stri
         }
         "thumbs" => {
             let c = ready(app)?;
-            let (_, v) = read_index(t, &c, false)?;
+            let v = quick_index(t, &c)?;
             let mut out = serde_json::Map::new();
             let mut todo: Vec<(String, String)> = Vec::new();
             for id in ids_of(a).into_iter().take(40) {
                 let key = id.to_string();
-                if let Some(u) = t.thumbs.lock().unwrap_or_else(|e| e.into_inner()).get(&key) {
+                if let Some(u) = t.thumbs.0.get(&key) {
+                    out.insert(key, json!(u));
+                    continue;
+                }
+                if let Some(b) = crate::cache::disk_get(app, "galeri", &format!("{}:{key}", c.chat)) {
+                    let u = data_url(&b);
+                    t.thumbs.0.put(&key, u.clone());
                     out.insert(key, json!(u));
                     continue;
                 }
@@ -649,38 +755,40 @@ fn tg_inner(app: &AppHandle, t: &Tg, cmd: &str, a: &Value) -> Result<Value, Stri
                     }
                 }
             }
-            let res = Mutex::new(Vec::new());
-            let next = std::sync::atomic::AtomicUsize::new(0);
-            std::thread::scope(|s| {
-                for _ in 0..4 {
-                    s.spawn(|| loop {
-                        let i = next.fetch_add(1, Ordering::SeqCst);
-                        let Some((k, f)) = todo.get(i) else { break };
-                        if let Ok(b) = download(&c.token, f) {
-                            res.lock().unwrap_or_else(|e| e.into_inner()).push((k.clone(), data_url(&b)));
-                        }
-                    });
-                }
+            let got = crate::lapangan::parallel(&todo, |(k, f)| {
+                let b = download(&c.token, f).ok()?;
+                // foto asli (bukan thumbnail Telegram) diperkecil dulu supaya hemat RAM dan disk
+                let b = if b.len() > 60_000 { crate::lapangan::decode(&b).ok().and_then(|i| crate::docs::encode_jpeg(&i.thumbnail(320, 320), 74).ok()).unwrap_or(b) } else { b };
+                crate::cache::disk_put(app, "galeri", &format!("{}:{k}", c.chat), &b);
+                Some((k.clone(), data_url(&b)))
             });
-            let mut cache = t.thumbs.lock().unwrap_or_else(|e| e.into_inner());
-            if cache.len() > 600 {
-                cache.clear();
-            }
-            for (k, u) in res.into_inner().unwrap_or_else(|e| e.into_inner()) {
-                cache.insert(k.clone(), u.clone());
+            for (k, u) in got.into_iter().flatten() {
+                t.thumbs.0.put(&k, u.clone());
                 out.insert(k, json!(u));
             }
             Ok(Value::Object(out))
         }
         "view" => {
             let c = ready(app)?;
-            let (_, v) = read_index(t, &c, false)?;
+            let v = quick_index(t, &c)?;
             let id = a["id"].as_str().unwrap_or("");
             let i = find_item(&v, id).ok_or("Foto tidak ditemukan — muat ulang")?;
             if i["s"].as_u64().unwrap_or(0) > 20 * 1024 * 1024 {
                 return Err("Berkas lebih dari 20 MB — buka lewat Telegram".into());
             }
-            Ok(json!(data_url(&download(&c.token, i["f"].as_str().unwrap_or(""))?)))
+            // foto yang pernah dibuka diambil dari disk (dibatasi 2560 px, cukup untuk layar penuh)
+            let key = format!("{}:{id}", c.chat);
+            if let Some(b) = crate::cache::disk_get(app, "lihat", &key) {
+                return Ok(json!(data_url(&b)));
+            }
+            let mut b = download(&c.token, i["f"].as_str().unwrap_or(""))?;
+            if b.len() > 900_000 {
+                if let Some(j) = crate::lapangan::decode(&b).ok().and_then(|m| crate::docs::encode_jpeg(&if m.width().max(m.height()) > 2560 { m.resize(2560, 2560, image::imageops::FilterType::Triangle) } else { m }, 86).ok()) {
+                    b = j;
+                }
+            }
+            crate::cache::disk_put(app, "lihat", &key, &b);
+            Ok(json!(data_url(&b)))
         }
         "set" => {
             let c = ready(app)?;
@@ -919,7 +1027,7 @@ fn clean_folder_allow_empty(s: &str) -> Result<String, String> {
 
 // ------------------------------------------------------------------ sinkron data (tg_sync)
 
-/// Kunci enkripsi bila pengguna mengaktifkannya (kata sandi di secrets.json, garam di indeks).
+/// Kunci enkripsi bila pengguna mengaktifkannya (kata sandi di secrets.dat, garam di indeks).
 fn enc_key(app: &AppHandle, v: &Value) -> Option<crate::crypt::Key> {
     let pass = store(app).secret("tg_enc")?;
     let salt = v["sb"]["enc"]["salt"].as_str()?;
@@ -1107,7 +1215,8 @@ pub fn tg_sync(app: AppHandle, state: State<Arc<Tg>>, cmd: String, args: Value) 
             if let Ok((_, v)) = read_index(t, &c, false) {
                 let n = v["sb"]["u"].as_object().map(|o| o.len()).unwrap_or(0);
                 let bytes = serde_json::to_vec(&v).map(|b| b.len()).unwrap_or(0);
-                add("Ukuran data", bytes < 4_000_000, format!("{n} unit, {} KB di indeks{}", bytes / 1024, if bytes >= 4_000_000 { " — terlalu besar, kurangi kategori sinkron" } else { "" }));
+                let max = if v["parts"].is_object() { 40_000_000 } else { 4_000_000 }; // terpecah: yang dikirim hanya bagian yang berubah
+                add("Ukuran data", bytes < max, format!("{n} unit, {} KB di indeks{}", bytes / 1024, if bytes >= max { " — terlalu besar, kurangi kategori sinkron" } else { "" }));
                 add("Cadangan", !backups_of(&v).is_empty(), format!("{} cadangan tersimpan", backups_of(&v).len()));
             }
             Ok(json!(out))
@@ -1195,6 +1304,9 @@ pub fn tg_sync(app: AppHandle, state: State<Arc<Tg>>, cmd: String, args: Value) 
 
 /// Sinkron berkala (tiap ±90 dtk) dan cadangan otomatis tiap 6 jam, hanya bila Telegram sudah tersambung.
 pub fn autostart(app: &AppHandle, tgs: Arc<Tg>) {
+    if let Ok(d) = app.path().app_cache_dir() {
+        tgs.parts.at(d.join("indeks"));
+    }
     let app = app.clone();
     std::thread::spawn(move || {
         std::thread::sleep(Duration::from_secs(20));
@@ -1227,10 +1339,15 @@ pub fn autostart(app: &AppHandle, tgs: Arc<Tg>) {
 // ------------------------------------------------------------------ untuk Catatan Lapangan
 
 /// Salinan indeks TeCloud terbaru (hanya baca).
-pub fn lap_index(app: &AppHandle) -> Result<Value, String> {
+pub fn lap_index(app: &AppHandle) -> Result<Arc<Value>, String> {
     let t = app.state::<Arc<Tg>>();
     let c = ready(app)?;
     read_index(&t, &c, false).map(|x| x.1)
+}
+
+/// Seperti `lap_index`, tetapi memakai indeks yang sudah ada di RAM bila tersedia.
+pub fn lap_quick(app: &AppHandle) -> Result<Arc<Value>, String> {
+    quick_index(&app.state::<Arc<Tg>>(), &ready(app)?)
 }
 
 /// Unduh berkas dari grup TeCloud berdasarkan file_id.
@@ -1284,6 +1401,39 @@ mod tests {
     fn date_name() {
         assert_eq!(chrono_name(0), "19700101-000000");
         assert_eq!(chrono_name(1_700_000_000_000), "20231114-221320");
+    }
+
+    /// Dengan server Telegram tiruan (SB_TG_API): indeks besar dipecah, tulisan kecil tetap kecil,
+    /// dan dua perangkat yang menulis bersamaan tidak saling menghapus.
+    #[test]
+    fn awan_tiruan() {
+        if std::env::var("SB_TG_API").is_err() {
+            return;
+        }
+        let c = Cfg { token: "8012345678:AAHfiqksKZ8WmR2zSjiQ7_v4TMAKdiHm9T0".into(), chat: -1001234567890, bot: String::new(), bot_id: 0, title: String::new() };
+        let unit = |k: String, i: i64| json!({ "u": { k: { "at": i, "h": "x", "v": { "text": "isi" } } } });
+        let role = std::env::var("SB_PERAN").unwrap_or_default();
+        let t = Tg::default();
+        t.parts.at(std::env::temp_dir().join(format!("dc-indeks-{role}")));
+        if role == "awal" {
+            write_index(&t, &c, 0, "", empty_index(c.chat)).unwrap();
+            edit_index(&t, &c, |v| sb_merge(&mut v["sb"], &unit("a#1".into(), 1), 2)).unwrap();
+            assert!(read_index(&t, &c, true).unwrap().1["parts"].is_null(), "kecil: tetap versi 1");
+            edit_index(&t, &c, |v| {
+                v["items"] = json!((1..=6000).map(|m| json!({ "m": m, "n": format!("Foto {m}.jpg"), "f": format!("BQACAgUAAx{m:0>50}"), "dir": "Proyek" })).collect::<Vec<_>>());
+                true
+            })
+            .unwrap();
+            let v = read_index(&Tg::default(), &c, true).unwrap().1;
+            assert_eq!((v["tecloud"].as_i64(), v["items"].as_array().unwrap().len(), &v["sb"]["u"]["a#1"]["v"]["text"]), (Some(2), 6000, &json!("isi")));
+            assert!(v["lama"]["f"].is_string());
+            return;
+        }
+        for i in 0..15 {
+            edit_index(&t, &c, |v| sb_merge(&mut v["sb"], &unit(format!("pc#{i}"), i), 20)).unwrap();
+        }
+        let v = read_index(&t, &c, true).unwrap().1;
+        assert_eq!(v["items"].as_array().unwrap().len(), 6000);
     }
 
     #[test]

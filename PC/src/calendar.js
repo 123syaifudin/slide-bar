@@ -105,8 +105,8 @@ const Cal = (() => {
     return { day, month, year, text: `${day} ${HMONTHS[month - 1]} ${year} H` };
   }
 
-  const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-  const DAYS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"].map((x) => (typeof SB !== "undefined" ? SB.tr(x) : x));
+  const DAYS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"].map((x) => (typeof SB !== "undefined" ? SB.tr(x) : x));
   const WD = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
   const sameDay = (a, b) => a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

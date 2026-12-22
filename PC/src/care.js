@@ -6,7 +6,7 @@
 
 const CareTool = (() => {
   const { Store, invoke, listen, esc, $, $$, el, toast } = SB;
-  const fmt = (b) => (b >= 1e9 ? (b / 1e9).toFixed(1).replace(".", ",") + " GB" : b >= 1e6 ? Math.round(b / 1e6) + " MB" : Math.max(0, Math.round((b || 0) / 1e3)) + " KB");
+  const fmt = (b) => (b >= 1e9 ? (b / 1e9).toFixed(1).replace(".", SB.DEC) + " GB" : b >= 1e6 ? Math.round(b / 1e6) + " MB" : Math.max(0, Math.round((b || 0) / 1e3)) + " KB");
   const base = (p) => String(p).split(/[\\/]/).pop();
   const dirOf = (p) => String(p).slice(0, Math.max(String(p).lastIndexOf("\\"), String(p).lastIndexOf("/")));
   const ago = (ms) => {
@@ -92,7 +92,7 @@ const CareTool = (() => {
     if (!scan) return [];
     const out = [];
     const cacheSize = scan.caches.reduce((a, c) => a + c.size, 0);
-    if (cacheSize) out.push({ id: "cache", icon: "🧹", title: "File sementara & cache", note: "Dihapus permanen — aman, aplikasi membuatnya ulang sendiri", items: scan.caches.map((c) => ({ key: "c:" + c.path, name: c.name, sub: `${c.count.toLocaleString("id-ID")} file`, size: c.size })) });
+    if (cacheSize) out.push({ id: "cache", icon: "🧹", title: "File sementara & cache", note: "Dihapus permanen — aman, aplikasi membuatnya ulang sendiri", items: scan.caches.map((c) => ({ key: "c:" + c.path, name: c.name, sub: `${c.count.toLocaleString(SB.locale())} file`, size: c.size })) });
     if (scan.recycle && scan.recycle.size > 0) out.push({ id: "bin", icon: "🗑️", title: "Recycle Bin", note: `${scan.recycle.count} item · dikosongkan permanen`, items: [{ key: "bin", name: "Isi Recycle Bin", sub: `${scan.recycle.count} item`, size: scan.recycle.size }], single: true });
     if (scan.downloads && scan.downloads.files.length) out.push({ id: "dl", icon: "⬇️", title: "Downloads lama (> 3 bulan)", note: "Dipindah ke Recycle Bin — masih bisa dipulihkan", personal: true, items: scan.downloads.files.map((f) => ({ key: "f:" + f.path, name: base(f.path), sub: ago(f.modified), size: f.size, path: f.path })) });
     if (scan.big && scan.big.length) out.push({ id: "big", icon: "📦", title: "File besar (> 200 MB)", note: "Periksa dulu — dipindah ke Recycle Bin", personal: true, items: scan.big.map((f) => ({ key: "f:" + f.path, name: base(f.path), sub: dirOf(f.path), size: f.size, path: f.path })) });
@@ -338,7 +338,7 @@ const CareTool = (() => {
       for (const a of d.apps) {
         const r = el("div", "fl-row cr-app" + (a.system ? " sys" : ""));
         const share = d.total ? Math.round((a.mem / d.total) * 100) : 0;
-        r.innerHTML = `<span class="fl-ic" data-ic="${esc(a.exe)}">${icon(a.exe, a.system ? "🪟" : "📦")}</span><span class="fl-t"><b>${esc(a.name)}</b><small>${fmt(a.mem)} · ${share}% RAM${a.cpu >= 0.5 ? " · CPU " + a.cpu.toFixed(1).replace(".", ",") + "%" : ""}${a.count > 1 ? " · " + a.count + " proses" : ""}</small><i class="cr-mb"><i style="width:${Math.max(3, (a.mem / top) * 100)}%"></i></i></span>`;
+        r.innerHTML = `<span class="fl-ic" data-ic="${esc(a.exe)}">${icon(a.exe, a.system ? "🪟" : "📦")}</span><span class="fl-t"><b>${esc(a.name)}</b><small>${fmt(a.mem)} · ${share}% RAM${a.cpu >= 0.5 ? " · CPU " + a.cpu.toFixed(1).replace(".", SB.DEC) + "%" : ""}${a.count > 1 ? " · " + a.count + " proses" : ""}</small><i class="cr-mb"><i style="width:${Math.max(3, (a.mem / top) * 100)}%"></i></i></span>`;
         if (a.own) r.append(el("span", "cr-tag", "DeckCraft"));
         else if (a.system) r.append(el("span", "cr-tag", "Windows"));
         else {

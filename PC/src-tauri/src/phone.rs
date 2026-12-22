@@ -1,6 +1,7 @@
 //! Sambung HP: server web kecil di jaringan Wi-Fi yang sama. HP membuka tautan dari kode QR
 //! (berisi kode rahasia), lalu bisa mengirim foto/file ke laptop, berbagi teks (clipboard),
 //! dan mengunduh file yang disiapkan di laptop. Hanya aktif bila dinyalakan pengguna.
+//! Semua isi terenkripsi (lihat `hpenc.rs`); jaringan hanya melihat data acak.
 
 use std::{
     collections::HashMap,
@@ -20,6 +21,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::{
     docs::{sanitize, unique_path},
+    hpenc,
     store::Store,
 };
 
@@ -43,6 +45,7 @@ pub struct Phone {
     clip: Mutex<(u64, String, u64)>,
     /// berkas masuk per kelompok unggah (nama-nama untuk spanduk)
     batches: Mutex<HashMap<String, Vec<String>>>,
+    uploads: Mutex<HashMap<String, Upload>>,
 }
 
 fn now_ms() -> u64 {
@@ -55,35 +58,21 @@ fn rand_hex(n: usize) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
-fn pct_dec(s: &str) -> String {
-    let b = s.as_bytes();
-    let mut out = Vec::new();
-    let mut i = 0;
-    while i < b.len() {
-        if b[i] == b'%' && i + 2 < b.len() {
-            if let Ok(v) = u8::from_str_radix(&s[i + 1..i + 3], 16) {
-                out.push(v);
-                i += 3;
-                continue;
-            }
-        }
-        out.push(if b[i] == b'+' { b' ' } else { b[i] });
-        i += 1;
-    }
-    String::from_utf8_lossy(&out).into_owned()
-}
-
 fn cfg(app: &AppHandle) -> Value {
     app.try_state::<Arc<Store>>().map(|s| s.get("phone")).unwrap_or(Value::Null)
 }
 
-fn token(app: &AppHandle) -> String {
+fn new_key(app: &AppHandle) -> hpenc::Key {
+    let mut k = [0u8; 32];
+    let _ = getrandom::getrandom(&mut k);
     let st = app.state::<Arc<Store>>();
-    st.secret("phone_token").unwrap_or_else(|| {
-        let t = rand_hex(12);
-        st.set_secret("phone_token", Some(&t));
-        t
-    })
+    st.set_secret("phone_key", Some(&hpenc::key_text(&k)));
+    st.set_secret("phone_token", None); // kode lama (0.24 ke bawah) dikirim terbuka: tidak dipakai lagi
+    k
+}
+
+fn key(app: &AppHandle) -> hpenc::Key {
+    app.state::<Arc<Store>>().secret("phone_key").and_then(|s| hpenc::key_parse(&s)).unwrap_or_else(|| new_key(app))
 }
 
 fn folder(app: &AppHandle) -> PathBuf {
@@ -117,7 +106,6 @@ fn device_name(ua: &str) -> String {
 struct Req {
     method: String,
     path: String,
-    q: HashMap<String, String>,
     h: HashMap<String, String>,
     rest: Vec<u8>,
 }
@@ -136,10 +124,9 @@ fn read_req(s: &mut TcpStream) -> Option<Req> {
         match r.parse(&buf) {
             Ok(httparse::Status::Complete(len)) => {
                 let target = r.path.unwrap_or("/");
-                let (path, q) = target.split_once('?').unwrap_or((target, ""));
-                let q = q.split('&').filter_map(|kv| kv.split_once('=')).map(|(k, v)| (k.to_string(), pct_dec(v))).collect();
+                let path = target.split('?').next().unwrap_or("/");
                 let h = r.headers.iter().map(|x| (x.name.to_lowercase(), String::from_utf8_lossy(x.value).into_owned())).collect();
-                return Some(Req { method: r.method.unwrap_or("GET").into(), path: path.to_string(), q, h, rest: buf[len..].to_vec() });
+                return Some(Req { method: r.method.unwrap_or("GET").into(), path: path.to_string(), h, rest: buf[len..].to_vec() });
             }
             Ok(httparse::Status::Partial) if buf.len() < 65536 => continue,
             _ => return None,
@@ -148,9 +135,11 @@ fn read_req(s: &mut TcpStream) -> Option<Req> {
 }
 
 use std::sync::atomic::AtomicUsize;
-static UPLOADS: AtomicUsize = AtomicUsize::new(0);
 static CONNS: AtomicUsize = AtomicUsize::new(0);
-const MAX_UPLOADS: usize = 3;
+/// Berkas yang boleh diterima bersamaan, dan besar satu potongan.
+const MAX_UPLOADS: usize = 6;
+const PIECE: usize = 512 * 1024;
+const MAX_SIZE: u64 = 2 * 1024 * 1024 * 1024;
 const MAX_CONNS: usize = 24;
 
 /// Penjaga hitungan: melepas slot otomatis saat keluar dari lingkup (termasuk saat error).
@@ -216,105 +205,181 @@ fn read_body(s: &mut TcpStream, req: &Req, limit: usize) -> Option<Vec<u8>> {
 }
 
 fn handle(app: &AppHandle, ph: &Arc<Phone>, mut s: TcpStream, ip: IpAddr) {
-    let _ = s.set_read_timeout(Some(Duration::from_secs(120)));
+    let _ = s.set_read_timeout(Some(Duration::from_secs(30)));
+    let _ = s.set_write_timeout(Some(Duration::from_secs(60)));
     let Some(req) = read_req(&mut s) else { return };
-    let tok = token(app);
-    let given = req.q.get("t").cloned().unwrap_or_default();
-    // perbandingan waktu-konstan sederhana
-    let ok = given.len() == tok.len() && given.bytes().zip(tok.bytes()).fold(0u8, |a, (x, y)| a | (x ^ y)) == 0;
-    if guess_blocked(ip, !ok) {
-        return json_reply(&mut s, 429, json!({ "ok": false, "error": "Terlalu banyak percobaan, coba lagi sebentar" }));
-    }
+    // halamannya sendiri tidak memuat rahasia; kuncinya hanya ada di QR
     if req.path == "/" && req.method == "GET" {
-        if !ok {
-            return send(&mut s, 403, "text/html; charset=utf-8", "<meta name=viewport content='width=device-width'><body style='font-family:sans-serif;padding:24px'><h3>DeckCraft</h3><p>Kode tidak valid. Pindai ulang kode QR di laptop.</p>".as_bytes());
-        }
         return send(&mut s, 200, "text/html; charset=utf-8", PAGE.as_bytes());
     }
-    if !ok || !cfg(app)["enabled"].as_bool().unwrap_or(false) {
-        return json_reply(&mut s, 403, json!({ "ok": false, "error": "Kode tidak valid" }));
+    if req.path != "/x" || req.method != "POST" {
+        return json_reply(&mut s, 404, json!({ "ok": false }));
     }
-    let name = device_name(req.h.get("user-agent").map(String::as_str).unwrap_or(""));
-    ph.devices.lock().unwrap_or_else(|e| e.into_inner()).insert(ip.to_string(), (name.clone(), Instant::now()));
-    match (req.method.as_str(), req.path.as_str()) {
-        ("GET", "/api/state") => {
+    if guess_blocked(ip, false) {
+        return json_reply(&mut s, 429, json!({ "ok": false }));
+    }
+    let k = key(app);
+    let Some(body) = read_body(&mut s, &req, PIECE + 16 * 1024) else { return json_reply(&mut s, 400, json!({ "ok": false })) };
+    let msg = if cfg(app)["enabled"].as_bool().unwrap_or(false) { hpenc::open(&k, &body) } else { None };
+    let Some((nonce, v, bin)) = msg else {
+        guess_blocked(ip, true);
+        return json_reply(&mut s, 403, json!({ "ok": false }));
+    };
+    let (out, data) = match hpenc::gate(v["s"].as_str().unwrap_or(""), &nonce) {
+        hpenc::Gate::Ok => {
+            let name = device_name(req.h.get("user-agent").map(String::as_str).unwrap_or(""));
+            ph.devices.lock().unwrap_or_else(|e| e.into_inner()).insert(ip.to_string(), (name.clone(), Instant::now()));
+            run_op(app, ph, &name, &v, &bin)
+        }
+        hpenc::Gate::Session(now) => (json!({ "ok": false, "s": now }), Vec::new()),
+        hpenc::Gate::Replay => return json_reply(&mut s, 403, json!({ "ok": false })),
+    };
+    send(&mut s, 200, "application/octet-stream", &hpenc::seal(&k, &nonce, &out, &data));
+}
+
+/// Satu permintaan HP yang sudah dibuka sandinya → (jawaban, data biner).
+fn run_op(app: &AppHandle, ph: &Phone, device: &str, v: &Value, bin: &[u8]) -> (Value, Vec<u8>) {
+    let no = || (json!({ "ok": false }), Vec::new());
+    let yes = |v: Value| (v, Vec::new());
+    match v["op"].as_str().unwrap_or("") {
+        "state" => {
             let out: Vec<Value> = ph.outbox.lock().unwrap_or_else(|e| e.into_inner()).iter().map(|o| json!({ "id": o.id, "name": o.name, "size": o.size })).collect();
             let c = ph.clip.lock().unwrap_or_else(|e| e.into_inner()).clone();
-            json_reply(&mut s, 200, json!({ "ok": true, "outbox": out, "clip": { "seq": c.0, "text": c.1, "at": c.2 } }));
+            yes(json!({ "ok": true, "outbox": out, "clip": { "seq": c.0, "text": c.1, "at": c.2 }, "remote": remote_state(app) }))
         }
-        ("POST", "/api/upload") => {
-            let len: u64 = req.h.get("content-length").and_then(|v| v.parse().ok()).unwrap_or(0);
-            if len > 2 * 1024 * 1024 * 1024 {
-                return json_reply(&mut s, 413, json!({ "ok": false, "error": "Terlalu besar" }));
-            }
-            let fname = sanitize(req.q.get("name").map(String::as_str).unwrap_or("berkas"));
-            let (stem, ext) = match fname.rsplit_once('.') {
-                Some((a, b)) if !a.is_empty() && b.len() <= 8 => (a.to_string(), b.to_string()),
-                _ => (fname.clone(), "bin".to_string()),
-            };
-            let out = unique_path(&folder(app), &stem, &ext);
-            let Ok(mut f) = fs::File::create(&out) else { return json_reply(&mut s, 500, json!({ "ok": false })) };
-            let Some(_slot) = Slot::take(&UPLOADS, MAX_UPLOADS) else {
-                drop(f);
-                let _ = fs::remove_file(&out);
-                return json_reply(&mut s, 429, json!({ "ok": false, "error": "Terlalu banyak unggahan bersamaan, coba lagi sebentar" }));
-            };
-            // tulis paling banyak sepanjang Content-Length (sisa header bisa lebih panjang)
-            let first = (req.rest.len() as u64).min(len) as usize;
-            let mut got = first as u64;
-            let mut werr = f.write_all(&req.rest[..first]).is_err();
-            let mut buf = vec![0u8; 64 * 1024];
-            while !werr && got < len {
-                let want = ((len - got) as usize).min(buf.len());
-                let n = match s.read(&mut buf[..want]) {
-                    Ok(0) | Err(_) => break,
-                    Ok(n) => n,
-                };
-                if f.write_all(&buf[..n]).is_err() {
-                    werr = true;
-                    break;
-                }
-                got += n as u64;
-            }
-            drop(f);
-            if werr || got < len {
-                let _ = fs::remove_file(&out);
-                return json_reply(&mut s, 500, json!({ "ok": false, "error": "Unggahan terputus" }));
-            }
-            let batch = req.q.get("batch").cloned().unwrap_or_else(|| rand_hex(4));
-            let file_name = out.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-            ph.batches.lock().unwrap_or_else(|e| e.into_inner()).entry(batch.clone()).or_default().push(file_name);
-            if req.q.get("last").map(String::as_str) == Some("1") {
-                let names = ph.batches.lock().unwrap_or_else(|e| e.into_inner()).remove(&batch).unwrap_or_default();
-                let shown: Vec<&String> = names.iter().take(3).collect();
-                let _ = app.emit("phone-batch", json!({ "device": name, "count": names.len(), "names": shown, "folder": folder(app).to_string_lossy() }));
-            }
-            json_reply(&mut s, 200, json!({ "ok": true }));
-        }
-        ("POST", "/api/text") => {
-            let Some(body) = read_body(&mut s, &req, 1_000_000) else { return json_reply(&mut s, 400, json!({ "ok": false })) };
-            let v: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
+        // Kendali dari HP: hanya bila pengguna menyalakannya di laptop.
+        "remote" => yes(json!({ "ok": cfg(app)["remote"].as_bool() == Some(true) && remote_do(v) })),
+        "text" => {
             let text: String = v["text"].as_str().unwrap_or("").chars().take(100_000).collect();
             if text.is_empty() {
-                return json_reply(&mut s, 400, json!({ "ok": false }));
+                return no();
             }
             if cfg(app)["autoclip"].as_bool() != Some(false) {
                 let _ = arboard::Clipboard::new().and_then(|mut c| c.set_text(text.clone()));
             }
-            let _ = app.emit("phone-clip", json!({ "text": text, "device": name, "at": now_ms() }));
-            json_reply(&mut s, 200, json!({ "ok": true }));
+            let _ = app.emit("phone-clip", json!({ "text": text, "device": device, "at": now_ms() }));
+            yes(json!({ "ok": true }))
         }
-        ("GET", p) if p.starts_with("/api/file/") => {
-            let id = p.trim_start_matches("/api/file/");
-            let o = ph.outbox.lock().unwrap_or_else(|e| e.into_inner()).iter().find(|o| o.id == id).cloned();
-            let Some(o) = o else { return json_reply(&mut s, 404, json!({ "ok": false })) };
-            let Ok(mut f) = fs::File::open(&o.path) else { return json_reply(&mut s, 404, json!({ "ok": false })) };
-            let len = f.metadata().map(|m| m.len()).unwrap_or(0);
-            let ascii: String = o.name.chars().map(|c| if c.is_ascii_graphic() && c != '"' { c } else { '_' }).collect();
-            let _ = write!(s, "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: {len}\r\nContent-Disposition: attachment; filename=\"{ascii}\"\r\nConnection: close\r\n\r\n");
-            let _ = std::io::copy(&mut f, &mut s);
+        "up" => match receive(&mut ph.uploads.lock().unwrap_or_else(|e| e.into_inner()), &folder(app), v, bin) {
+            Err(e) => yes(json!({ "ok": false, "error": e })),
+            Ok((got, done)) => {
+                if let Some(path) = done {
+                    let batch = v["batch"].as_str().unwrap_or("").to_string();
+                    let file_name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+                    let mut b = ph.batches.lock().unwrap_or_else(|e| e.into_inner());
+                    b.entry(batch.clone()).or_default().push(file_name);
+                    if v["last"].as_bool() == Some(true) {
+                        let names = b.remove(&batch).unwrap_or_default();
+                        let _ = app.emit("phone-batch", json!({ "device": device, "count": names.len(), "names": names.iter().take(3).collect::<Vec<_>>(), "folder": folder(app).to_string_lossy() }));
+                    }
+                }
+                yes(json!({ "ok": true, "got": got }))
+            }
+        },
+        "file" => {
+            let o = ph.outbox.lock().unwrap_or_else(|e| e.into_inner()).iter().find(|o| Some(o.id.as_str()) == v["id"].as_str()).cloned();
+            let piece = o.and_then(|o| {
+                use std::io::Seek;
+                let mut f = fs::File::open(&o.path).ok()?;
+                f.seek(std::io::SeekFrom::Start(v["off"].as_u64().unwrap_or(0))).ok()?;
+                let mut b = Vec::new();
+                f.take(PIECE as u64).read_to_end(&mut b).ok()?;
+                Some(b)
+            });
+            piece.map(|b| (json!({ "ok": true }), b)).unwrap_or_else(no)
         }
-        _ => json_reply(&mut s, 404, json!({ "ok": false })),
+        _ => no(),
+    }
+}
+
+pub struct Upload {
+    tmp: PathBuf,
+    file: fs::File,
+    got: u64,
+    at: Instant,
+}
+
+/// Terima satu potongan berkas. Potongan yang terkirim dua kali diabaikan, jadi HP boleh mengulang
+/// dan melanjutkan setelah WiFi putus. Mengembalikan (byte diterima, berkas jadi bila lengkap).
+fn receive(ups: &mut HashMap<String, Upload>, dir: &std::path::Path, v: &Value, bin: &[u8]) -> Result<(u64, Option<PathBuf>), &'static str> {
+    ups.retain(|_, u| {
+        let fresh = u.at.elapsed() < Duration::from_secs(600);
+        if !fresh {
+            let _ = fs::remove_file(&u.tmp);
+        }
+        fresh
+    });
+    let (id, size, off) = (v["id"].as_str().unwrap_or(""), v["size"].as_u64().unwrap_or(0), v["off"].as_u64().unwrap_or(0));
+    if id.is_empty() || id.len() > 40 {
+        return Err("Permintaan tidak dikenal");
+    }
+    if size > MAX_SIZE {
+        return Err("Terlalu besar");
+    }
+    if !ups.contains_key(id) {
+        if off != 0 {
+            return Ok((0, None)); // laptop sempat dimatikan: HP mulai lagi dari awal
+        }
+        if ups.len() >= MAX_UPLOADS {
+            return Err("Terlalu banyak unggahan bersamaan, coba lagi sebentar");
+        }
+        let tmp = dir.join(format!("dari-hp-{}.part", rand_hex(6)));
+        let file = fs::File::create(&tmp).map_err(|_| "Folder tujuan tidak bisa ditulis")?;
+        ups.insert(id.into(), Upload { tmp, file, got: 0, at: Instant::now() });
+    }
+    let Some(u) = ups.get_mut(id) else { return Err("Permintaan tidak dikenal") };
+    u.at = Instant::now();
+    if off == u.got {
+        if u.got + bin.len() as u64 > size {
+            return Err("Ukuran tidak cocok");
+        }
+        if u.file.write_all(bin).is_err() {
+            if let Some(u) = ups.remove(id) {
+                drop(u.file);
+                let _ = fs::remove_file(u.tmp);
+            }
+            return Err("Penyimpanan laptop penuh");
+        }
+        u.got += bin.len() as u64;
+    }
+    if u.got < size {
+        return Ok((u.got, None));
+    }
+    let Some(u) = ups.remove(id) else { return Err("Permintaan tidak dikenal") };
+    drop(u.file);
+    let fname = sanitize(v["name"].as_str().unwrap_or("berkas"));
+    let (stem, ext) = match fname.rsplit_once('.') {
+        Some((a, b)) if !a.is_empty() && b.len() <= 8 => (a.to_string(), b.to_string()),
+        _ => (fname.clone(), "bin".to_string()),
+    };
+    let out = unique_path(dir, &stem, &ext);
+    fs::rename(&u.tmp, &out).map_err(|_| "Folder tujuan tidak bisa ditulis")?;
+    Ok((size, Some(out)))
+}
+
+/// Baterai laptop selalu ditampilkan; musik dan volume hanya bila remote dinyalakan.
+fn remote_state(app: &AppHandle) -> Value {
+    let on = cfg(app)["remote"].as_bool() == Some(true);
+    json!({
+        "on": on,
+        "battery": crate::battery_status(),
+        "media": if on { crate::media_info(false).map(|m| json!({ "title": m.title, "artist": m.artist, "playing": m.playing })) } else { None },
+        "volume": if on { crate::volume_get().map(|v| json!({ "level": v.level, "muted": v.muted })) } else { None },
+    })
+}
+
+/// Hanya tombol media, volume, dan empat tombol presentasi; tidak ada perintah lain yang diterima.
+fn remote_do(v: &Value) -> bool {
+    if let Some(m) = v["media"].as_str().filter(|m| matches!(*m, "prev" | "next" | "toggle")) {
+        return crate::media_control(m.to_string());
+    }
+    if let Some(l) = v["volume"].as_f64() {
+        return crate::volume_set(Some(l.clamp(0.0, 1.0) as f32), None);
+    }
+    match v["key"].as_str() {
+        #[cfg(windows)]
+        Some(k) => crate::win::press_key(k),
+        _ => false,
     }
 }
 
@@ -331,11 +396,10 @@ fn serve(app: AppHandle, ph: Arc<Phone>) {
         ph.running.store(false, Ordering::SeqCst);
         return;
     };
-    let _ = l.set_nonblocking(true);
     while ph.running.load(Ordering::SeqCst) {
         match l.accept() {
+            Ok(_) if !ph.running.load(Ordering::SeqCst) => break,
             Ok((s, addr)) => {
-                let _ = s.set_nonblocking(false);
                 // batasi koneksi aktif; yang berlebih ditutup agar thread tidak menumpuk
                 let Some(slot) = Slot::take(&CONNS, MAX_CONNS) else { continue };
                 let (app, ph) = (app.clone(), ph.clone());
@@ -349,20 +413,25 @@ fn serve(app: AppHandle, ph: Arc<Phone>) {
     }
 }
 
-pub fn start(app: AppHandle) {
-    std::thread::spawn(move || loop {
-        std::thread::sleep(Duration::from_millis(1000));
-        let ph = app.state::<Arc<Phone>>().inner().clone();
-        let want = cfg(&app)["enabled"].as_bool().unwrap_or(false);
-        let on = ph.running.load(Ordering::SeqCst);
-        if want && !on {
-            ph.running.store(true, Ordering::SeqCst);
-            let (a, p) = (app.clone(), ph.clone());
-            std::thread::spawn(move || serve(a, p));
-        } else if !want && on {
-            ph.running.store(false, Ordering::SeqCst);
-        }
-    });
+/// Nyalakan/matikan server sesuai pengaturan (dipanggil tiap ada perubahan data).
+pub fn tick(app: &AppHandle) {
+    let ph = app.state::<Arc<Phone>>().inner().clone();
+    let want = app.state::<Arc<Store>>().with("phone", |c| c["enabled"].as_bool().unwrap_or(false));
+    let on = ph.running.load(Ordering::SeqCst);
+    if want && !on {
+        ph.running.store(true, Ordering::SeqCst);
+        let (a, p) = (app.clone(), ph.clone());
+        std::thread::spawn(move || serve(a, p));
+    } else if !want && on {
+        stop(&ph);
+    }
+}
+
+/// Hentikan server: tandai berhenti, lalu "ketuk" pintunya supaya `accept` yang sedang tidur bangun.
+fn stop(ph: &Phone) {
+    ph.running.store(false, Ordering::SeqCst);
+    let port = *ph.port.lock().unwrap_or_else(|e| e.into_inner());
+    let _ = std::net::TcpStream::connect_timeout(&std::net::SocketAddr::from(([127, 0, 0, 1], port)), Duration::from_millis(300));
 }
 
 fn info(app: &AppHandle, ph: &Phone) -> Value {
@@ -371,7 +440,7 @@ fn info(app: &AppHandle, ph: &Phone) -> Value {
     let port = *ph.port.lock().unwrap_or_else(|e| e.into_inner());
     let ip = local_ip().map(|i| i.to_string());
     let url = match (&ip, on && listening) {
-        (Some(ip), true) => Some(format!("http://{ip}:{port}/?t={}", token(app))),
+        (Some(ip), true) => Some(format!("http://{ip}:{port}/#{}", hpenc::key_text(&key(app)))),
         _ => None,
     };
     let devices: Vec<Value> = {
@@ -402,15 +471,15 @@ pub fn phone_config(app: AppHandle, ph: State<Arc<Phone>>) -> Value {
         let (a, p) = (app.clone(), ph.inner().clone());
         std::thread::spawn(move || serve(a, p));
         std::thread::sleep(Duration::from_millis(250));
-    } else if !want {
-        ph.running.store(false, Ordering::SeqCst);
+    } else if !want && ph.running.load(Ordering::SeqCst) {
+        stop(&ph);
     }
     info(&app, &ph)
 }
 
 #[tauri::command]
 pub fn phone_reset(app: AppHandle, ph: State<Arc<Phone>>) -> Value {
-    app.state::<Arc<Store>>().set_secret("phone_token", Some(&rand_hex(12)));
+    new_key(&app);
     ph.devices.lock().unwrap_or_else(|e| e.into_inner()).clear();
     info(&app, &ph)
 }
@@ -457,41 +526,29 @@ pub fn phone_clip(ph: State<Arc<Phone>>, text: String) -> u64 {
 }
 
 /// Halaman web untuk HP (satu berkas, tanpa pustaka luar).
-const PAGE: &str = r##"<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>DeckCraft</title>
-<style>
-:root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--tx:#1c1c1e;--mu:#8e8e93;--ac:#0a84ff;--ln:#e5e5ea}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--tx:#f2f2f7;--ln:#2c2c2e}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,Segoe UI,Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
-h1{font-size:22px;margin:6px 0 2px}p.s{color:var(--mu);margin:0 0 16px;font-size:14px}
-.c{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px}.c h2{font-size:15px;margin:0 0 10px}
-button,label.b{display:block;width:100%;border:0;border-radius:12px;background:var(--ac);color:#fff;font:600 16px inherit;padding:13px;text-align:center;margin-top:8px}
-button.g{background:transparent;color:var(--ac);border:1px solid var(--ln)}textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--ln);background:transparent;color:var(--tx);padding:10px;font:16px inherit}
-input[type=file]{display:none}.f{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--ln);font-size:14px;word-break:break-all}.f a{color:var(--ac);text-decoration:none;font-weight:600;white-space:nowrap}
-#st{font-size:13px;color:var(--mu);margin-top:8px;min-height:18px}
-</style></head><body>
-<h1>DeckCraft</h1><p class="s" id="dev">Tersambung ke laptop</p>
-<div class="c"><h2>Kirim foto &amp; file ke laptop</h2>
-<label class="b" for="pf">Pilih foto / file</label><input id="pf" type="file" multiple>
-<label class="b" for="cf" style="background:#34c759">Foto dokumen (kamera)</label><input id="cf" type="file" accept="image/*" capture="environment" multiple>
-<div id="st"></div></div>
-<div class="c"><h2>Teks bersama</h2><textarea id="tx" placeholder="Ketik atau tempel teks di sini"></textarea>
-<button id="sd">Kirim ke laptop</button><button class="g" id="gt">Ambil teks dari laptop</button><div id="cl" style="margin-top:8px;white-space:pre-wrap;font-size:14px"></div></div>
-<div class="c"><h2>File dari laptop</h2><div id="ob" style="font-size:14px;color:var(--mu)">Belum ada file.</div></div>
-<script>
-const T=new URLSearchParams(location.search).get('t')||'';const $=s=>document.getElementById(s);const q=(p,x)=>p+(p.includes('?')?'&':'?')+'t='+encodeURIComponent(T)+(x||'');
-async function up(files){if(!files.length)return;const b=Math.random().toString(36).slice(2);let ok=0;for(let i=0;i<files.length;i++){const f=files[i];$('st').textContent='Mengirim '+(i+1)+'/'+files.length+': '+f.name;try{const r=await fetch(q('/api/upload','&name='+encodeURIComponent(f.name)+'&batch='+b+'&last='+(i==files.length-1?1:0)),{method:'POST',body:f});if((await r.json()).ok)ok++}catch(e){}}
-$('st').textContent=ok+' dari '+files.length+' file terkirim'+(ok==files.length?' ✓':'')}
-$('pf').onchange=e=>up([...e.target.files]);$('cf').onchange=e=>up([...e.target.files]);
-$('sd').onclick=async()=>{const t=$('tx').value.trim();if(!t)return;const r=await fetch(q('/api/text'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});$('st').textContent=(await r.json()).ok?'Teks terkirim ✓':'Gagal mengirim';if(r.ok)$('tx').value=''};
-let last='';async function poll(){try{const r=await (await fetch(q('/api/state'))).json();if(!r.ok)return;last=r.clip.text||'';
-$('ob').innerHTML=r.outbox.length?r.outbox.map(o=>'<div class="f"><span>'+o.name.replace(/[<>&]/g,'')+'</span><a href="'+q('/api/file/'+o.id)+'" download>Unduh</a></div>').join(''):'Belum ada file.'}catch(e){}}
-$('gt').onclick=()=>{$('cl').textContent=last||'(kosong)';if(last&&navigator.clipboard)navigator.clipboard.writeText(last).catch(()=>{})};
-poll();setInterval(poll,4000);
-</script></body></html>"##;
+const PAGE: &str = include_str!("hp.html");
 
 #[cfg(test)]
 mod slot_tests {
     use super::*;
+
+    #[test]
+    fn unggah_bertahap_dan_dilanjutkan() {
+        let d = std::env::temp_dir().join("dc-hp-up");
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        let mut u = HashMap::new();
+        let m = |off: u64| json!({ "id": "a", "name": "../foto 1.jpg", "size": 5, "off": off });
+        assert_eq!(receive(&mut u, &d, &m(3), b"de").unwrap(), (0, None), "belum dikenal: mulai dari awal");
+        assert_eq!(receive(&mut u, &d, &m(0), b"abc").unwrap(), (3, None));
+        assert_eq!(receive(&mut u, &d, &m(0), b"abc").unwrap(), (3, None), "potongan ulang tidak ditulis dua kali");
+        assert!(receive(&mut u, &d, &m(3), b"terlalu panjang").is_err());
+        let (n, p) = receive(&mut u, &d, &m(3), b"de").unwrap();
+        let p = p.unwrap();
+        assert_eq!((n, fs::read(&p).unwrap().as_slice(), p.parent()), (5, b"abcde".as_slice(), Some(d.as_path())));
+        assert_eq!(fs::read_dir(&d).unwrap().count(), 1, "tidak ada sisa .part");
+        assert!(receive(&mut u, &d, &json!({ "id": "k", "name": "kosong.txt", "size": 0, "off": 0 }), b"").unwrap().1.is_some());
+    }
 
     #[test]
     fn slot_dilepas_dan_dibatasi() {

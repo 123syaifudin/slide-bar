@@ -17,14 +17,14 @@ const PhoneTool = (() => {
   const thumbs = new Map();
 
   const IMG = /\.(jpe?g|png|webp|bmp|gif|tiff?|heic)$/i;
-  const fmtBytes = (b) => (b >= 1e9 ? (b / 1e9).toFixed(1).replace(".", ",") + " GB" : b >= 1e6 ? (b / 1e6).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round((b || 0) / 1e3)) + " KB");
+  const fmtBytes = (b) => (b >= 1e9 ? (b / 1e9).toFixed(1).replace(".", SB.DEC) + " GB" : b >= 1e6 ? (b / 1e6).toFixed(1).replace(".", SB.DEC) + " MB" : Math.max(1, Math.round((b || 0) / 1e3)) + " KB");
   const ago = (ms) => {
     const s = Math.round((Date.now() - ms) / 1000);
     if (s < 60) return "baru saja";
     if (s < 3600) return Math.round(s / 60) + " menit lalu";
     const d = new Date(ms);
     const today = new Date().toDateString() === d.toDateString();
-    return (today ? "" : d.toLocaleDateString("id-ID", { day: "numeric", month: "short" }) + " ") + d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }).replace(":", ".");
+    return (today ? "" : d.toLocaleDateString(SB.locale(), { day: "numeric", month: "short" }) + " ") + d.toLocaleTimeString(SB.locale(), { hour: "2-digit", minute: "2-digit" });
   };
   const ext = (n) => (n.includes(".") ? n.split(".").pop().slice(0, 4).toUpperCase() : "FILE");
   const cfg = () => Store.get("phone", {}) || {};
@@ -122,7 +122,7 @@ const PhoneTool = (() => {
       body.innerHTML = `<div class="hp-hero">
           <div class="hp-art"><span class="hp-phone"><i></i></span><span class="hp-waves"><i></i><i></i><i></i></span><span class="hp-lap"></span></div>
           <b>Kirim foto & file antara HP dan laptop</b>
-          <p>Pindai kode QR dengan kamera HP, lalu semuanya berjalan di browser HP — <b>tanpa memasang aplikasi</b>, tanpa kabel, tanpa internet, tanpa batas ukuran.</p>
+          <p>Pindai kode QR dengan kamera HP, lalu semuanya berjalan di browser HP — <b>tanpa memasang aplikasi</b>, tanpa kabel, tanpa internet, sampai 2 GB per file.</p>
         </div>
         <div class="hp-feats">
           <span><i>📷</i>Foto & video dari HP langsung masuk laptop, kualitas asli</span>
@@ -146,7 +146,7 @@ const PhoneTool = (() => {
         render();
       });
       body.append(go);
-      body.append(el("p", "ln-note", "🔒 Hanya HP yang memindai kode QR ini yang bisa tersambung. Bila Windows menanyakan izin jaringan, pilih <b>Izinkan</b>."));
+      body.append(el("p", "ln-note", "🔒 Hanya HP yang memindai kode QR ini yang bisa tersambung, dan semua kiriman terenkripsi. Bila Windows menanyakan izin jaringan, pilih <b>Izinkan</b>."));
       return;
     }
 
@@ -176,7 +176,7 @@ const PhoneTool = (() => {
       cv.dataset.drawn = "1";
     }
     const urlRow = el("div", "hp-url");
-    urlRow.innerHTML = `<code title="Bisa juga diketik di browser HP">${esc(url ? url.replace(/\?t=.*/, "") : "Tidak ada jaringan")}</code>`;
+    urlRow.innerHTML = `<code>${esc(url ? url.replace(/#.*/, "") : "Tidak ada jaringan")}</code>`;
     const copyB = el("button", "pill-btn", "Salin tautan");
     copyB.title = "Kirim tautan ini ke HP (mis. lewat WhatsApp ke diri sendiri)";
     copyB.addEventListener("click", () => url && invoke("copy_text", { text: url }).then(() => toast("Tautan disalin — kode rahasia ikut di dalamnya")));
@@ -200,7 +200,7 @@ const PhoneTool = (() => {
         const r = el("div", "fl-row");
         r.append(iconFor(x.name));
         const pct = x.total ? Math.round((100 * x.done) / x.total) : 0;
-        r.append(el("span", "fl-t", `<b>${esc(x.name)}</b><small>Menerima dari ${esc(x.device)} · ${fmtBytes(x.done)} / ${fmtBytes(x.total)}</small><span class="hp-bar"><i style="width:${pct}%"></i></span>`));
+        r.append(el("span", "fl-t", `<b data-raw>${esc(x.name)}</b><small>Menerima dari ${esc(x.device)} · ${fmtBytes(x.done)} / ${fmtBytes(x.total)}</small><span class="hp-bar"><i style="width:${pct}%"></i></span>`));
         box.append(r);
       }
       body.append(el("div", "sub-head", "<span>Sedang diterima</span>"), box);
@@ -221,7 +221,7 @@ const PhoneTool = (() => {
     for (const f of out) {
       const r = el("div", "fl-row");
       r.append(iconFor(f.name, f.path));
-      r.append(el("span", "fl-t", `<b>${esc(f.name)}</b><small>${fmtBytes(f.size)} · siap diunduh di HP</small>`));
+      r.append(el("span", "fl-t", `<b data-raw>${esc(f.name)}</b><small>${fmtBytes(f.size)} · siap diunduh di HP</small>`));
       const rm = el("button", "ib", '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>');
       rm.title = "Batalkan";
       rm.addEventListener("click", async () => {
@@ -311,7 +311,7 @@ const PhoneTool = (() => {
         r.append(ck);
       }
       r.append(iconFor(f.name, f.path));
-      r.append(el("span", "fl-t", `<b>${esc(f.name)}</b><small>${fmtBytes(f.size)} · ${esc(f.device || "HP")} · ${ago(f.at)}</small>`));
+      r.append(el("span", "fl-t", `<b data-raw>${esc(f.name)}</b><small>${fmtBytes(f.size)} · ${esc(f.device || "HP")} · ${ago(f.at)}</small>`));
       const a = el("span", "fl-a");
       const open = el("button", "ib", '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>');
       open.title = "Buka";
@@ -342,6 +342,14 @@ const PhoneTool = (() => {
     });
     fr.append(chg);
     opts.append(fr);
+    const rm = el("label", "opt");
+    rm.innerHTML = `<span class="opt-l">Remote dari HP<small>HP yang tersambung bisa mengatur musik, volume, dan slide presentasi</small></span>`;
+    const rs = el("input", "switch sm");
+    rs.type = "checkbox";
+    rs.checked = !!cfg().remote;
+    rs.addEventListener("change", () => setCfg({ remote: rs.checked }));
+    rm.append(rs);
+    opts.append(rm);
     const off = el("div", "opt");
     off.innerHTML = `<span class="opt-l">Matikan Sambung HP<small>HP tidak bisa tersambung sampai dinyalakan lagi</small></span>`;
     const offB = el("button", "pill-btn", "Matikan");
@@ -371,7 +379,7 @@ const PhoneTool = (() => {
     if (!paths.length) return;
     toast("Membuat PDF…");
     try {
-      const r = await invoke("images_to_pdf", { paths, opts: { paper: "A4", orientation: "auto", margin_mm: 8, name: "Scan dari HP " + new Date().toLocaleDateString("id-ID").replace(/\//g, "-") } });
+      const r = await invoke("images_to_pdf", { paths, opts: { paper: "A4", orientation: "auto", margin_mm: 8, name: "Scan dari HP " + new Date().toLocaleDateString(SB.locale()).replace(/\//g, "-") } });
       picked.clear();
       render();
       const f = r && r.files && r.files[0];

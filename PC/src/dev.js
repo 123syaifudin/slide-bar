@@ -35,8 +35,8 @@ const DevTool = (() => {
   let busy = false;
   let showAll = false;
 
-  const rp = (n) => "Rp" + Math.round(Number(n) || 0).toLocaleString("id-ID");
-  const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  const rp = (n) => "Rp" + Math.round(Number(n) || 0).toLocaleString(SB.locale());
+  const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"].map((x) => (typeof SB !== "undefined" ? SB.tr(x) : x));
   function tgl(s) {
     const d = new Date(s);
     if (!s || isNaN(d)) return "";
@@ -129,7 +129,7 @@ const DevTool = (() => {
 
     /* Ringkasan */
     body.append(
-      el("div", "dv-stats", `<div><b>${rp(d.total)}</b><span>terkumpul</span></div><div><b>${(Number(d.donatur) || 0).toLocaleString("id-ID")}</b><span>donatur</span></div>`)
+      el("div", "dv-stats", `<div><b>${rp(d.total)}</b><span>terkumpul</span></div><div><b>${(Number(d.donatur) || 0).toLocaleString(SB.locale())}</b><span>donatur</span></div>`)
     );
 
     /* Top donatur */

@@ -65,6 +65,10 @@ const Calc = (() => {
       // 1.250.000,5 (Indonesia) atau 1,250,000.5 (Inggris): yang terakhir muncul = desimal
       return s.lastIndexOf(",") > s.lastIndexOf(".") ? Number(s.replace(/\./g, "").replace(",", ".")) : Number(s.replace(/,/g, ""));
     }
+    if (typeof SB !== "undefined" && SB.DEC === ".") {
+      // antarmuka Inggris: 1,250 = seribu dua ratus lima puluh, 1.250 = satu seperempat
+      return Number(/^\d{1,3}(,\d{3})+$/.test(s) ? s.replace(/,/g, "") : s.replace(",", "."));
+    }
     if (s.includes(",")) {
       if (/^\d{1,3}(,\d{3}){2,}$/.test(s)) return Number(s.replace(/,/g, ""));
       return Number(s.replace(",", "."));
@@ -189,11 +193,11 @@ const Calc = (() => {
   }
   function fmt(v, maxFrac = 8) {
     v = clean(v);
-    if (Math.abs(v) >= 1e15 || (Math.abs(v) < 1e-6 && v !== 0)) return v.toExponential(4).replace(".", ",");
-    return v.toLocaleString("id-ID", { maximumFractionDigits: maxFrac });
+    if (Math.abs(v) >= 1e15 || (Math.abs(v) < 1e-6 && v !== 0)) return v.toExponential(4).replace(".", SB.DEC);
+    return v.toLocaleString(SB.locale(), { maximumFractionDigits: maxFrac });
   }
   function rupiah(v) {
-    return "Rp " + Math.round(clean(v)).toLocaleString("id-ID");
+    return "Rp " + Math.round(clean(v)).toLocaleString(SB.locale());
   }
 
   /* ---------- Masukan utama ---------- */

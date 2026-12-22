@@ -564,3 +564,6 @@ body.lan-full .ln-compose { max-width: 1100px; margin-inline: auto; width: 100%;
 .ln-members .chk .mrole { margin-left: auto; font-size: 11px; padding: 2px 4px; border-radius: 6px; border: 1px solid rgba(128,128,128,.3); background: transparent; color: inherit; }
 
 svg.ti { display: inline-block; vertical-align: -0.2em; flex: none; }
+
+/* Mode hemat: tanpa animasi dan bayangan yang memakai GPU */
+body.eco *, body.eco *::before, body.eco *::after { animation: none !important; transition: none !important; backdrop-filter: none !important; }

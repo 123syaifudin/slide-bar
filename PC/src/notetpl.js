@@ -8,7 +8,7 @@ const NOTE_TEMPLATES = [
   { n: "Daftar belanja material", t: "BELANJA MATERIAL — {tanggal}\n- Semen: \n- Pasir: \n- Besi: \n- Cat: \n\nToko / harga:\n" },
   { n: "Ide / rencana", t: "IDE — {tanggal}\nMasalah:\n\nIde:\n\nLangkah pertama:\n" },
 ];
-const fillTpl = (t) => t.replace(/\{tanggal\}/g, new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
+const fillTpl = (t) => t.replace(/\{tanggal\}/g, new Date().toLocaleDateString(SB.locale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" }));
 
 /* Tombol template di widget Catatan (bar) */
 (() => {

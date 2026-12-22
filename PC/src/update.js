@@ -20,9 +20,9 @@ const UpdateTool = (() => {
   const info = () => Store.get("updateInfo", null);
   const fmtDate = (iso) => {
     const d = new Date(iso);
-    return isNaN(d) ? "" : d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+    return isNaN(d) ? "" : d.toLocaleDateString(SB.locale(), { day: "numeric", month: "long", year: "numeric" });
   };
-  const fmtMb = (b) => (b / 1e6).toFixed(1).replace(".", ",") + " MB";
+  const fmtMb = (b) => (b / 1e6).toFixed(1).replace(".", SB.DEC) + " MB";
   const ago = (ms) => {
     const m = Math.round((Date.now() - ms) / 6e4);
     return m < 1 ? "baru saja" : m < 60 ? m + " menit lalu" : Math.round(m / 60) + " jam lalu";

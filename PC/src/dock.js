@@ -250,7 +250,7 @@ function renderWidgets() {
     const d = new Date();
     const w = el("div", "wid clock");
     w.dataset.key = "clock";
-    w.innerHTML = `<b>${String(d.getHours()).padStart(2, "0")}.${String(d.getMinutes()).padStart(2, "0")}</b><small>${new Intl.DateTimeFormat("id-ID", { weekday: "short", day: "numeric", month: "short" }).format(d)}</small>`;
+    w.innerHTML = `<b>${String(d.getHours()).padStart(2, "0")}${SB.DEC === "." ? ":" : "."}${String(d.getMinutes()).padStart(2, "0")}</b><small>${new Intl.DateTimeFormat(SB.locale(), { weekday: "short", day: "numeric", month: "short" }).format(d)}</small>`;
     box.append(w);
   }
   markSeps();
@@ -533,7 +533,7 @@ async function openStack(s, anchor) {
     const it = el("button", "st-it");
     it.style.setProperty("--i", i);
     it.title = f.name;
-    it.innerHTML = `<div class="st-ic">${f.dir ? '<span class="ph">📁</span>' : '<span class="ph">📄</span>'}</div><span>${esc(f.name)}</span>`;
+    it.innerHTML = `<div class="st-ic">${f.dir ? '<span class="ph">📁</span>' : '<span class="ph">📄</span>'}</div><span data-raw>${esc(f.name)}</span>`;
     const ic = it.querySelector(".st-ic");
     const set = (url) => url && (ic.innerHTML = `<img src="${url}" alt="" />`);
     if (IMG_EXT.test(f.name)) invoke("file_thumb", { path: f.path, size: 96 }).then(set).catch(() => {});

@@ -222,7 +222,7 @@ const SyncLogic = (() => {
     if (!l || !r || l.d || r.d || l.v === r.v) return null;
     if (!(l.at > lastSync && r.at > lastSync && l.at !== 1)) return null;
     const [newer, older] = l.at >= r.at ? [l, r] : [r, l];
-    const when = new Date(older.at).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    const when = new Date(older.at).toLocaleString(SB.locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     const v = `${newer.v}\n\n— Salinan dari perangkat lain (${when}) —\n${older.v}`;
     return { at: now, h: hash(v), v };
   }

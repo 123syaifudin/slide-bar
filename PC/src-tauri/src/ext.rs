@@ -36,7 +36,15 @@ const SIG_PREFIX: &str = "slidebar-katalog|";
 #[derive(Default)]
 pub struct Ext {
     cache: Mutex<Option<(Instant, Value)>>,
-    shots: Mutex<std::collections::HashMap<String, String>>,
+    shots: Shots,
+}
+
+/// Tangkapan layar Shop di RAM paling banyak 8 MB.
+struct Shots(crate::cache::Lru);
+impl Default for Shots {
+    fn default() -> Self {
+        Shots(crate::cache::Lru::new(8 << 20))
+    }
 }
 
 /// Alamat katalog (bisa diganti untuk uji coba lewat SB_EXT_CATALOG: folder lokal atau URL).
@@ -166,12 +174,24 @@ fn install_tool(app: &AppHandle, t: &Value) -> Result<Value, String> {
     }
     let dir = ext_dir(app, &id)?;
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    // simpan versi yang sedang dipakai supaya bisa dikembalikan ("Kembali ke versi sebelumnya")
+    let old = installed(app)[&id].clone();
+    let has_old = old["version"].is_string() && old["sha256"] != t["sha256"] && fs::copy(dir.join("index.html"), dir.join("sebelumnya.html")).is_ok();
     let tmp = dir.join("index.html.tmp");
     fs::write(&tmp, &bytes).map_err(|e| e.to_string())?;
     fs::rename(&tmp, dir.join("index.html")).map_err(|e| e.to_string())?;
     let mut meta = json!({});
-    for k in ["id", "name", "short", "desc", "version", "author", "g", "svg", "notes", "sha256", "min_app", "wide", "perms", "subtitle", "kategori"] {
+    for k in ["id", "name", "short", "desc", "version", "author", "g", "svg", "notes", "sha256", "min_app", "wide", "perms", "subtitle", "kategori", "net"] {
         meta[k] = t[k].clone();
+    }
+    if has_old {
+        let mut p = old.clone();
+        if let Some(o) = p.as_object_mut() {
+            o.remove("prev");
+        }
+        meta["prev"] = p;
+    } else if old["sha256"] == t["sha256"] && old["prev"].is_object() {
+        meta["prev"] = old["prev"].clone();
     }
     meta["installed_at"] = json!(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0));
     let st = app.state::<Arc<Store>>();
@@ -198,6 +218,9 @@ fn auto_update(app: &AppHandle) {
         let Some(cur) = map.get(id) else { continue };
         if cur["dev"].as_bool() == Some(true) {
             continue; // alat uji coba tidak pernah ditimpa katalog
+        }
+        if cur["skip"].is_string() && cur["skip"] == t["version"] {
+            continue; // pengguna baru saja kembali dari versi ini; tunggu versi berikutnya
         }
         let (newv, oldv) = (t["version"].as_str().unwrap_or(""), cur["version"].as_str().unwrap_or("0.0.0"));
         if crate::update::is_newer(newv, oldv) && compatible(app, t) {
@@ -272,12 +295,80 @@ pub fn ext_remove(app: AppHandle, id: String, wipe: Option<bool>) -> Result<(), 
     Ok(())
 }
 
+/// Kembalikan alat ke versi sebelum pembaruan terakhir. Versi yang ditinggalkan tidak dipasang
+/// lagi secara otomatis sampai ada versi yang lebih baru.
+#[tauri::command(async)]
+pub fn ext_rollback(app: AppHandle, id: String) -> Result<Value, String> {
+    let cur = installed(&app)[&id].clone();
+    let mut prev = cur["prev"].clone();
+    let dir = ext_dir(&app, &id)?;
+    let file = dir.join("sebelumnya.html");
+    let bytes = fs::read(&file).map_err(|_| "Versi sebelumnya tidak tersimpan".to_string())?;
+    if !prev.is_object() || Some(sha256_hex(&bytes).as_str()) != prev["sha256"].as_str() {
+        return Err("Versi sebelumnya tidak tersimpan".into());
+    }
+    fs::rename(&file, dir.join("index.html")).map_err(|e| e.to_string())?;
+    prev["skip"] = cur["version"].clone();
+    let v = app.state::<Arc<Store>>().update("exts", |v| v[&id] = prev.clone());
+    store::emit_changed(&app, "exts", v, "rust");
+    Ok(prev)
+}
+
+const SAVE_MAX: usize = 64 << 20;
+
+/// Simpan berkas buatan alat (data URL) ke Dokumen › Slide Bar › <nama alat>. Mengembalikan path.
+#[tauri::command(async)]
+pub fn ext_save(app: AppHandle, id: String, name: String, data_url: String) -> Result<String, String> {
+    let meta = installed(&app)[&id].clone();
+    let tool = meta["name"].as_str().ok_or("Alat belum terpasang")?.to_string();
+    if data_url.len() > SAVE_MAX * 4 / 3 + 200 {
+        return Err("Berkas lebih dari 64 MB".into());
+    }
+    let bytes = crate::docs::decode_data_url(&data_url)?;
+    let (stem, ext) = save_name(&name)?;
+    let dir = app.path().document_dir().map_err(|e| e.to_string())?.join("Slide Bar").join(sanitize(&tool));
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let out = unique_path(&dir, &stem, &ext);
+    fs::write(&out, bytes).map_err(|e| format!("Gagal menyimpan: {e}"))?;
+    Ok(out.to_string_lossy().to_string())
+}
+
+/// Hanya jenis berkas yang tidak bisa menjalankan apa pun saat diklik dua kali.
+pub fn save_name(name: &str) -> Result<(String, String), String> {
+    const OK: &[&str] = &["png", "jpg", "jpeg", "webp", "gif", "svg", "pdf", "txt", "csv", "json", "md", "kml", "kmz", "gpx", "geojson", "dxf", "ics", "xlsx", "docx", "pptx", "zip", "webm", "mp4", "mp3", "wav"];
+    let (stem, ext) = name.trim().rsplit_once('.').ok_or("Nama berkas harus berakhiran, mis. laporan.csv")?;
+    let ext = ext.to_lowercase();
+    if !OK.contains(&ext.as_str()) {
+        return Err(format!("Jenis berkas .{ext} tidak boleh disimpan alat"));
+    }
+    Ok((sanitize(&stem.chars().take(100).collect::<String>()), ext))
+}
+
+/// Pengguna memilih satu berkas lewat dialog Windows; isinya diberikan ke alat (maks. 64 MB).
+/// `accept` = daftar akhiran, mis. ".json,.csv".
+#[tauri::command]
+pub async fn ext_pick(app: AppHandle, accept: String) -> Result<Option<Value>, String> {
+    use tauri_plugin_dialog::DialogExt;
+    let exts: Vec<String> = accept.split(',').filter_map(|x| x.trim().strip_prefix('.')).filter(|x| !x.is_empty() && x.len() <= 8 && x.chars().all(|c| c.is_ascii_alphanumeric())).map(|x| x.to_lowercase()).collect();
+    let mut d = app.dialog().file();
+    if !exts.is_empty() {
+        d = d.add_filter("File", &exts.iter().map(String::as_str).collect::<Vec<_>>());
+    }
+    let Some(p) = d.blocking_pick_file().and_then(|f| f.into_path().ok()) else { return Ok(None) };
+    if fs::metadata(&p).map(|m| m.len() as usize > SAVE_MAX).unwrap_or(true) {
+        return Err("Berkas lebih dari 64 MB".into());
+    }
+    let b = fs::read(&p).map_err(|_| "Tidak bisa dibaca".to_string())?;
+    let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    Ok(Some(json!({ "name": name, "size": b.len(), "b64": base64::engine::general_purpose::STANDARD.encode(b) })))
+}
+
 /// Tangkapan layar alat untuk halaman detail Shop (dicek sidik jarinya, disimpan di memori).
 #[tauri::command(async)]
 pub fn ext_shot(app: AppHandle, id: String, file: String) -> Result<String, String> {
     let key = format!("{id}/{file}");
-    if let Some(v) = app.state::<Arc<Ext>>().shots.lock().unwrap_or_else(|e| e.into_inner()).get(&key) {
-        return Ok(v.clone());
+    if let Some(v) = app.state::<Arc<Ext>>().shots.0.get(&key) {
+        return Ok(v);
     }
     let cat = catalog_cached(&app, false)?;
     let t = cat["tools"].as_array().into_iter().flatten().find(|t| t["id"].as_str() == Some(id.as_str())).ok_or("Alat tidak ada di katalog")?;
@@ -291,7 +382,7 @@ pub fn ext_shot(app: AppHandle, id: String, file: String) -> Result<String, Stri
     }
     let mime = if file.to_lowercase().ends_with(".png") { "image/png" } else if file.to_lowercase().ends_with(".webp") { "image/webp" } else { "image/jpeg" };
     let url = format!("data:{mime};base64,{}", base64::engine::general_purpose::STANDARD.encode(&bytes));
-    app.state::<Arc<Ext>>().shots.lock().unwrap_or_else(|e| e.into_inner()).insert(key, url.clone());
+    app.state::<Arc<Ext>>().shots.0.put(&key, url.clone());
     Ok(url)
 }
 
@@ -343,6 +434,7 @@ pub fn dev_meta(html_path: &std::path::Path) -> Result<Value, String> {
     });
     m["min_app"] = mf["min_app"].clone();
     m["wide"] = json!(mf["wide"].as_bool() == Some(true));
+    m["net"] = if mf["net"].is_array() { mf["net"].clone() } else { json!([]) };
     m["perms"] = if mf["perms"].is_array() { mf["perms"].clone() } else { json!([]) };
     Ok(m)
 }
@@ -634,6 +726,15 @@ mod tests {
             }
             println!("katalog OK: {} alat", v["tools"].as_array().unwrap().len());
         }
+    }
+
+    #[test]
+    fn nama_simpan_aman() {
+        assert_eq!(save_name("Data 2026.csv").unwrap(), ("Data 2026".into(), "csv".into()));
+        for n in ["x.exe", "x.bat", "x.lnk", "x.html", "tanpa", "x.csv.js", ""] {
+            assert!(save_name(n).is_err(), "{n}");
+        }
+        assert!(!save_name("..\\..\\a/b.txt").unwrap().0.contains(['/', '\\']));
     }
 
     #[test]

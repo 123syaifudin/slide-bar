@@ -7,8 +7,8 @@
    ========================================================= */
 
 const SchedulePicker = (() => {
-  const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-  const HARI = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+  const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"].map((x) => (typeof SB !== "undefined" ? SB.tr(x) : x));
+  const HARI = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((x) => (typeof SB !== "undefined" ? SB.tr(x) : x));
   const pad = (n) => String(n).padStart(2, "0");
 
   /** Gabungkan tanggal (tengah malam) dengan jam & menit. */
@@ -54,7 +54,7 @@ const SchedulePicker = (() => {
         if (past) cls.push("past");
         cells += `<button type="button" class="${cls.join(" ")}" data-t="${mid}" ${past ? "disabled" : ""}>${d.getDate()}</button>`;
       }
-      const label = `${day.getDate()} ${BULAN[day.getMonth()]} ${day.getFullYear()}, ${pad(h)}.${pad(m)}`;
+      const label = `${day.getDate()} ${BULAN[day.getMonth()]} ${day.getFullYear()}, ${pad(h)}${typeof SB !== "undefined" && SB.DEC === "." ? ":" : "."}${pad(m)}`;
       root.innerHTML = `
         <div class="sp-nav">
           <button type="button" class="sp-n" data-nav="-1" aria-label="Bulan sebelumnya">‹</button>

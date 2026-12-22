@@ -313,6 +313,7 @@ document.addEventListener("contextmenu", (e) => e.target !== q && e.preventDefau
 
 (async function start() {
   await Store.init();
+  await Store.load("clipHistory");
   applyTheme(settings(), false);
   Store.on("settings", () => applyTheme(settings(), false));
   Store.on(["todos", "items", "clipHistory", "snippets", "workspaces"], () => !closing && update());

@@ -1,7 +1,7 @@
 //! Pembantu Win32 untuk bilah dan dock: urutan lapisan jendela, daftar jendela terbuka,
 //! thumbnail DWM, hook shell, dan penanda sesi berakhir.
 //!
-//! Hanya dikompilasi di Windows; belum bisa diperiksa kompiler di Linux (lihat catatan di `win.rs`).
+//! Hanya dikompilasi di Windows (cara memeriksanya dari Linux: `PC/skrip/cek-windows.sh`).
 
 #![cfg(windows)]
 
@@ -12,8 +12,10 @@ use windows::core::PCWSTR;
 use windows::core::BOOL;
 use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::*;
+use windows::Win32::System::DataExchange::AddClipboardFormatListener;
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Threading::{OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION};
+use windows::Win32::UI::Accessibility::{SetWinEventHook, HWINEVENTHOOK};
 use windows::Win32::UI::WindowsAndMessaging::*;
 
 fn h(raw: isize) -> HWND {
@@ -67,6 +69,17 @@ fn exe_of(hw: HWND) -> String {
         } else {
             String::new()
         }
+    }
+}
+
+/// Proses jendela depan: (pid, lokasi exe).
+pub fn foreground_app() -> Option<(u32, String)> {
+    unsafe {
+        let hw = GetForegroundWindow();
+        let mut pid = 0u32;
+        GetWindowThreadProcessId(hw, Some(&mut pid));
+        let exe = exe_of(hw);
+        (pid != 0 && !exe.is_empty()).then_some((pid, exe))
     }
 }
 
@@ -224,6 +237,69 @@ fn spawn_hidden_window(class: &'static str, shell: bool) {
             DispatchMessageW(&msg);
         }
     });
+}
+
+type Cb = Box<dyn Fn() + Send + Sync>;
+static CLIP_CB: OnceLock<Cb> = OnceLock::new();
+static FG_CB: OnceLock<Cb> = OnceLock::new();
+
+unsafe extern "system" fn clip_proc(hw: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+    if msg == WM_CLIPBOARDUPDATE {
+        if let Some(f) = CLIP_CB.get() {
+            f();
+        }
+        return LRESULT(0);
+    }
+    DefWindowProcW(hw, msg, wp, lp)
+}
+
+unsafe extern "system" fn fg_proc(_h: HWINEVENTHOOK, _ev: u32, _hw: HWND, _obj: i32, _child: i32, _th: u32, _t: u32) {
+    if let Some(f) = FG_CB.get() {
+        f();
+    }
+}
+
+/// Satu thread penunggu untuk dua peristiwa Windows: isi clipboard berubah dan jendela depan
+/// berganti. Menggantikan dua thread yang dulu bangun beberapa kali per detik.
+pub fn watch_events(on_clip: impl Fn() + Send + Sync + 'static, on_foreground: impl Fn() + Send + Sync + 'static) {
+    if CLIP_CB.set(Box::new(on_clip)).is_err() || FG_CB.set(Box::new(on_foreground)).is_err() {
+        return;
+    }
+    let _ = std::thread::Builder::new().name("dc-peristiwa".into()).stack_size(256 * 1024).spawn(|| unsafe {
+        let hi = GetModuleHandleW(PCWSTR::null()).unwrap_or_default();
+        let cls = wide("SlideBarClipWatch");
+        let wc = WNDCLASSW { lpfnWndProc: Some(clip_proc), hInstance: hi.into(), lpszClassName: PCWSTR(cls.as_ptr()), ..Default::default() };
+        RegisterClassW(&wc);
+        if let Ok(hw) = CreateWindowExW(WINDOW_EX_STYLE(0), PCWSTR(cls.as_ptr()), PCWSTR(cls.as_ptr()), WINDOW_STYLE(0), 0, 0, 0, 0, Some(HWND_MESSAGE), None, Some(hi.into()), None) {
+            let _ = AddClipboardFormatListener(hw);
+        }
+        let _hook = SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, None, Some(fg_proc), 0, 0, WINEVENT_OUTOFCONTEXT);
+        let mut msg = MSG::default();
+        while GetMessageW(&mut msg, None, 0, 0).as_bool() {
+            DispatchMessageW(&msg);
+        }
+    });
+}
+
+/// Posisi kursor (piksel fisik) langsung dari Windows, tanpa menyinggahi thread utama.
+pub fn cursor() -> Option<(i32, i32)> {
+    let mut p = windows::Win32::Foundation::POINT::default();
+    unsafe { GetCursorPos(&mut p).ok()? };
+    Some((p.x, p.y))
+}
+
+/// Kotak jendela sebenarnya di layar: kiri, atas, lebar, tinggi.
+pub fn rect(raw: isize) -> Option<(i32, i32, i32, i32)> {
+    let mut r = RECT::default();
+    unsafe { GetWindowRect(h(raw), &mut r).ok()? };
+    Some((r.left, r.top, r.right - r.left, r.bottom - r.top))
+}
+
+/// Pasang jendela tepat pada kotak itu (tanpa mengubah urutan lapisan atau fokus).
+pub fn place(raw: isize, x: i32, y: i32, w: i32, hh: i32) {
+    unsafe {
+        let _ = SetWindowPos(h(raw), None, x, y, w, hh, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+    }
 }
 
 /// Panggil `f` saat Windows dimatikan atau pengguna keluar akun.

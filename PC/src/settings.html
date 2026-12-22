@@ -2,6 +2,8 @@
 <html lang="id" data-mode="light">
 <head>
   <meta charset="utf-8" />
+  <!-- jendela ini tidak menampilkan alat Shop, jadi skrip sisipan ditutup total -->
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self'" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pengaturan DeckCraft</title>
   <link rel="stylesheet" href="theme.css" />
@@ -21,6 +23,14 @@
         <p>Atur posisi, tampilan, alat, dan sinkronisasi.</p>
       </div>
     </header>
+
+    <!-- ===== Bahasa ===== -->
+    <div class="group">
+      <div class="row">
+        <span data-raw>Bahasa / Language</span>
+        <div class="seg" id="seg-lang" data-raw><button data-v="id">Indonesia</button><button data-v="en">English</button></div>
+      </div>
+    </div>
 
     <!-- ===== Cadangan & sinkron ===== -->
     <h2>Cadangan &amp; sinkron</h2>
@@ -310,13 +320,41 @@
       </div>
     </div>
 
+    <!-- ===== Notifikasi ===== -->
+    <h2 id="notif">Notifikasi</h2>
+    <div class="group">
+      <label class="row"><span>Notifikasi Windows<small>Muncul di atas aplikasi yang sedang dibuka, dan tersimpan di Pusat notifikasi</small></span><input type="checkbox" class="switch" id="nt-on" /></label>
+      <div id="nt-more">
+        <label class="row"><span>Bunyi</span><input type="checkbox" class="switch" data-nt="sound" /></label>
+        <div class="row"><span>Lama tampil</span><div class="seg" id="seg-ntlong"><button data-v="0">5 detik</button><button data-v="1">25 detik</button></div></div>
+        <label class="row"><span>Jangan ganggu saat layar penuh<small>Presentasi, game, atau video layar penuh</small></span><input type="checkbox" class="switch" data-nt="dnd" /></label>
+      </div>
+      <div class="row col">
+        <span>Sumber<small>Matikan yang tidak perlu. Permintaan yang butuh jawaban Anda tetap tampil.</small></span>
+        <div class="chips-sm" id="nt-src"></div>
+      </div>
+      <div class="row"><span>Coba</span><button class="pill ghost" id="nt-test" type="button">Kirim contoh</button></div>
+    </div>
+
+    <!-- ===== Performa ===== -->
+    <h2>Performa</h2>
+    <div class="group">
+      <div class="row">
+        <span>Mode hemat<small>Mematikan efek kaca dan memperlambat pembaruan widget. Otomatis: saat baterai 25% ke bawah</small></span>
+        <div class="seg" id="seg-eco"><button data-v="auto">Otomatis</button><button data-v="on">Nyala</button><button data-v="off">Mati</button></div>
+      </div>
+      <div class="row"><span>Cache foto &amp; ikon<small id="cache-hint">Membuat galeri terbuka seketika. Boleh dikosongkan kapan saja</small></span><button class="pill ghost" id="cache-clear" type="button">Kosongkan</button></div>
+    </div>
+
     <!-- ===== Umum ===== -->
     <h2>Umum</h2>
     <div class="group">
       <label class="row"><span>Buka saat Windows menyala</span><input type="checkbox" class="switch" id="opt-autostart" /></label>
-      <div class="row"><span>Sembunyikan / tampilkan bar</span><kbd>Ctrl + Alt + B</kbd></div>
-      <div class="row"><span>Pencarian cepat</span><kbd>Ctrl + Alt + Spasi</kbd></div>
     </div>
+
+    <!-- ===== Pintasan ===== -->
+    <h2>Pintasan keyboard</h2>
+    <div class="group" id="keys-box"></div>
 
     <!-- ===== Tentang ===== -->
     <h2 id="about">Tentang</h2>
@@ -338,13 +376,14 @@
       </div>
       <label class="row"><span>Periksa pembaruan otomatis<small>Diberi tahu saat ada versi baru; tidak dipasang tanpa persetujuan Anda</small></span><input type="checkbox" class="switch" id="opt-updauto" /></label>
       <div class="row">
-        <span>Laporan diagnostik<small id="diag-hint">Salin ringkasan versi, memori, dan Dock untuk dikirim saat melaporkan masalah (tanpa data pribadi)</small></span>
+        <span>Laporan diagnostik<small id="diag-hint">Salin versi, memori per proses, jendela, dan galat terakhir untuk melaporkan masalah. Tanpa isi data Anda</small></span>
         <button class="pill ghost" id="btn-diag-report" type="button">Salin laporan</button>
       </div>
       <div class="row col">
         <div class="row-top"><span>Memori yang dipakai DeckCraft</span><span class="val" id="mem-total">—</span></div>
         <div class="memgrid" id="mem-grid"></div>
-        <small>WebView2 adalah mesin tampilan bawaan Windows (Edge) yang dipakai DeckCraft. Pemakaian sedikit naik saat alat PDF memproses file besar, lalu turun lagi.</small>
+        <div class="memgrid" id="mem-procs"></div>
+        <small>WebView2 adalah mesin tampilan bawaan Windows (Edge) yang dipakai DeckCraft. Jendela yang ditutup benar-benar dihapus dari memori, bukan disembunyikan.</small>
       </div>
       <div class="row col">
         <small class="about-copy">Sidebar desktop bergaya Apple untuk produktivitas: alat cepat, widget, dan sinkronisasi Google Drive.<br />© 2026 XYZ Institut. Seluruh hak dilindungi.</small>

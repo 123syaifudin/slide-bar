@@ -43,7 +43,8 @@ function applySettings() {
       invoke("set_dock", { side: s.side, reserve: s.reserve, size: thickness(s) }).catch(() => {});
       if (prev.side !== s.side) playEnter();
     }
-    if (prev.blur !== s.blur) invoke("set_blur", { enabled: s.blur }).catch(() => {});
+    if (prev.blur !== s.blur && !ecoOn) invoke("set_blur", { enabled: s.blur }).catch(() => {});
+    if (prev.eco !== s.eco) invoke("battery_status").catch(() => null).then(applyEco);
   }
   if (prev) {
     const dk = (x) => JSON.stringify([x.dock.enabled, x.dock.mode, x.dock.pos]);
@@ -74,13 +75,13 @@ listen("bar-hide", () => {
 
 /* ---------------- Jam & kalender ---------------- */
 
-const fmtTime = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit" });
-const fmtDate = new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long" });
+const fmtTime = new Intl.DateTimeFormat(SB.locale(), { hour: "2-digit", minute: "2-digit" });
+const fmtDate = new Intl.DateTimeFormat(SB.locale(), { weekday: "long", day: "numeric", month: "long" });
 let lastDay = -1;
 
 function tick() {
   const now = new Date();
-  $("#time").textContent = fmtTime.format(now).replace(":", ".");
+  $("#time").textContent = fmtTime.format(now);
   $("#date").textContent = fmtDate.format(now);
   if (now.getDate() !== lastDay) {
     const firstRun = lastDay === -1;
@@ -124,7 +125,7 @@ function renderCalendar() {
     },
   });
   renderDay();
-  const wd = new Intl.DateTimeFormat("id-ID", { weekday: "long" }).format(now);
+  const wd = new Intl.DateTimeFormat(SB.locale(), { weekday: "long" }).format(now);
   const month = Cal.MONTHS[now.getMonth()];
   $("#cal-mini").innerHTML = `<span class="m-wd">${wd}</span><span class="m-d">${now.getDate()}</span><span class="m-m">${s.calPasaran !== false ? Cal.pasaran(now) + " · " : ""}${month.slice(0, 3)}</span>`;
 }
@@ -145,7 +146,7 @@ function renderDay() {
   h += `<div class="cxd-list">`;
   if (!list.length) h += `<div class="cxd-empty">Tidak ada tugas di tanggal ini.</div>`;
   for (const t of list)
-    h += `<div class="cxd-item${t.done ? " done" : ""}" data-id="${t.id}"><button class="check${t.done ? " on" : ""}">${CHECK_SVG}</button><span>${esc(t.text)}</span>${t.remindAt && !t.done ? `<em>🔔 ${esc(new Date(t.remindAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }).replace(":", "."))}</em>` : ""}</div>`;
+    h += `<div class="cxd-item${t.done ? " done" : ""}" data-id="${t.id}"><button class="check${t.done ? " on" : ""}">${CHECK_SVG}</button><span data-raw>${esc(t.text)}</span>${t.remindAt && !t.done ? `<em>🔔 ${esc(new Date(t.remindAt).toLocaleTimeString(SB.locale(), { hour: "2-digit", minute: "2-digit" }))}</em>` : ""}</div>`;
   h += `</div><form class="cxd-add"><span>+</span><input placeholder="Tambah tugas untuk ${d.getDate()} ${Cal.MONTHS[d.getMonth()].slice(0, 3)}…" maxlength="300" /></form>`;
   if (s.calHijri !== false) h += `<div class="hijri-note">Tanggal Hijriah adalah perkiraan; penetapan resmi Kemenag bisa berbeda ±1 hari.</div>`;
   box.innerHTML = h + `</div>`;
@@ -193,14 +194,14 @@ async function updateStats() {
   } catch (_) {}
 }
 /* Memori & CPU yang dipakai DeckCraft sendiri */
-const mb = (b) => (b >= 1e9 ? (b / 1e9).toFixed(2).replace(".", ",") + " GB" : Math.round(b / 1e6) + " MB");
+const mb = (b) => (b >= 1e9 ? (b / 1e9).toFixed(2).replace(".", SB.DEC) + " GB" : Math.round(b / 1e6) + " MB");
 async function updateUsage() {
   if (!settings().widgets.sys || document.hidden) return;
   try {
     const u = await invoke("app_usage");
     $("#sb-mem").textContent = "DeckCraft · " + mb(u.total);
-    $("#sb-use").title = `DeckCraft memakai ${mb(u.total)} memori dan ${u.cpu.toFixed(1).replace(".", ",")}% CPU — klik untuk rincian`;
-    $("#sb-detail").innerHTML = `<div><span>Aplikasi inti</span><b>${mb(u.core)}</b></div><div><span>Tampilan (WebView2)</span><b>${mb(u.view)}</b></div><div><span>Jumlah proses</span><b>${u.processes}</b></div><div><span>CPU</span><b>${u.cpu.toFixed(1).replace(".", ",")}%</b></div>`;
+    $("#sb-use").title = `DeckCraft memakai ${mb(u.total)} memori dan ${u.cpu.toFixed(1).replace(".", SB.DEC)}% CPU — klik untuk rincian`;
+    $("#sb-detail").innerHTML = `<div><span>Aplikasi inti</span><b>${mb(u.core)}</b></div><div><span>Tampilan (WebView2)</span><b>${mb(u.view)}</b></div><div><span>Jumlah proses</span><b>${u.processes}</b></div><div><span>CPU</span><b>${u.cpu.toFixed(1).replace(".", SB.DEC)}%</b></div>`;
   } catch (_) {}
 }
 // Klik lingkaran RAM/CPU: lihat aplikasi apa yang membuat laptop berat
@@ -226,6 +227,8 @@ async function initBattery() {
     try {
       b = await invoke("battery_status");
     } catch (_) {}
+    applyEco(b);
+    Otomasi.battery(b);
     if (!b) return $("#battery").classList.add("hidden"); // PC tanpa baterai
     const pct = Math.round(b.level);
     $("#battery").classList.remove("hidden");
@@ -304,7 +307,7 @@ function setBadge(tool, n) {
 
 /* ---------------- Berbagi di jaringan: pesan & file masuk ---------------- */
 
-const fmtBytes = (b) => (b >= 1e9 ? (b / 1e9).toFixed(1).replace(".", ",") + " GB" : b >= 1e6 ? (b / 1e6).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1e3)) + " KB");
+const fmtBytes = (b) => (b >= 1e9 ? (b / 1e9).toFixed(1).replace(".", SB.DEC) + " GB" : b >= 1e6 ? (b / 1e6).toFixed(1).replace(".", SB.DEC) + " MB" : Math.max(1, Math.round(b / 1e3)) + " KB");
 function lanPush(peer, name, msg) {
   const all = Store.get("lanChats", {});
   const c = all[peer] || { name, msgs: [] };
@@ -364,7 +367,7 @@ listen("lan-chat", (m) => {
   lanPush(key, gk ? m.group.name : m.from.name, { id: uid(), me: false, text: m.text, at: m.at, from: gk ? m.from.name : undefined });
   if (Store.get("lanOpen", null) === key) return;
   lanUnread(key);
-  showBanner({ icon: "💬", title: gk ? `${m.group.name} · ${m.from.name}` : m.from.name, sub: m.text, go: ["Balas", () => openLan(key)], close: ["Tutup"] });
+  showBanner({ src: "lan", icon: "💬", title: gk ? `${m.group.name} · ${m.from.name}` : m.from.name, sub: m.text, go: ["Balas", () => openLan(key)], close: ["Tutup"] });
 });
 listen("lan-offer", (o) => {
   const names = o.files.slice(0, 2).map((f) => f.name).join(", ") + (o.files.length > 2 ? ` +${o.files.length - 2} lainnya` : "");
@@ -377,6 +380,8 @@ listen("lan-offer", (o) => {
     return;
   }
   showBanner({
+    src: "lan",
+    ask: true,
     wid: o.wid,
     icon: "📥",
     title: `${o.from.name} mengirim ${o.files.length} file (${fmtBytes(o.total)})`,
@@ -390,6 +395,8 @@ listen("lan-access", (a) => {
   const gm = ((Store.get("lan", {}) || {}).groups || []).some((g) => (g.members || []).some((m) => m.id === a.from.id));
   if (gm) return void invoke("lan_answer", { wid: a.wid, answer: "once" });
   showBanner({
+    src: "lan",
+    ask: true,
     wid: a.wid,
     icon: "🔐",
     title: `${a.from.name} ingin membuka folder bersama`,
@@ -398,15 +405,17 @@ listen("lan-access", (a) => {
     close: ["Tolak", () => invoke("lan_answer", { wid: a.wid, answer: "no" })],
   });
 });
+listen("lan-keychange", (k) =>
+  showBanner({ src: "lan", icon: "🔐", title: `Kunci keamanan ${k.name} berubah`, sub: "Sambungan ditahan. Cocokkan kode keamanannya dulu.", go: ["Periksa", () => openLan(k.id)], close: ["Tutup"] }));
 listen("lan-asked", ({ wid }) => dropBanner(wid));
 listen("lan-received", (r) => {
   if (!lanUpdate(r.tid, { state: "received", paths: r.files })) lanPush(r.from.id, r.from.name, { id: uid(), tid: r.tid, me: false, kind: "file", files: r.files.map((p) => ({ name: p.split(/[\\/]/).pop() })), paths: r.files, total: r.total, state: "received", at: Date.now() });
-  showBanner({ icon: "✅", title: `${r.files.length} file diterima dari ${r.from.name}`, sub: "Tersimpan di Downloads › Slide Bar", go: ["Buka folder", () => invoke("open_item", { path: r.folder })], close: ["Tutup"] });
+  showBanner({ src: "lan", icon: "✅", title: `${r.files.length} file diterima dari ${r.from.name}`, sub: "Tersimpan di Downloads › Slide Bar", go: ["Buka folder", () => invoke("open_item", { path: r.folder })], close: ["Tutup"] });
 });
 /* ---------------- Alat tambahan diperbarui otomatis ---------------- */
 listen("ext-updated", (u) => {
   const clean = (x) => String(x || "").replace(/[<>&]/g, "");
-  showBanner({ icon: "✨", title: `${clean(u.name)} diperbarui ke ${clean(u.version)}`, sub: clean(u.notes) || "Pembaruan otomatis dari Toko Alat", go: ["Buka", () => openTool("x-" + u.id)], close: ["Tutup"] });
+  showBanner({ src: "shop", icon: "✨", title: `${clean(u.name)} diperbarui ke ${clean(u.version)}`, sub: clean(u.notes) || "Pembaruan otomatis dari Toko Alat", go: ["Buka", () => openTool("x-" + u.id)], close: ["Tutup"] });
 });
 
 /* ---------------- Sambung HP: file & teks dari HP ---------------- */
@@ -416,6 +425,7 @@ listen("phone-batch", (b) => {
   Store.set("phoneUnread", (Store.get("phoneUnread", 0) || 0) + b.count);
   const more = b.count > b.names.length ? ` +${b.count - b.names.length} lainnya` : "";
   showBanner({
+    src: "hp",
     icon: "📱",
     title: b.count === 1 ? `File dari ${b.device}` : `${b.count} file dari ${b.device}`,
     sub: b.names.join(", ") + more,
@@ -426,13 +436,13 @@ listen("phone-batch", (b) => {
 listen("phone-clip", (c) => {
   Store.set("phoneClipLast", { text: c.text, device: c.device, at: c.at });
   const sub = c.text.length > 90 ? c.text.slice(0, 90) + "…" : c.text;
-  if (c.copied) showBanner({ icon: "📋", title: `Teks dari ${c.device} sudah disalin`, sub: sub + "  —  tinggal Ctrl+V", close: ["Tutup"] });
-  else showBanner({ icon: "📋", title: `Teks dari ${c.device}`, sub, go: ["Salin", () => invoke("copy_text", { text: c.text })], close: ["Tutup"] });
+  if (c.copied) showBanner({ src: "hp", icon: "📋", title: `Teks dari ${c.device} sudah disalin`, sub: sub + "  —  tinggal Ctrl+V", close: ["Tutup"] });
+  else showBanner({ src: "hp", icon: "📋", title: `Teks dari ${c.device}`, sub, go: ["Salin", () => invoke("copy_text", { text: c.text })], close: ["Tutup"] });
 });
 listen("phone-device", (d) => {
   if (Store.get("phoneSeenDev", null) === d.id) return; // sudah pernah diberi tahu
   Store.set("phoneSeenDev", d.id);
-  showBanner({ icon: "📱", title: `${d.name} tersambung`, sub: "Kirim foto & file dari HP sekarang bisa langsung masuk laptop", close: ["Oke"] });
+  showBanner({ src: "hp", icon: "📱", title: `${d.name} tersambung`, sub: "Kirim foto & file dari HP sekarang bisa langsung masuk laptop", close: ["Oke"] });
 });
 
 listen("lan-done", (d) => {
@@ -490,6 +500,7 @@ async function autoUpdateCheck() {
     SB.patchSettings({ update: { ...(settings().update || {}), lastCheck: Date.now() } });
     if (!r.available || (settings().update || {}).skip === r.version) return;
     showBanner({
+      src: "update",
       icon: "✨",
       title: `DeckCraft ${r.version} tersedia`,
       sub: (r.notes || "Pembaruan siap dipasang").split("\n")[0].slice(0, 90),
@@ -533,7 +544,8 @@ function renderTodoWidget() {
         completeTodo(t.id, row);
       });
       const s = el("span");
-      s.textContent = t.text;
+      s.textContent = t.text; s.dataset.raw = "";
+      s.dataset.raw = "";
       row.append(c, s);
       if (t.remindAt) {
         const b = el("span", "tw-bell" + (t.remindAt < Date.now() ? " late" : ""), "🔔 " + esc(fmtRemind(t.remindAt)));
@@ -580,6 +592,7 @@ listen("timer-done", () => {
   const info = Timer.finish();
   const breakNext = info.next !== "focus";
   showBanner({
+    src: "fokus",
     icon: breakNext ? "☕️" : "🍅",
     title: info.was === "focus" ? "Sesi fokus selesai! 🎉" : "Istirahat selesai",
     sub: breakNext ? `Waktunya ${info.next === "long" ? "istirahat panjang" : "istirahat"} ${info.minutes} menit.` : `Siap fokus lagi ${info.minutes} menit?`,
@@ -591,17 +604,46 @@ listen("timer-done", () => {
 const bannerQueue = [];
 let bannerTimer;
 let curBanner = null;
+/* Notifikasi Windows: tampil di atas jendela apa pun dan ikut Pusat Notifikasi Windows.
+   Diklik = tombol utamanya dijalankan. `src` = sumber (bisa dimatikan satu per satu di Pengaturan). */
+const osActs = new Map();
+async function osNotify(b) {
+  const n = settings().notif;
+  if (!n.on || (n.off || []).includes(b.src)) return false;
+  const id = uid();
+  if (b.go) osActs.set(id, b);
+  if (osActs.size > 20) osActs.delete(osActs.keys().next().value);
+  return invoke("notify_show", { title: `${b.icon || ""} ${SB.tr(b.title)}`.trim(), body: SB.tr(b.sub || ""), sound: !!n.sound, long: !!n.long, dnd: n.dnd !== false, data: { id } }).catch(() => false);
+}
+listen("notify-click", (d) => {
+  if (d && d.tool) return invoke("open_panel", { tool: d.tool, ax: 0, ay: 300 }).catch(() => {});
+  const b = osActs.get(d && d.id);
+  invoke("show_bar").catch(() => {});
+  if (!b) return;
+  osActs.delete(d.id);
+  // jawaban ya/tidak (terima file, izin folder) tidak dijalankan dari klik sembarang: tampilkan spanduknya
+  if (b.ask) return;
+  if (curBanner === b) hideBanner();
+  if (b.go) b.go[1]();
+});
 function showBanner(b) {
   if (!b._logged) {
     // simpan di Pusat notifikasi (hanya perangkat ini, tidak disinkronkan)
     b._logged = true;
     try {
       const log = Store.get("notifLog", []);
-      log.unshift({ icon: b.icon || "", title: String(b.title || "").slice(0, 120), sub: String(b.sub || "").slice(0, 160), at: Date.now() });
+      log.unshift({ icon: b.icon || "", title: String(b.title || "").slice(0, 120), sub: String(b.sub || "").slice(0, 160), at: Date.now(), src: b.src || "" });
       Store.set("notifLog", log.slice(0, 60));
     } catch (_) {}
+    osNotify(b);
+    // sumber yang dimatikan tidak menumpuk di bilah; permintaan yang butuh jawaban tetap tampil
+    if (!b.ask && (settings().notif.off || []).includes(b.src)) return;
   }
   if ($("#banner").classList.contains("on")) {
+    // jangan menumpuk: pesan dari sumber dan judul yang sama saling menggantikan, antrean maks. 4
+    const same = bannerQueue.findIndex((x) => !x.ask && x.src === b.src && x.title === b.title);
+    if (same >= 0) bannerQueue.splice(same, 1);
+    if (bannerQueue.length >= 4) { const old = bannerQueue.findIndex((x) => !x.ask); if (old >= 0) bannerQueue.splice(old, 1); }
     bannerQueue.push(b);
     return;
   }
@@ -622,7 +664,7 @@ function showBanner(b) {
   };
   $("#banner").classList.add("on");
   clearTimeout(bannerTimer);
-  bannerTimer = setTimeout(hideBanner, b.go ? 120000 : 9000);
+  bannerTimer = setTimeout(hideBanner, b.ask ? 120000 : b.go ? 20000 : 7000);
 }
 function hideBanner() {
   curBanner = null;
@@ -649,6 +691,7 @@ function updateTodo(id, patch) {
 
 function remindBanner(id, title, late) {
   showBanner({
+    src: "ingat",
     icon: "🔔",
     title: late ? "Pengingat terlewat" : "Pengingat",
     sub: title,
@@ -663,6 +706,58 @@ listen("reminder-due", (r) => {
   updateTodo(r.id, { reminded: true });
   remindBanner(r.id, t.text, false);
 });
+
+/* ---------------- LiteCap (pintasan keyboard) ---------------- */
+
+const stamp = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}.${p(d.getMinutes())}.${p(d.getSeconds())}`; };
+async function capture(mode) {
+  try {
+    const r = await invoke("cap_start", { mode, stamp: stamp() });
+    if (r && r.path) capResult(r);
+  } catch (e) {
+    toast(String(e));
+  }
+}
+/** Teks dari layar diserahkan ke Asisten (diminta dari sana, atau dari tombol di spanduk). */
+function askAi(text, prompt) {
+  Store.set("aiPending", { at: Date.now(), text, prompt: prompt || "" });
+  invoke("open_panel", { tool: "asisten", ax: settings().side === "left" ? 0 : screen.width, ay: 240 }).catch((e) => toast(String(e)));
+}
+function capResult(r) {
+  if (r.text !== undefined) {
+    const w = Store.get("aiScreen", null);
+    if (w) Store.set("aiScreen", null);
+    if (w && Date.now() - w.at < 180e3) return askAi(r.text, w.prompt);
+    const ai = (settings().ai || {}).model ? { go: ["Tanya Asisten", () => askAi(r.text)] } : {};
+    return showBanner({ src: "cap", icon: "🔤", title: "Teks dari layar sudah disalin", sub: r.text.replace(/\s+/g, " ").slice(0, 140), ...ai, close: ["Tutup"] });
+  }
+  showBanner({ src: "cap", icon: "📸", title: r.video ? "Rekaman layar tersimpan" : "Tangkapan layar disalin", sub: r.path ? r.path.split(/[\\/]/).pop() : `${r.w} × ${r.h}`, ...(r.path ? { go: ["Buka", () => invoke("open_item", { path: r.path })] } : {}), close: ["Tutup"] });
+}
+listen("cap-key", (mode) => capture(mode));
+Store.on("capResult", (r) => r && Date.now() - (r.at || 0) < 8000 && (r.error ? toast(r.error) : capResult(r)));
+
+/* ---------------- Mode hemat ---------------- */
+
+let ecoOn = false;
+function applyEco(bat) {
+  const s = settings();
+  const low = bat && !bat.charging && !bat.ac && bat.level <= 25;
+  const on = s.eco === "on" || (s.eco !== "off" && !!low);
+  if (on === ecoOn) return;
+  ecoOn = on;
+  document.body.classList.toggle("eco", on);
+  // kaca buram adalah efek yang paling memakai GPU; pengaturan pengguna sendiri tidak diubah
+  invoke("set_blur", { enabled: on ? false : s.blur }).catch(() => {});
+}
+/** Jalankan `fn` berkala hanya saat bilah terlihat; empat kali lebih jarang di mode hemat. */
+function every(ms, fn) {
+  let n = 0;
+  setInterval(() => {
+    if (document.hidden) return;
+    if (ecoOn && n++ % 4) return;
+    fn();
+  }, ms);
+}
 
 /* ---------------- Widget musik ---------------- */
 
@@ -683,7 +778,7 @@ async function updateMedia() {
     return;
   }
   card.classList.toggle("paused", !m.playing);
-  $("#mw-title").textContent = m.title || "Tanpa judul";
+  $("#mw-title").textContent = m.title || "Tanpa judul"; $("#mw-title").toggleAttribute("data-raw", !!m.title);
   $("#mw-artist").textContent = m.artist || appName(m.app);
   $("#mw-play").innerHTML = m.playing ? PAUSE_SVG : PLAY_SVG;
   const key = m.title + "|" + m.artist;
@@ -829,13 +924,13 @@ function itemEl(item) {
   node.append(iconEl(item));
   if (item.kind === "app") {
     const lbl = el("div", "lbl");
-    lbl.textContent = item.name;
+    lbl.textContent = item.name; lbl.dataset.raw = "";
     node.append(lbl);
   } else {
     const txt = el("div", "txt");
     const name = el("div", "name");
     // nama dari path asli: folder bertitik ("1.0 NAMA FOLDER") tidak terpotong
-    name.textContent = item.path.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || item.name;
+    name.textContent = item.path.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || item.name; name.dataset.raw = "";
     const sub = el("div", "sub");
     sub.textContent = parentOf(item.path);
     txt.append(name, sub);
@@ -1326,19 +1421,20 @@ $("#btn-settings").addEventListener("click", () => {
       remindBanner(t.id, t.text, true);
     });
   updateMedia();
-  setInterval(updateMedia, 3000);
+  every(3000, updateMedia);
   updateUsage();
-  setInterval(updateUsage, 10000);
-  setInterval(renderTodoWidget, 60000);
+  every(15000, updateUsage);
+  every(60000, renderTodoWidget);
 
   setInterval(tick, 1000);
   updateStats();
-  setInterval(updateStats, 2000);
+  every(2500, updateStats);
   setInterval(() => invoke("refresh_dock").catch(() => {}), 4000);
-  setInterval(checkMissing, 60000);
-  setInterval(renderSync, 30000);
+  every(120000, checkMissing);
+  every(30000, renderSync);
   initBattery();
   initDrop();
   checkMissing();
   if (SyncEngine) SyncEngine.start();
+  Otomasi.start();
 })();

@@ -107,7 +107,8 @@ pub fn dock_config(app: AppHandle, state: State<DockState>, enabled: bool, autoh
             i.shown = false;
         }
         if let Some(w) = app.get_webview_window(LABEL) {
-            let _ = w.hide();
+            // dimatikan = jendelanya dihapus total, bukan disembunyikan
+            let _ = w.destroy();
         }
         return Ok(json!({ "top": false }));
     }
@@ -146,6 +147,7 @@ fn show(app: &AppHandle, st: &DockState, emit: bool) {
         i.shown = true;
         i.out_since = None;
     }
+    crate::mem::set_low(&w, false);
     let _ = w.show();
     let _ = w.set_always_on_top(true);
     if emit {
@@ -175,6 +177,7 @@ pub fn dock_hide(app: AppHandle, state: State<DockState>, force: bool, user: boo
         state.inner.lock().unwrap_or_else(|e| e.into_inner()).shown = false;
         if let Some(w) = app.get_webview_window(LABEL) {
             let _ = w.hide();
+            crate::mem::set_low(&w, true);
         }
     }
 }
@@ -255,49 +258,68 @@ pub fn toggle(app: &AppHandle) {
     }
 }
 
+/// Posisi kursor tanpa menyinggahi thread utama (di Windows).
+fn cursor(app: &AppHandle) -> Option<(f64, f64)> {
+    #[cfg(windows)]
+    {
+        let _ = app;
+        crate::dockwin::cursor().map(|(x, y)| (x as f64, y as f64))
+    }
+    #[cfg(not(windows))]
+    app.cursor_position().ok().map(|p| (p.x, p.y))
+}
+
 /// Pemantau tepi layar: munculkan dock saat kursor menyentuh tepi, sembunyikan saat menjauh.
+/// Hanya bekerja saat dock menyala dan memakai mode sembunyi otomatis.
 pub fn start(app: AppHandle) {
-    std::thread::spawn(move || loop {
-        std::thread::sleep(Duration::from_millis(110));
-        let st = app.state::<DockState>();
-        let (enabled, auto, shown, hold, top) = {
-            let i = st.inner.lock().unwrap_or_else(|e| e.into_inner());
-            (i.enabled, i.autohide, i.shown, i.hold, i.top)
-        };
-        if !enabled || !auto {
-            continue;
-        }
-        let (Ok(cur), Ok(Some(m))) = (app.cursor_position(), app.primary_monitor()) else { continue };
-        let (mp, ms) = (m.position(), m.size());
-        let (cx, cy) = (cur.x - mp.x as f64, cur.y - mp.y as f64);
-        let at_edge = cx > ms.width as f64 * 0.2 && cx < ms.width as f64 * 0.8 && if top { cy <= 1.0 } else { cy >= ms.height as f64 - 2.0 };
-        if !shown {
-            let mut i = st.inner.lock().unwrap_or_else(|e| e.into_inner());
-            i.hot_ticks = if at_edge { i.hot_ticks + 1 } else { 0 };
-            if i.hot_ticks >= 3 {
-                i.hot_ticks = 0;
-                drop(i);
-                show(&app, &st, true);
+    let _ = std::thread::Builder::new().name("dc-dock".into()).stack_size(256 * 1024).spawn(move || {
+        let mut mon: Option<(Instant, f64, f64, f64, f64)> = None;
+        loop {
+            let st = app.state::<DockState>();
+            let (enabled, auto, shown, hold, top) = {
+                let i = st.inner.lock().unwrap_or_else(|e| e.into_inner());
+                (i.enabled, i.autohide, i.shown, i.hold, i.top)
+            };
+            if !enabled || !auto {
+                std::thread::sleep(Duration::from_millis(2000));
+                continue;
             }
-            continue;
-        }
-        if hold || at_edge {
-            st.inner.lock().unwrap_or_else(|e| e.into_inner()).out_since = None;
-            continue;
-        }
-        let inside = app.get_webview_window(LABEL).and_then(|w| Some((w.outer_position().ok()?, w.outer_size().ok()?))).map(|(p, s)| {
-            let pad = 28.0;
-            cur.x >= p.x as f64 - pad && cur.x <= (p.x + s.width as i32) as f64 + pad && cur.y >= p.y as f64 - pad && cur.y <= (p.y + s.height as i32) as f64 + pad
-        });
-        let mut i = st.inner.lock().unwrap_or_else(|e| e.into_inner());
-        if inside == Some(true) {
-            i.out_since = None;
-        } else {
-            let since = *i.out_since.get_or_insert_with(Instant::now);
-            if since.elapsed() > Duration::from_millis(700) {
+            std::thread::sleep(Duration::from_millis(110));
+            // ukuran monitor jarang berubah: ditanyakan ulang tiap 5 dtk saja
+            if mon.is_none_or(|m| m.0.elapsed() > Duration::from_secs(5)) {
+                mon = app.primary_monitor().ok().flatten().map(|m| (Instant::now(), m.position().x as f64, m.position().y as f64, m.size().width as f64, m.size().height as f64));
+            }
+            let (Some(cur), Some((_, mx, my, mw, mh))) = (cursor(&app), mon) else { continue };
+            let (cx, cy) = (cur.0 - mx, cur.1 - my);
+            let at_edge = cx > mw * 0.2 && cx < mw * 0.8 && if top { (-1.0..=1.0).contains(&cy) } else { cy >= mh - 2.0 && cy <= mh };
+            if !shown {
+                let mut i = st.inner.lock().unwrap_or_else(|e| e.into_inner());
+                i.hot_ticks = if at_edge { i.hot_ticks + 1 } else { 0 };
+                if i.hot_ticks >= 3 {
+                    i.hot_ticks = 0;
+                    drop(i);
+                    show(&app, &st, true);
+                }
+                continue;
+            }
+            if hold || at_edge {
+                st.inner.lock().unwrap_or_else(|e| e.into_inner()).out_since = None;
+                continue;
+            }
+            let inside = app.get_webview_window(LABEL).and_then(|w| Some((w.outer_position().ok()?, w.outer_size().ok()?))).map(|(p, s)| {
+                let pad = 28.0;
+                cur.0 >= p.x as f64 - pad && cur.0 <= (p.x + s.width as i32) as f64 + pad && cur.1 >= p.y as f64 - pad && cur.1 <= (p.y + s.height as i32) as f64 + pad
+            });
+            let mut i = st.inner.lock().unwrap_or_else(|e| e.into_inner());
+            if inside == Some(true) {
                 i.out_since = None;
-                drop(i);
-                let _ = app.emit_to(LABEL, "dock-hide-req", json!({ "force": false, "user": false }));
+            } else {
+                let since = *i.out_since.get_or_insert_with(Instant::now);
+                if since.elapsed() > Duration::from_millis(700) {
+                    i.out_since = None;
+                    drop(i);
+                    let _ = app.emit_to(LABEL, "dock-hide-req", json!({ "force": false, "user": false }));
+                }
             }
         }
     });

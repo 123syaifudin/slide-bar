@@ -1,15 +1,28 @@
 // Sembunyikan jendela konsol di Windows saat build release.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod cache;
+mod cap;
 mod clip;
+mod diag;
 mod layout;
 mod dock;
 mod mem;
 mod lan;
+mod lansec;
+mod indeks;
+mod net;
+mod notify;
+mod preview;
+mod rahasia;
+mod rmbg;
+mod hpenc;
 mod phone;
 mod paircode;
 mod ext;
+mod ai;
 mod aset;
+mod auto;
 mod translate;
 mod tg;
 mod crypt;
@@ -102,7 +115,12 @@ struct AppState {
     fired: Mutex<std::collections::HashSet<String>>,
     capture: Mutex<Option<String>>,
     #[cfg_attr(not(windows), allow(dead_code))]
-    icons: Mutex<std::collections::HashMap<String, String>>,
+    icons: cache::Lru,
+    /// Kotak bilah yang seharusnya (x, y, lebar, tinggi), untuk memperbaiki posisi yang meleset.
+    #[cfg_attr(not(windows), allow(dead_code))]
+    bar_rect: Mutex<(i32, i32, i32, i32)>,
+    keys: Mutex<String>,
+    remind_bell: std::sync::Condvar,
     settings_from: Mutex<Option<Instant>>,
 }
 
@@ -200,19 +218,6 @@ async fn pick_items(app: AppHandle, kind: String) -> Vec<PathInfo> {
         .collect()
 }
 
-#[cfg_attr(not(windows), allow(dead_code))]
-pub(crate) fn encode_png(rgba: &[u8], w: u32, h: u32) -> Option<Vec<u8>> {
-    let mut out = Vec::new();
-    {
-        let mut enc = png::Encoder::new(&mut out, w, h);
-        enc.set_color(png::ColorType::Rgba);
-        enc.set_depth(png::BitDepth::Eight);
-        let mut writer = enc.write_header().ok()?;
-        writer.write_image_data(rgba).ok()?;
-    }
-    Some(out)
-}
-
 /// Ikon asli dari Windows untuk aplikasi/file, sebagai data URL PNG.
 /// Hasil disimpan di memori supaya bar, panel, dan pencarian tidak memuat ulang.
 #[tauri::command]
@@ -220,13 +225,13 @@ async fn file_icon(app: AppHandle, path: String) -> Option<String> {
     #[cfg(windows)]
     {
         let key = path.to_lowercase();
-        if let Some(hit) = app.state::<AppState>().icons.lock().unwrap_or_else(|e| e.into_inner()).get(&key).cloned() {
+        if let Some(hit) = app.state::<AppState>().icons.get(&key) {
             return Some(hit);
         }
         let p = path.clone();
         let png = tauri::async_runtime::spawn_blocking(move || win::icon_png(&p)).await.ok().flatten()?;
         let url = format!("data:image/png;base64,{}", base64::engine::general_purpose::STANDARD.encode(png));
-        app.state::<AppState>().icons.lock().unwrap_or_else(|e| e.into_inner()).insert(key, url.clone());
+        app.state::<AppState>().icons.put(&key, url.clone());
         return Some(url);
     }
     #[cfg(not(windows))]
@@ -326,6 +331,9 @@ fn app_usage(state: State<AppState>) -> Value {
         // (mis. SketchUp dari Dock) tidak ikut dihitung walau Windows mencatatnya sebagai "anak"
         cache.1 = care::own_tree(&sys).into_iter().collect();
         cache.0 = Instant::now();
+        // buang daftar ratusan proses lain; hanya proses DeckCraft yang disimpan
+        *sys = System::new();
+        sys.refresh_processes_specifics(ProcessesToUpdate::Some(&cache.1), true, kind);
     } else {
         let ids = cache.1.clone();
         sys.refresh_processes_specifics(ProcessesToUpdate::Some(&ids), true, kind);
@@ -360,9 +368,16 @@ fn app_usage(state: State<AppState>) -> Value {
 
 /// Pengguna sedang aktif (dipanggil halaman, dibatasi).
 #[tauri::command]
-fn mem_touch() {
+fn mem_touch(app: AppHandle) {
     mem::touch();
+    // baru dipakai lagi setelah didiamkan: kembalikan performa normal
+    if IDLE_LOW.swap(false, Ordering::SeqCst) {
+        mem::set_all_low(&app, false, true);
+    }
 }
+
+/// Jendela yang tampil sedang diturunkan memorinya karena didiamkan.
+static IDLE_LOW: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Daftar proses DeckCraft (inti + WebView2), disegarkan paling sering tiap 60 detik.
 fn own_pids(app: &AppHandle) -> Vec<u32> {
@@ -374,14 +389,16 @@ fn own_pids(app: &AppHandle) -> Vec<u32> {
         sys.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing().with_memory().with_cpu());
         cache.1 = care::own_tree(&sys).into_iter().collect();
         cache.0 = Instant::now();
+        *sys = System::new();
     }
     cache.1.iter().map(|p| p.as_u32()).collect()
 }
 
-/// Saat DeckCraft didiamkan >45 detik: kosongkan working set seluruh prosesnya (sekali per masa diam).
+/// Saat DeckCraft didiamkan: WebView2 diminta memakai memori rendah, lalu working set semua
+/// prosesnya dikembalikan ke Windows (sekali per masa diam).
 fn start_idle_trim(app: AppHandle) {
     mem::touch();
-    std::thread::spawn(move || {
+    let _ = std::thread::Builder::new().name("dc-diam".into()).stack_size(256 * 1024).spawn(move || {
         let mut trimmed = false;
         loop {
             std::thread::sleep(Duration::from_secs(15));
@@ -389,6 +406,9 @@ fn start_idle_trim(app: AppHandle) {
                 trimmed = false;
             } else if !trimmed {
                 trimmed = true;
+                IDLE_LOW.store(true, Ordering::SeqCst);
+                mem::set_all_low(&app, true, true);
+                std::thread::sleep(Duration::from_secs(2)); // beri waktu WebView2 membuang cache-nya
                 mem::trim_pids(&own_pids(&app));
             }
         }
@@ -427,6 +447,10 @@ fn apply_dock(app: &AppHandle) {
         };
         let _ = window.set_size(tauri::PhysicalSize::new(w.max(1) as u32, h.max(1) as u32));
         let _ = window.set_position(tauri::PhysicalPosition::new(x, y));
+        // pasang sekali lagi langsung lewat Windows: pada layar dengan skala berbeda, ukuran di atas
+        // bisa dibulatkan memakai skala monitor lama sehingga menyisakan celah di tepi
+        dockwin::place(raw, x, y, w.max(1), h.max(1));
+        *state.bar_rect.lock().unwrap_or_else(|e| e.into_inner()) = (x, y, w.max(1), h.max(1));
         *state.screen_sig.lock().unwrap_or_else(|e| e.into_inner()) = win::screen_signature(raw);
         if !dock.reserve {
             // langsung disisipkan ke belakang (ini sekaligus melepas "selalu di atas");
@@ -469,39 +493,33 @@ fn apply_dock(app: &AppHandle) {
 /// pencarian, dan pengaturan tetap muncul di atas karena jendelanya "selalu di atas".
 fn bar_layer_watch(app: AppHandle) {
     #[cfg(windows)]
-    std::thread::spawn(move || {
-        // Anti-kedip: bar hanya dikirim ke belakang saat jendela depan BERGANTI (atau tiap ~4 dtk
-        // sebagai pengaman), bukan setiap 350 ms — penataan ulang z-order berulang itulah yang
-        // membuat bar berkedip di atas/bawah File Explorer atau file yang sedang dibuka.
+    let _ = std::thread::Builder::new().name("dc-lapisan".into()).stack_size(256 * 1024).spawn(move || {
         let mut last_fg: isize = 0;
         let mut last_behind = false;
-        let mut ticks: u32 = 0;
+        let mut seen = 0u64;
         loop {
-            std::thread::sleep(std::time::Duration::from_millis(250));
-            ticks = ticks.wrapping_add(1);
             let behind = {
                 let st = app.state::<AppState>();
                 let d = st.dock.lock().unwrap_or_else(|e| e.into_inner());
                 d.visible && !d.reserve
             };
+            // Tidur sampai Windows memberi tahu jendela depan berganti; bangun sendiri hanya
+            // sebagai pengaman (4 dtk di mode "di belakang", 10 dtk di mode biasa).
+            let timed_out = {
+                let g = FG_REV.0.lock().unwrap_or_else(|e| e.into_inner());
+                let (g, t) = FG_REV.1.wait_timeout_while(g, Duration::from_secs(if behind { 4 } else { 10 }), |r| *r == seen).unwrap_or_else(|e| e.into_inner());
+                seen = *g;
+                t.timed_out()
+            };
             let Some(w) = app.get_webview_window("main") else { continue };
             let Ok(h) = w.hwnd() else { continue };
             let raw = h.0 as isize;
-            if behind != last_behind || ticks % 16 == 0 {
+            if behind != last_behind || timed_out {
                 dockwin::back_mode(raw, behind);
-            }
-            if !behind {
-                last_behind = behind;
-                continue;
             }
             let fg = dockwin::foreground();
             // sedang dipakai (diklik/diketik) → biarkan di depan sampai fokus pindah
-            if fg == raw {
-                last_fg = fg;
-                last_behind = behind;
-                continue;
-            }
-            if fg != last_fg || behind != last_behind || ticks % 16 == 0 {
+            if behind && fg != raw && (fg != last_fg || behind != last_behind || timed_out) {
                 dockwin::send_to_back(raw);
             }
             last_fg = fg;
@@ -511,6 +529,10 @@ fn bar_layer_watch(app: AppHandle) {
     #[cfg(not(windows))]
     let _ = app;
 }
+
+/// Nomor pergantian jendela depan (dinaikkan oleh pemberitahuan Windows).
+#[cfg(windows)]
+static FG_REV: (Mutex<u64>, std::sync::Condvar) = (Mutex::new(0), std::sync::Condvar::new());
 
 /// Setelah membuka file/aplikasi dari bar: langsung kembalikan bar ke belakang,
 /// supaya bar tidak sempat tampil di atas jendela yang baru dibuka.
@@ -556,7 +578,10 @@ fn refresh_dock(app: AppHandle) {
         }
         let sig = win::screen_signature(hwnd.0 as isize);
         let changed = *state.screen_sig.lock().unwrap_or_else(|e| e.into_inner()) != sig;
-        if changed {
+        // bilah bergeser dari tempatnya (mis. taskbar baru siap setelah Windows menyala)?
+        let want = *state.bar_rect.lock().unwrap_or_else(|e| e.into_inner());
+        let moved = dockwin::rect(hwnd.0 as isize).is_some_and(|r| r != want);
+        if changed || moved {
             apply_dock(&app);
         }
     }
@@ -670,7 +695,7 @@ fn hide_settings_now(app: &AppHandle) {
         if w.is_visible().unwrap_or(false) {
             let _ = w.hide();
             *app.state::<AppState>().settings_from.lock().unwrap_or_else(|e| e.into_inner()) = Some(Instant::now());
-            mem::hidden(app, "settings", Some(Duration::from_secs(25)));
+            mem::hidden(app, "settings", Some(Duration::from_secs(10)));
         }
     }
 }
@@ -761,7 +786,13 @@ fn place_popover(app: &AppHandle, w: f64, h: f64, ax: f64, ay: f64) -> Result<(i
     let gap = (2.0 * scale) as i32;
     let (ax, ay) = (mp.x + (ax * scale) as i32, mp.y + (ay * scale) as i32);
     let side = app.state::<AppState>().dock.lock().unwrap_or_else(|e| e.into_inner()).side;
+    // batas = area kerja (tanpa taskbar), supaya popup tidak pernah tertutup taskbar
     let (mx, my, mw, mh) = match main.current_monitor() {
+        Ok(Some(m)) if m.work_area().size.width > 0 => {
+            let a = m.work_area();
+            // bilah yang menyisihkan ruang membuat area kerja menyempit; popup tetap di sisi dalamnya
+            (a.position.x, a.position.y, a.size.width as i32, a.size.height as i32)
+        }
         Ok(Some(m)) => (m.position().x, m.position().y, m.size().width as i32, m.size().height as i32),
         _ => (0, 0, 1920, 1080),
     };
@@ -836,8 +867,22 @@ fn hide_panel_now(app: &AppHandle) {
         if p.is_visible().unwrap_or(false) {
             let _ = p.hide();
             app.state::<AppState>().panel.lock().unwrap_or_else(|e| e.into_inner()).hidden_at = Some(Instant::now());
-            mem::hidden(app, "panel", Some(Duration::from_secs(60)));
+            // alat yang diizinkan berjalan di latar hidup di jendela ini: jangan dihancurkan
+            let keep = PANEL_HOLD.load(Ordering::SeqCst);
+            mem::hidden(app, "panel", (!keep).then_some(Duration::from_secs(20)));
         }
+    }
+}
+
+static PANEL_HOLD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Ada alat yang berjalan di latar (`on`), atau semuanya sudah berhenti.
+#[tauri::command]
+fn panel_hold(app: AppHandle, on: bool) {
+    let was = PANEL_HOLD.swap(on, Ordering::SeqCst);
+    let hidden = app.get_webview_window("panel").is_some_and(|p| !p.is_visible().unwrap_or(true));
+    if was != on && hidden {
+        mem::hidden(&app, "panel", (!on).then_some(Duration::from_secs(20)));
     }
 }
 
@@ -965,10 +1010,11 @@ fn schedule_alarm(app: AppHandle, at_ms: Option<f64>) {
             if app.state::<AppState>().alarm_gen.load(Ordering::SeqCst) != gen {
                 return; // dibatalkan / diganti
             }
-            if now_ms() >= at {
+            let left = at.saturating_sub(now_ms());
+            if left == 0 {
                 break;
             }
-            std::thread::sleep(Duration::from_millis(250));
+            std::thread::sleep(Duration::from_millis(left.min(1000)));
         }
         #[cfg(windows)]
         win::play_alert();
@@ -986,11 +1032,24 @@ fn schedule_alarm(app: AppHandle, at_ms: Option<f64>) {
 #[tauri::command]
 fn set_reminders(state: State<AppState>, list: Vec<Reminder>) {
     *state.reminders.lock().unwrap_or_else(|e| e.into_inner()) = list;
+    state.remind_bell.notify_all();
 }
 
 fn start_reminder_thread(app: AppHandle) {
     std::thread::spawn(move || loop {
-        std::thread::sleep(Duration::from_millis(1000));
+        {
+            // tidur sampai pengingat berikutnya (atau daftar berubah). Paling lama 30 dtk, supaya
+            // tetap tepat setelah laptop bangun dari tidur atau jam diubah.
+            let st = app.state::<AppState>();
+            let g = st.reminders.lock().unwrap_or_else(|e| e.into_inner());
+            let fired = st.fired.lock().unwrap_or_else(|e| e.into_inner());
+            let next = g.iter().filter(|r| !fired.contains(&format!("{}@{}", r.id, r.at as u64))).map(|r| r.at).fold(f64::INFINITY, f64::min);
+            drop(fired);
+            let wait = (next - now_ms() as f64).clamp(0.0, 30_000.0) as u64;
+            if wait > 0 {
+                drop(st.remind_bell.wait_timeout(g, Duration::from_millis(wait)));
+            }
+        }
         let now = now_ms() as f64;
         let due: Vec<Reminder> = {
             let state = app.state::<AppState>();
@@ -1149,7 +1208,7 @@ fn hide_search_now(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("search") {
         if w.is_visible().unwrap_or(false) {
             let _ = w.hide();
-            mem::hidden(app, "search", Some(Duration::from_secs(60)));
+            mem::hidden(app, "search", Some(Duration::from_secs(20)));
         }
     }
 }
@@ -1198,18 +1257,9 @@ async fn pick_color(app: AppHandle) -> Result<(), String> {
         *app.state::<AppState>().capture.lock().unwrap_or_else(|e| e.into_inner()) = Some(url);
         let win = match app.get_webview_window("picker") {
             Some(p) => p,
-            None => WebviewWindowBuilder::new(&app, "picker", WebviewUrl::App("picker.html".into()))
-                .title("Ambil warna")
-                .decorations(false)
-                .resizable(false)
-                .skip_taskbar(true)
-                .always_on_top(true)
-                .shadow(false)
-                .visible(false)
-                .additional_browser_args(mem::BROWSER_ARGS)
-                .build()
-                .map_err(|e| e.to_string())?,
+            None => picker_window(&app)?,
         };
+        mem::shown(&app, "picker");
         let _ = win.set_position(tauri::PhysicalPosition::new(x, y));
         let _ = win.set_size(tauri::PhysicalSize::new(w as u32, h as u32));
         let _ = app.emit_to("picker", "picker-start", ());
@@ -1219,6 +1269,22 @@ async fn pick_color(app: AppHandle) -> Result<(), String> {
     }
     #[cfg(not(windows))]
     Err("Hanya tersedia di Windows".into())
+}
+
+/// Jendela layar penuh untuk memilih warna atau area (juga dipakai LiteCap).
+#[cfg_attr(not(windows), allow(dead_code))]
+pub(crate) fn picker_window(app: &AppHandle) -> Result<tauri::WebviewWindow, String> {
+    WebviewWindowBuilder::new(app, "picker", WebviewUrl::App("picker.html".into()))
+        .title("DeckCraft")
+        .decorations(false)
+        .resizable(false)
+        .skip_taskbar(true)
+        .always_on_top(true)
+        .shadow(false)
+        .visible(false)
+        .additional_browser_args(mem::BROWSER_ARGS)
+        .build()
+        .map_err(|e| e.to_string())
 }
 
 /// Gambar layar yang baru ditangkap (diambil sekali, lalu dibuang dari memori).
@@ -1245,7 +1311,7 @@ fn picker_done(app: AppHandle) {
 }
 
 #[cfg_attr(not(windows), allow(dead_code))]
-fn encode_png_fast(rgba: &[u8], w: u32, h: u32) -> Option<Vec<u8>> {
+pub(crate) fn encode_png_fast(rgba: &[u8], w: u32, h: u32) -> Option<Vec<u8>> {
     let mut out = Vec::new();
     {
         let mut enc = png::Encoder::new(&mut out, w, h);
@@ -1278,10 +1344,62 @@ pub(crate) fn sync_dock_from_settings(app: &AppHandle, s: &Value) {
         }
         c
     };
+    bind_keys(app, s);
     if changed {
         hide_panel_now(app);
         let h = app.clone();
         let _ = app.run_on_main_thread(move || apply_dock(&h));
+    }
+}
+
+/// Pintasan bawaan: (nama di `settings.keys`, kombinasi).
+const KEYS: [(&str, &str); 5] = [("bar", SHORTCUT), ("search", SEARCH_SHORTCUT), ("dock", DOCK_SHORTCUT), ("cap", "ctrl+alt+g"), ("text", "ctrl+alt+t")];
+
+/// Daftarkan ulang pintasan global bila berubah. Kombinasi yang bentrok dengan aplikasi lain
+/// dilaporkan ke pengguna; yang dikosongkan ("") berarti dimatikan.
+fn bind_keys(app: &AppHandle, s: &Value) {
+    use tauri_plugin_global_shortcut::GlobalShortcutExt;
+    let want: Vec<(&str, String)> = KEYS.iter().map(|(k, d)| (*k, s["keys"][*k].as_str().unwrap_or(d).trim().to_lowercase())).collect();
+    let sig = format!("{want:?}");
+    {
+        let st = app.state::<AppState>();
+        let mut cur = st.keys.lock().unwrap_or_else(|e| e.into_inner());
+        if *cur == sig {
+            return;
+        }
+        *cur = sig;
+    }
+    let gs = app.global_shortcut();
+    let _ = gs.unregister_all();
+    let mut failed = Vec::new();
+    for (name, combo) in want.into_iter().filter(|(_, c)| !c.is_empty()) {
+        let r = gs.on_shortcut(combo.as_str(), move |app, _s, e| {
+            if e.state != ShortcutState::Pressed {
+                return;
+            }
+            let h = app.clone();
+            match name {
+                "bar" => set_visible(app, None),
+                "dock" => dock::toggle(app),
+                "search" => {
+                    tauri::async_runtime::spawn(async move {
+                        let _ = open_search_inner(&h);
+                    });
+                }
+                // tampilan bilah yang menjalankan, supaya hasil dan galatnya bisa diberitahukan
+                "cap" | "text" => {
+                    let _ = h.emit_to("main", "cap-key", if name == "cap" { "area" } else { "text" });
+                }
+                _ => {}
+            }
+        });
+        if r.is_err() {
+            failed.push(combo.split('+').map(|p| p[..1].to_uppercase() + &p[1..]).collect::<Vec<_>>().join("+"));
+        }
+    }
+    if !failed.is_empty() {
+        let text = format!("Pintasan {} sedang dipakai aplikasi lain", failed.join(" & "));
+        store::set_and_emit(app, "notice", serde_json::json!({ "text": text, "at": now_ms() }), "rust");
     }
 }
 
@@ -1299,6 +1417,30 @@ fn saved_dock(s: &Value) -> Dock {
     let custom = if side == Side::Taskbar { s["thickH"].as_f64() } else { s["thickV"].as_f64() };
     let size = custom.filter(|v| *v >= 80.0).unwrap_or(preset);
     Dock { side, reserve: s["reserve"].as_bool().unwrap_or(true), visible: true, size }
+}
+
+/// Satu thread untuk menyalakan/mematikan layanan jaringan (LAN dan Sambung HP) sesuai
+/// pengaturan. Tidur sampai ada perubahan data; tidak memeriksa berkala.
+fn start_services(app: AppHandle) {
+    let _ = std::thread::Builder::new().name("dc-layanan".into()).stack_size(256 * 1024).spawn(move || {
+        let store = app.state::<Arc<Store>>().inner().clone();
+        let mut seen = 0;
+        loop {
+            lan::tick(&app);
+            phone::tick(&app);
+            auto::sync(&app);
+            seen = store.wait_change(seen, None);
+        }
+    });
+}
+
+/// Teks menu tray sesuai bahasa yang dipilih.
+fn tr<'a>(s: &Value, id: &'a str, en: &'a str) -> &'a str {
+    if s["lang"].as_str() == Some("en") {
+        en
+    } else {
+        id
+    }
 }
 
 fn main() {
@@ -1321,12 +1463,16 @@ fn main() {
             reminders: Mutex::new(Vec::new()),
             fired: Mutex::new(std::collections::HashSet::new()),
             capture: Mutex::new(None),
-            icons: Mutex::new(std::collections::HashMap::new()),
+            icons: cache::Lru::new(6 << 20),
+            bar_rect: Mutex::new((0, 0, 0, 0)),
+            keys: Mutex::new(String::new()),
+            remind_bell: std::sync::Condvar::new(),
             settings_from: Mutex::new(None),
         })
         .manage(google::Google::default())
         .manage(dock::DockState::default())
         .manage(mem::MemState::default())
+        .manage(cap::Cap::default())
         .manage(Arc::new(lan::Lan::default()))
         .manage(Arc::new(phone::Phone::default()))
         .manage(Arc::new(ext::Ext::default()))
@@ -1335,6 +1481,7 @@ fn main() {
         .manage(Arc::new(donasi::Donasi::default()))
         .setup(|app| {
             let handle = app.handle().clone();
+            diag::init(&handle);
             start_idle_trim(handle.clone());
             let store = Store::load(&handle);
             let settings = store.get("settings");
@@ -1346,11 +1493,11 @@ fn main() {
             apply_blur(&handle, settings["blur"].as_bool().unwrap_or(true));
 
             // Ikon di system tray.
-            let toggle = MenuItem::with_id(app, "toggle", "Tampilkan / Sembunyikan  (Ctrl+Alt+B)", true, None::<&str>)?;
-            let search_item = MenuItem::with_id(app, "search", "Cari…  (Ctrl+Alt+Spasi)", true, None::<&str>)?;
-            let settings_item = MenuItem::with_id(app, "settings", "Pengaturan…", true, None::<&str>)?;
-            let about = MenuItem::with_id(app, "about", "Tentang DeckCraft", true, None::<&str>)?;
-            let quit = MenuItem::with_id(app, "quit", "Keluar", true, None::<&str>)?;
+            let toggle = MenuItem::with_id(app, "toggle", tr(&settings, "Tampilkan / Sembunyikan  (Ctrl+Alt+B)", "Show / Hide  (Ctrl+Alt+B)"), true, None::<&str>)?;
+            let search_item = MenuItem::with_id(app, "search", tr(&settings, "Cari…  (Ctrl+Alt+Spasi)", "Search…  (Ctrl+Alt+Space)"), true, None::<&str>)?;
+            let settings_item = MenuItem::with_id(app, "settings", tr(&settings, "Pengaturan…", "Settings…"), true, None::<&str>)?;
+            let about = MenuItem::with_id(app, "about", tr(&settings, "Tentang DeckCraft", "About DeckCraft"), true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", tr(&settings, "Keluar", "Quit"), true, None::<&str>)?;
             let sep = tauri::menu::PredefinedMenuItem::separator(app)?;
             let menu = Menu::with_items(app, &[&toggle, &search_item, &settings_item, &sep, &about, &quit])?;
             let mut tray = TrayIconBuilder::with_id("main")
@@ -1389,53 +1536,31 @@ fn main() {
             }
             tray.build(app)?;
 
+            #[cfg(not(windows))]
             clip::start(handle.clone());
+            #[cfg(windows)]
+            {
+                let (h, h2) = (handle.clone(), handle.clone());
+                dockwin::watch_events(
+                    move || clip::check(&h),
+                    move || {
+                        auto::on_foreground(&h2);
+                        *FG_REV.0.lock().unwrap_or_else(|e| e.into_inner()) += 1;
+                        FG_REV.1.notify_all();
+                    },
+                );
+            }
+            {
+                let h = handle.clone();
+                std::thread::spawn(move || {
+                    notify::register(&h);
+                    cache::disk_prune(&h);
+                });
+            }
             start_reminder_thread(handle.clone());
 
-            // Pintasan keyboard global. Bila bentrok dengan aplikasi lain, DeckCraft tetap
-            // berjalan dan memberi tahu pengguna (bukan gagal terbuka).
-            {
-                use tauri_plugin_global_shortcut::GlobalShortcutExt;
-                let gs = app.global_shortcut();
-                let mut failed = Vec::new();
-                if gs
-                    .on_shortcut(SHORTCUT, |app, _s, e| {
-                        if e.state == ShortcutState::Pressed {
-                            set_visible(app, None);
-                        }
-                    })
-                    .is_err()
-                {
-                    failed.push("Ctrl+Alt+B");
-                }
-                if gs
-                    .on_shortcut(SEARCH_SHORTCUT, |app, _s, e| {
-                        if e.state == ShortcutState::Pressed {
-                            let h = app.clone();
-                            tauri::async_runtime::spawn(async move {
-                                let _ = open_search_inner(&h);
-                            });
-                        }
-                    })
-                    .is_err()
-                {
-                    failed.push("Ctrl+Alt+Spasi");
-                }
-                if gs
-                    .on_shortcut(DOCK_SHORTCUT, |app, _s, e| {
-                        if e.state == ShortcutState::Pressed {
-                            dock::toggle(app);
-                        }
-                    })
-                    .is_err()
-                {
-                    failed.push("Ctrl+Alt+D");
-                }
-                if !failed.is_empty() {
-                    let text = format!("Pintasan {} sedang dipakai aplikasi lain", failed.join(" & "));
-                    store::set_and_emit(&handle, "notice", serde_json::json!({ "text": text, "at": now_ms() }), "rust");
-                }
-            }
+            // Pintasan keyboard global (bisa diubah di Pengaturan).
+            bind_keys(&handle, &settings);
             apply_dock(&handle);
 
             // Windows dimatikan / keluar akun: simpan semua pengaturan saat itu juga.
@@ -1449,8 +1574,7 @@ fn main() {
                 });
             }
             // Berbagi di jaringan yang sama (aktif hanya bila dinyalakan pengguna).
-            lan::start(handle.clone());
-            phone::start(handle.clone());
+            start_services(handle.clone());
             ext::start(handle.clone());
 
             // Dock melayang (opsional). Saat mati, jendelanya tidak dibuat sama sekali.
@@ -1471,6 +1595,10 @@ fn main() {
         .on_window_event(|window, event| match event {
             WindowEvent::ScaleFactorChanged { .. } if window.label() == "main" => apply_dock(window.app_handle()),
             // Jendela panel tidak benar-benar ditutup, hanya disembunyikan.
+            WindowEvent::CloseRequested { api, .. } if window.label() == "main" => {
+                api.prevent_close();
+                set_visible(window.app_handle(), Some(false));
+            }
             WindowEvent::CloseRequested { api, .. } if matches!(window.label(), "panel" | "search" | "picker" | "settings" | "dock") => {
                 api.prevent_close();
                 let _ = window.hide();
@@ -1479,6 +1607,33 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             store::state_get,
+            store::state_get_key,
+            notify::notify_show,
+            net::ext_fetch,
+            ai::ai_key_set,
+            ai::ai_status,
+            ai::ai_models,
+            ai::ai_chat,
+            ai::ai_cancel,
+            ai::ai_image,
+            auto::auto_move,
+            net::open_url,
+            preview::preview_file,
+            rmbg::rmbg_status,
+            rmbg::rmbg_install,
+            rmbg::rmbg_run,
+            diag::diag_log,
+            diag::diag_report,
+            diag::cache_clear,
+            cap::cap_start,
+            cap::cap_data,
+            cap::cap_done,
+            cap::cap_cancel,
+            cap::rec_open,
+            cap::rec_close,
+            cap::rec_begin,
+            cap::rec_chunk,
+            cap::rec_end,
             donasi::dev_info,
             ext::ext_photo,
             store::state_set,
@@ -1544,6 +1699,7 @@ fn main() {
             hide_settings,
             open_panel,
             hide_panel,
+            panel_hold,
             schedule_alarm,
             dock::dock_config,
             dock::dock_layout,
@@ -1574,6 +1730,10 @@ fn main() {
             lan::lan_send,
             lan::lan_list,
             lan::lan_download,
+            lan::lan_preview,
+            lan::lan_profile,
+            lan::lan_code,
+            lan::lan_rekey,
             phone::phone_config,
             paircode::pair_code_new,
             paircode::pair_code_cancel,
@@ -1590,6 +1750,9 @@ fn main() {
             ext::ext_pdf,
             ext::ext_dev_add,
             ext::ext_shot,
+            ext::ext_rollback,
+            ext::ext_save,
+            ext::ext_pick,
             aset::aset_list,
             aset::aset_download,
             aset::aset_preview,
