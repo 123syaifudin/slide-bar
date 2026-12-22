@@ -1,6 +1,47 @@
 <!doctype html>
 <html lang="id">
 <head>
+<script id="sb-bahasa">(function(D){
+var X=new Map(),P=[],memo=new Map(),on=false;
+for(var k in D){if(k.indexOf("{}")<0)X.set(k,D[k]);else P.push([k,D[k],null,k.split("{}")[0],k.slice(k.lastIndexOf("{}")+2)]);}
+P.sort(function(a,b){return b[0].length-a[0].length});
+// teks utuh atau teks tanpa ikon/tanda baca di tepinya; pola pendek ("{} ke {}") tidak boleh mendahuluinya
+var TEPI=/^([^A-Za-z0-9"“(@+]*)([\s\S]*?)([\s:…·.✓›!?↗]*)$/;
+function look(t){
+if(X.has(t))return X.get(t);
+var q=t.match(TEPI);if(q&&(q[1]||q[3])&&X.has(q[2]))return q[1]+X.get(q[2])+q[3];
+if(memo.has(t))return memo.get(t);
+var o=null;
+if(t.length<500)for(var i=0;i<P.length;i++){var p=P[i];if(!t.startsWith(p[3])||!t.endsWith(p[4])||(p[0].length<13&&t.length>26))continue;p[2]=p[2]||new RegExp("^"+p[0].split("{}").map(function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join("([\\s\\S]*?)")+"$");var m=t.match(p[2]);if(!m)continue;var n=1;o=p[1].replace(/\{\}/g,function(){var x=m[n++]||"";return look(x.trim())||x});break;}
+if(memo.size>500)memo.clear();
+memo.set(t,o);return o;
+}
+function tr(s){
+if(!on||typeof s!=="string")return s;
+var t=s.replace(/\s+/g," ").trim();if(!/[A-Za-z]{2}/.test(t))return s;
+var r=look(t);
+if(r==null){var m=t.match(TEPI);if(m&&(m[1]||m[3])){var c=look(m[2]);if(c!=null)r=m[1]+c+m[3];}}
+return r==null?s:s.match(/^\s*/)[0]+r+s.match(/\s*$/)[0];
+}
+var SKIP="[data-raw],script,style,textarea,[contenteditable=true],[contenteditable=plaintext-only]",AT=["title","placeholder","aria-label"];
+function text(n){if(n.parentElement&&n.parentElement.closest(SKIP))return;var r=tr(n.nodeValue);if(r!==n.nodeValue)n.nodeValue=r;}
+function attr(e){AT.forEach(function(a){var v=e.getAttribute(a);if(v){var r=v.indexOf("<")<0?tr(v):v.replace(/[^<>]+(?=<|$)/g,tr);if(r!==v)e.setAttribute(a,r);}});}
+function walk(r){
+if(r.nodeType===3)return text(r);
+if(r.nodeType!==1||r.closest("[data-raw],script,style"))return;
+attr(r);r.querySelectorAll("[title],[placeholder],[aria-label]").forEach(attr);
+var w=document.createTreeWalker(r,4),l=[];while(w.nextNode())l.push(w.currentNode);l.forEach(text);
+}
+function start(){
+on=true;document.documentElement.lang="en";
+var F=CanvasRenderingContext2D.prototype;["fillText","strokeText","measureText"].forEach(function(k){var f=F[k];F[k]=function(){var a=[].slice.call(arguments);a[0]=tr(String(a[0]));return f.apply(this,a);};});
+if(window.SBX&&SBX.toast){var T=SBX.toast;SBX.toast=function(t){return T(tr(String(t)));};}
+walk(document.body);
+new MutationObserver(function(l){l.forEach(function(m){if(m.type==="attributes")attr(m.target);else if(m.type==="characterData")text(m.target);else m.addedNodes.forEach(walk);});}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT});
+}
+function go(){if(window.SBX&&SBX.info)SBX.info().then(function(i){if(i&&i.lang==="en")start();}).catch(function(){});}
+document.body?go():addEventListener("DOMContentLoaded",go);
+})({"{} aset":"{} assets","Coba kata lain":"Try another word","Folder ini masih kosong":"This folder is empty","Label":"Labels","Buat":"Create","Arsip":"Archive","{} · {} foto":"{} · {} photos","{} laporan":"{} reports","{} foto":"{} photos","di foto":"on the photo","terakhir":"last","Diambil":"Taken","dikirim":"sent","kemajuan":"progress","Memuat foto asli":"Loading original photo","Keluar dari layar penuh":"Exit full screen","Buka layar penuh":"Open full screen","Lebih {}":"Over by {}","Lebih":"Over","{} ke {}":"{} to {}","Hapus “{}”":"Delete “{}”","Belum":"Not yet","{} lagi":"{} to go","{} kata":"{} words","Folder baru":"New folder","Pengaturan bot":"Bot settings","Cari nama, pengirim":"Search name, sender","Ukuran gambar":"Image size","Favorit":"Favourites","Keterangan foto":"Photo caption","Pindah ke folder":"Move to folder","Simpan ke PC":"Save to PC","Nama folder, mis. 50%":"Folder name, e.g. 50%","mis. Pengecoran kolom lantai 2 as B-3":"e.g. Casting second-floor column B-3","Pustaka":"Library","Gagal sinkron":"Sync failed","Semua foto":"All photos","{} — klik kanan untuk subfolder, ganti nama, hapus":"{} — right-click for subfolder, rename, delete","Belum ada folder":"No folders yet","Klik untuk sinkron sekarang":"Click to sync now","Belum ada foto":"No photos yet","Seret foto ke nama folder di samping, atau seret file dari Explorer ke sini":"Drag photos onto a folder name, or drag files here from Explorer","Kirim foto ke grup Telegram, atau klik Unggah. Tulis #Nama_Folder di keterangan foto supaya langsung masuk folder — tambah persen (mis. 45%) untuk subfolder kemajuan":"Send photos to the Telegram group, or click Upload. Write #Folder_Name in the caption to file them — add a percentage (e.g. 45%) for a progress subfolder","Pilih":"Select","Tampilkan {} lagi":"Show {} more","{} dipilih":"{} selected","Pilih semua":"Select all","Keterangan":"Caption","Menyimpan ke PC":"Saving to PC","Mengunggah ke Telegram":"Uploading to Telegram","dan masuk folder {}":"and into folder {}","Lepaskan untuk mengunggah":"Drop to upload","File dikirim ke grup Telegram":"Files are sent to the Telegram group","Maks 50 MB per file":"Max 50 MB per file","Unggah":"Upload","Belum ada grup yang terlihat. Pastikan bot sudah dimasukkan ke grup, lalu kirim":"No groups visible yet. Make sure the bot is in the group, then send","di grup itu dan klik Temukan lagi":"in that group and click Find again","Pilih grup penyimpanan":"Choose the storage group","Tempel token bot":"Paste the bot token","tersambung. Klik Temukan untuk melihat grup tempat bot berada":"connected. Click Find to see the bot's groups","Temukan grup":"Find groups","Ganti token":"Change token","Sambungkan bot":"Connect bot","Kembali ke galeri":"Back to gallery","Sambungkan TeCloud ke Telegram":"Connect TeCloud to Telegram","Foto dan file disimpan di grup Telegram pribadi Anda, lewat bot milik Anda sendiri. TeCloud menampilkannya sebagai galeri yang rapi dan bisa dipilah ke folder":"Photos and files live in your private Telegram group through your own bot. TeCloud shows them as a tidy gallery you can sort into folders","Buat bot Anda sendiri":"Create your own bot","Di Telegram buka":"In Telegram, open","beri nama, misalnya":"give it a name, for example","yang diberikan. Token ini rahasia — jangan dibagikan":"you receive. This token is secret — do not share it","Buat grup pribadi & jadikan bot admin":"Create a private group & make the bot an admin","Buat grup baru, tambahkan bot Anda, lalu jadikan":"Create a new group, add your bot, then make it an","supaya bot bisa melihat foto. Setelah itu kirim":"so it can see photos. After that send","di grup":"in the group","Bot hanya bisa melihat pesan sejak ia menjadi admin grup. Batas Telegram: unduh maks 20 MB, unggah maks 50 MB per file":"The bot only sees messages from when it became an admin. Telegram limits: 20 MB downloads, 50 MB uploads per file","Biarkan Slide Bar menyala — foto yang belum diambil hanya disimpan Telegram ±24 jam":"Keep DeckCraft running — Telegram only holds uncollected photos for about 24 hours","Pengaturan TeCloud":"TeCloud settings","Penyimpanan Anda ada di grup Telegram. Susunan folder ikut tersimpan di grup (pesan berisi":"Your storage is the Telegram group. The folder layout is kept there too (the message containing","yang di-pin bot), jadi laptop lain dengan bot yang sama ikut rapi":"pinned by the bot), so other PCs with the same bot stay in step","Jumlah item":"Items","Ganti grup":"Change group","Putuskan bot":"Disconnect bot","Memutuskan bot hanya menghapus token & cache di laptop ini. Foto di grup Telegram tidak ikut terhapus":"Disconnecting only removes the token & cache on this PC. Photos in the Telegram group are not deleted","Putar":"Rotate","Lebih dari 20 MB — bot Telegram tidak bisa mengunduhnya, buka langsung di Telegram":"Over 20 MB — Telegram bots cannot download it, open it in Telegram","dari":"from","Resolusi":"Resolution","Pengirim":"Sender","Tersimpan di":"Stored in","Tersinkron dengan Telegram":"Synced with Telegram","Letak":"Location","Folder utama":"Main folder","Nama folder tidak boleh memakai tanda /":"Folder names cannot contain /","{} item dipindah ke {}":"{} items moved to {}","Pindah {} item ke folder":"Move {} items to a folder","Keluarkan dari folder":"Remove from folder","Subfolder baru":"New subfolder","Ganti nama folder":"Rename folder","(termasuk subfolder)":"(including subfolders)","Hapus folder “{}”":"Delete folder “{}”","Hapus folder":"Delete folder","{} file terunggah ke Telegram":"{} files uploaded to Telegram","Bot belum menjadi admin grup — foto baru tidak akan terlihat. Jadikan bot admin di pengaturan grup":"The bot is not a group admin — new photos will not appear. Make it an admin in the group's settings","Ditambahkan ke Favorit":"Added to Favourites","Dihapus dari Favorit":"Removed from Favourites","{} file disimpan di Unduhan › Slide Bar › TeCloud":"{} files saved to Downloads › Slide Bar › TeCloud","Hapus {} item":"Delete {} items","Item dihapus juga dari grup Telegram bila bot masih bisa menghapusnya (umumnya pesan kurang dari 48 jam). Yang lebih lama hanya disembunyikan dari TeCloud dan tetap ada di grup":"Items are also deleted from the Telegram group if the bot still can (usually messages under 48 hours old). Older ones are only hidden from TeCloud and stay in the group","{} disembunyikan (terlalu lama untuk dihapus bot)":"{} hidden (too old for the bot to delete)","{} dihapus":"{} deleted","Demi keamanan, program/skrip hanya ditampilkan di folder, tidak dijalankan":"For safety, programs/scripts are only shown in their folder, not run","Keterangan disimpan":"Caption saved","Keterangan dihapus":"Caption deleted","Uraian kegiatan di foto. Ikut tersimpan di grup Telegram dan otomatis muncul di laporan":"What the photo shows. Also saved in the Telegram group and used in reports","Putuskan bot dari TeCloud":"Disconnect the bot from TeCloud","Token dan cache di laptop ini dihapus. Foto di grup Telegram tetap aman, dan bisa disambungkan lagi kapan saja":"The token and cache on this PC are removed. Photos in the Telegram group stay safe and you can reconnect any time","Belum tersambung":"Not connected","Tersinkron · {}":"Synced · {}","Catatan Lapangan":"Field notes","+ Kirim foto":"+ Send photos","Nama folder":"Folder name","+ Folder baru…":"+ New folder…","+ Subfolder baru…":"+ New subfolder…","Tempel token bot ›":"Paste the bot token ›","Putuskan":"Disconnect","Memuat galeri…":"Loading gallery…","Buka di Telegram":"Open in Telegram","Buka":"Open","Salin":"Copy","Menyinkronkan…":"Syncing…","Batal":"Cancel","Kemarin {}":"Yesterday {}","Grup":"Group","Simpan":"Save","Sinkron sekarang":"Sync now","Hapus":"Delete","Tersinkron {}":"Synced {}","Tersinkron":"Synced","Nama":"Name","Folder":"Folders","→ kirim":"→ send","Buka {}":"Open {}","Dokumen":"Documents","Gagal sinkron: {}":"Sync failed: {}","Tersinkron {} · {}":"Synced {} · {}","Ganti nama…":"Rename…","Hari ini":"Today","{} item":"{} items","{} dari {}":"{} of {}","Ganti nama":"Rename","Kemarin":"Yesterday","Tidak ada yang cocok":"Nothing matches","Tutup (Esc)":"Close (Esc)","Terbaru":"Recent","Grup: {}":"Group: {}","Ukuran":"Size","Sinkron terakhir":"Last sync","dari {}":"from {}","Sambungkan bot dulu":"Connect a bot first"});</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TeCloud</title>
@@ -255,6 +296,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 @container (max-width:640px){.zoom{display:none}.search{width:150px}.bar h1{font-size:19px}}
 @container (max-width:500px){.search{display:none}}
 .nav span:nth-child(2){overflow:hidden;text-overflow:ellipsis}
+.scroll{position:relative;user-select:none;-webkit-user-select:none}.band{position:absolute;z-index:4;border:1.5px solid var(--accent);background:rgba(10,132,255,.14);border-radius:4px;pointer-events:none}
 </style>
 </head>
 <body>
@@ -371,8 +413,8 @@ html,body{overflow:hidden;overscroll-behavior:none}
     const diff = Math.round((new Date(td.toDateString()) - new Date(d.toDateString())) / D);
     if (diff === 0) return "Hari ini";
     if (diff === 1) return "Kemarin";
-    if (diff < 7) return d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
-    return d.toLocaleDateString("id-ID", { month: "long", year: "numeric" });
+    if (diff < 7) return d.toLocaleDateString(document.documentElement.lang === "en" ? "en-GB" : "id-ID", { weekday: "long", day: "numeric", month: "long" });
+    return d.toLocaleDateString(document.documentElement.lang === "en" ? "en-GB" : "id-ID", { month: "long", year: "numeric" });
   }
   function list() {
     let l = items;
@@ -424,7 +466,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
       <button class="pill pri up" data-act="upload">${S(IC.up)}Unggah</button>${winInfo && (winInfo.canFull || winInfo.full) ? `<button class="ib" data-act="full" title="${winInfo.full ? "Keluar dari layar penuh" : "Buka layar penuh"}">${S(winInfo.full ? IC.shrink : IC.expand)}</button>` : ""}</div>
       <div class="scroll" style="--ts:${ts}px">${groups.map((g) => `<div class="day"><b>${g.k}</b><small>${g.items.length} item</small><button data-selday="${esc(g.k)}">Pilih</button></div><div class="grid">${g.items.map(tile).join("")}</div>`).join("") || empty}
       ${l.length > limit ? `<div class="more"><button class="pill" data-act="more">Tampilkan ${Math.min(400, l.length - limit)} lagi</button></div>` : ""}</div>
-      ${sel.size ? `<div class="selbar"><b>${sel.size} dipilih</b><button data-act="move">${S(IC.move)}Pindah ke folder</button><button data-act="save">${S(IC.dl)}Simpan ke PC</button><button data-act="cap">${S(IC.pen)}Keterangan</button><button data-act="favsel">${S(IC.fav)}Favorit</button><button class="rd" data-act="del">${S(IC.trash)}Hapus</button><button data-act="clearsel" title="Batal">${S(IC.x)}</button></div>` : ""}
+      ${sel.size ? `<div class="selbar"><b>${sel.size} dipilih</b><button data-act="selall">${S(IC.check)}Pilih semua</button><button data-act="move">${S(IC.move)}Pindah ke folder</button><button data-act="save">${S(IC.dl)}Simpan ke PC</button><button data-act="cap">${S(IC.pen)}Keterangan</button><button data-act="favsel">${S(IC.fav)}Favorit</button><button class="rd" data-act="del">${S(IC.trash)}Hapus</button><button data-act="clearsel" title="Batal">${S(IC.x)}</button></div>` : ""}
       ${upload ? `<div class="uptoast"><b><span>${upload.kind === "save" ? "Menyimpan ke PC" : "Mengunggah ke Telegram"}</span><span>${Math.min(upload.done + 1, upload.total)}/${upload.total}</span></b><small>${esc(upload.name || "")}${upload.kind === "save" ? "" : " → " + esc(upload.folder || "Pustaka")}</small><div class="pbar"><i style="width:${Math.round((100 * upload.done) / Math.max(1, upload.total))}%"></i></div></div>` : ""}
       ${dropping ? `<div class="dropzone"><div>${S(IC.up)}<b>Lepaskan untuk mengunggah</b><small>File dikirim ke grup Telegram ${esc(status ? status.group : "")}${view.name === "folder" ? ` dan masuk folder ${esc(view.f)}` : ""}<br>Maks 50 MB per file</small></div></div>` : ""}
     </div>`;
@@ -441,7 +483,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
       <div class="step"><span class="n">3</span><div><b>${has ? "Pilih grup penyimpanan" : "Tempel token bot"}</b>
         ${has ? `<p>Bot <b>@${esc(status.bot)}</b> tersambung. Klik Temukan untuk melihat grup tempat bot berada.</p>
           <div class="acts" style="margin:6px 0 0"><button class="pill pri" data-act="find" style="flex:0" ${s.busy ? "disabled" : ""}>${s.busy ? '<span class="spin"></span>' : ""}Temukan grup</button><button class="pill" data-act="retoken" style="flex:0">Ganti token</button></div>${groups}`
-        : `<p>Token disimpan aman di Windows Credential Manager dan hanya dipakai untuk menghubungi api.telegram.org.</p>
+        : `<p>Token disimpan terenkripsi di laptop ini dan hanya dipakai untuk menghubungi api.telegram.org.</p>
           <div class="f"><div class="inp"><input id="tok" type="password" autocomplete="off" spellcheck="false" placeholder="123456789:AAH…" value="${esc(s.token)}"><span>token</span></div></div>
           <div class="acts" style="margin:10px 0 0"><button class="pill pri" data-act="savetoken" style="flex:0" ${s.busy ? "disabled" : ""}>${s.busy ? '<span class="spin"></span>' : ""}Sambungkan bot</button></div>`}
         ${s.err ? `<div class="err">${esc(s.err)}</div>` : ""}${s.warn ? `<div class="warn">${esc(s.warn)}</div>` : ""}</div></div>
@@ -476,7 +518,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
         <div class="acts" style="justify-content:center">${i.size > 20e6 ? `<button class="pill pri" data-act="telegram">Buka di Telegram</button>` : `<button class="pill pri" data-act="openfile">${i.type === "video" ? "Putar" : "Buka"}</button><button class="pill" data-act="telegram">Buka di Telegram</button>`}</div>
         ${i.size > 20e6 ? `<small>Lebih dari 20 MB — bot Telegram tidak bisa mengunduhnya, buka langsung di Telegram.</small>` : ""}</div>`;
     }
-    return `<div class="viewer"><div class="vtop"><button class="vbtn" data-act="close" title="Tutup (Esc)">${S(IC.x)}</button><div class="vt"><b>${d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</b><small>${d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}${i.from ? " · dari " + esc(i.from) : ""}${i.folder ? " · " + esc(i.folder.split("/").join(" › ")) : ""}</small>${i.cap ? `<div class="vcap">${esc(i.cap)}</div>` : ""}</div>
+    return `<div class="viewer"><div class="vtop"><button class="vbtn" data-act="close" title="Tutup (Esc)">${S(IC.x)}</button><div class="vt"><b>${d.toLocaleDateString(document.documentElement.lang === "en" ? "en-GB" : "id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</b><small>${d.toLocaleTimeString(document.documentElement.lang === "en" ? "en-GB" : "id-ID", { hour: "2-digit", minute: "2-digit" })}${i.from ? " · dari " + esc(i.from) : ""}${i.folder ? " · " + esc(i.folder.split("/").join(" › ")) : ""}</small>${i.cap ? `<div class="vcap">${esc(i.cap)}</div>` : ""}</div>
       <button class="vbtn${i.fav ? " on" : ""}" data-act="vfav" title="Favorit">${S(IC.fav)}</button><button class="vbtn" data-act="cap" title="Keterangan foto">${S(IC.pen)}</button><button class="vbtn" data-act="info" title="Info">${S(IC.info)}</button><button class="vbtn" data-act="move" title="Pindah ke folder">${S(IC.move)}</button><button class="vbtn" data-act="save" title="Simpan ke PC">${S(IC.dl)}</button><button class="vbtn" data-act="del" title="Hapus">${S(IC.trash)}</button></div>
       <div class="vimg">${body}${idx > 0 ? `<button class="varr l" data-act="prev">${S(IC.left)}</button>` : ""}${idx < l.length - 1 ? `<button class="varr r" data-act="next">${S(IC.right)}</button>` : ""}
       ${info ? `<div class="vinfo"><div><span>Nama</span><b>${esc(i.name)}</b></div><div><span>Ukuran</span><b>${size(i.size)}</b></div>${i.w ? `<div><span>Resolusi</span><b>${i.w} × ${i.h}</b></div>` : ""}<div><span>Pengirim</span><b>${esc(i.from || "—")}</b></div><div><span>Folder</span><b>${esc(i.folder ? i.folder.split("/").join(" › ") : "—")}</b></div><div><span>Keterangan</span><b>${esc(i.cap || "—")}</b></div>${i.ex ? `<div><span>Diambil</span><b>${esc(i.ex.replace(/^(\d{4})-(\d\d)-(\d\d) /, "$3/$2/$1 "))}</b></div>` : ""}<div><span>Tersimpan di</span><b>Telegram</b></div></div>` : ""}</div>
@@ -532,7 +574,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
         if (ph) { const img = document.createElement("img"); img.src = url; img.alt = ""; ph.replaceWith(img); }
       }
       // batasi memori
-      while (thumbs.size > 800) thumbs.delete(thumbs.keys().next().value);
+      while (thumbs.size > 500) thumbs.delete(thumbs.keys().next().value);
     } catch (_) {}
     thumbBusy = false;
     if (want.size) fetchThumbs();
@@ -717,9 +759,90 @@ html,body{overflow:hidden;overscroll-behavior:none}
 
   /* ---------- seret foto ke folder (tanpa drag HTML) ---------- */
   let drag = null, justDragged = false;
+  /* ---------- pilih banyak dengan sapuan ----------
+     - Mulai dari lingkaran centang (atau foto mana pun saat sudah memilih) lalu geser: rentang ikut
+       terpilih, seperti galeri HP. Geser balik = batal. Mulai dari foto terpilih = menghapus pilihan.
+     - Mulai dari ruang kosong: kotak pilihan, seperti di File Explorer. */
+  let sweep = null, band = null, lastPick = null;
+  const tiles = () => [...app.querySelectorAll(".tile")];
+  const mark = () => tiles().forEach((t) => t.classList.toggle("sel", sel.has(t.dataset.id)));
+  function applySweep(ids) {
+    sel = new Set(sweep.base);
+    ids.forEach((id) => (sweep.add ? sel.add(id) : sel.delete(id)));
+    sweep.moved = true;
+    mark();
+  }
+  /** Gulir otomatis saat sapuan mendekati tepi atas atau bawah. */
+  function edge() {
+    const g = sweep || band;
+    const sc = $(".scroll");
+    if (!g || !sc) return;
+    const r = sc.getBoundingClientRect(), d = g.cy < r.top + 46 ? g.cy - r.top - 46 : g.cy > r.bottom - 46 ? g.cy - r.bottom + 46 : 0;
+    if (d) { sc.scrollTop += d / 3; move(g.cx, g.cy); }
+    g.raf = requestAnimationFrame(edge);
+  }
+  function move(x, y) {
+    if (sweep) {
+      const t = (document.elementFromPoint(x, y) || app).closest(".tile");
+      if (!t) return;
+      const all = tiles().map((k) => k.dataset.id), a = all.indexOf(sweep.id), b = all.indexOf(t.dataset.id);
+      if (a < 0 || b < 0 || (a === b && !sweep.moved)) return;
+      applySweep(all.slice(Math.min(a, b), Math.max(a, b) + 1));
+      return;
+    }
+    const sc = $(".scroll"), o = sc.getBoundingClientRect();
+    const px = x - o.left, py = y - o.top + sc.scrollTop;
+    const L = Math.min(px, band.x), T = Math.min(py, band.y), W = Math.abs(px - band.x), H = Math.abs(py - band.y);
+    if (!band.el) {
+      if (W + H < 10) return;
+      band.el = document.createElement("div");
+      band.el.className = "band";
+      sc.append(band.el);
+    }
+    Object.assign(band.el.style, { left: L + "px", top: T + "px", width: W + "px", height: H + "px" });
+    sel = new Set(band.base);
+    for (const t of tiles()) {
+      const r = t.getBoundingClientRect(), tx = r.left - o.left, ty = r.top - o.top + sc.scrollTop;
+      if (tx < L + W && tx + r.width > L && ty < T + H && ty + r.height > T) sel.add(t.dataset.id);
+    }
+    mark();
+  }
+  app.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || viewer || page !== "gallery") return;
+    const t = e.target.closest(".tile");
+    if (t && (e.target.closest(".ck") || (sel.size && !sel.has(t.dataset.id)))) {
+      e.preventDefault();
+      sweep = { id: t.dataset.id, add: !sel.has(t.dataset.id), base: new Set(sel), moved: false, cx: e.clientX, cy: e.clientY };
+      edge();
+    } else if (!t && e.target.closest(".scroll") && !e.target.closest("button")) {
+      const sc = $(".scroll"), r = sc.getBoundingClientRect();
+      if (e.clientX > r.right - 14) return; // batang gulir
+      band = { x: e.clientX - r.left, y: e.clientY - r.top + sc.scrollTop, base: e.ctrlKey || e.shiftKey ? new Set(sel) : new Set(), cx: e.clientX, cy: e.clientY, had: sel.size };
+      edge();
+    }
+  });
+  addEventListener("pointermove", (e) => {
+    const g = sweep || band;
+    if (!g) return;
+    g.cx = e.clientX; g.cy = e.clientY;
+    move(e.clientX, e.clientY);
+  });
+  const endSweep = () => {
+    const g = sweep || band;
+    if (!g) return;
+    cancelAnimationFrame(g.raf);
+    const did = sweep ? sweep.moved : !!band.el;
+    if (band && band.el) band.el.remove();
+    const blank = band && !band.el && band.had;
+    sweep = band = null;
+    if (did) { justDragged = true; setTimeout(() => (justDragged = false), 60); render(); }
+    else if (blank) { sel.clear(); render(); } // klik ruang kosong = batal memilih
+  };
+  addEventListener("pointerup", endSweep);
+  addEventListener("pointercancel", endSweep);
   app.addEventListener("pointerdown", (e) => {
     const t = e.target.closest(".tile");
-    if (!t || e.button !== 0 || e.target.closest(".ck")) return;
+    if (!t || e.button !== 0 || sweep || e.target.closest(".ck")) return;
     e.preventDefault(); // cegah seret gambar bawaan browser
     drag = { id: t.dataset.id, x: e.clientX, y: e.clientY, on: false, ghost: null, over: null };
   });
@@ -859,6 +982,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
           if (viewer) { galleryDirty = true; renderViewer(); } else { sel.clear(); render(); }
         });
       }
+      case "selall": list().forEach((i) => sel.add(i.id)); return render();
       case "sync": return doSync();
       case "full": try { await api.full(); } catch (err) { api.toast(errText(err)); } return;
       case "settings": page = status && status.ok ? "manage" : "setup"; return render();
@@ -893,6 +1017,10 @@ html,body{overflow:hidden;overscroll-behavior:none}
     if (document.querySelector(".sheet")) return;
     if (!viewer) {
       if (e.key === "Escape" && sel.size) { sel.clear(); render(); }
+      if (page === "gallery" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a") { e.preventDefault(); list().forEach((i) => sel.add(i.id)); render(); }
+        if (e.key === "Delete" && sel.size) { const b = $('[data-act="del"]'); if (b) b.click(); }
+      }
       return;
     }
     const l = list(), idx = l.findIndex((i) => i.id === viewer);

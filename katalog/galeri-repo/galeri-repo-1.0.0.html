@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galeri Repo</title>
+<style>
+/* ================================================================
+   TEMPLATE UI ALAT SLIDE BAR — JANGAN ubah bagian "DASAR" ini.
+   Ubah/ tambah gaya khusus alat Anda di bagian "KHUSUS ALAT" di bawah.
+   ================================================================ */
+/* ---------- DASAR: warna (otomatis terang/gelap) ---------- */
+:root{--tx:#1d1d1f;--sub:#6e6e73;--mute:#8e8e93;--card:#fff;--fill:rgba(118,118,128,.1);--fill2:rgba(118,118,128,.16);--line:rgba(0,0,0,.07);--accent:#0a84ff;--ok:#34c759;--warn:#ff9500;--bad:#ff3b30;--res:#f2f7f2;--res-b:rgba(52,140,70,.14);--res-t:#2f6b3a;--sh:0 1px 2px rgba(0,0,0,.04);color-scheme:light}
+html[data-mode="dark"]{--tx:#f5f5f7;--sub:#a1a1a6;--mute:#8e8e93;--card:#2c2c2e;--fill:rgba(118,118,128,.2);--fill2:rgba(118,118,128,.28);--line:rgba(255,255,255,.08);--res:rgba(52,199,89,.1);--res-b:rgba(52,199,89,.22);--res-t:#7fd18f;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:transparent;color:var(--tx);font:13px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:0 14px 18px;overflow-x:hidden}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.28);border-radius:8px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+/* ---------- DASAR: judul atas (menempel saat digulir) ---------- */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;margin:0 -14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+html[data-mode="light"] .top{background:rgba(246,246,248,.82)}html[data-mode="dark"] .top{background:rgba(38,38,40,.86)}
+.top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back,.ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+.back{background:var(--fill)}.ib{color:var(--sub)}.ib:hover{background:var(--fill)}
+.back svg,.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- DASAR: kartu, judul kelompok, deskripsi ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.pad{padding:12px}
+.grp{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;margin:14px 4px 6px}
+.desc{color:var(--sub);font-size:12px;margin:0 2px 10px;line-height:1.45}
+.hint{font-size:11px;color:var(--mute);margin-top:2px}
+/* ---------- DASAR: tombol ---------- */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;border-radius:999px;font-weight:600;font-size:12.5px;background:var(--fill);color:var(--accent);white-space:nowrap;transition:transform .15s,background .15s}
+.pill:hover{background:var(--fill2)}.pill:active{transform:scale(.96)}
+.pill.pri{background:var(--accent);color:#fff}.pill.danger{background:var(--bad);color:#fff}
+.pill:disabled{opacity:.45;pointer-events:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.acts .pill{flex:1}
+/* ---------- DASAR: menu pilihan (kotak 2 kolom) ---------- */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cat{display:flex;align-items:center;gap:9px;padding:8px 8px 8px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;min-width:0;transition:transform .15s,border-color .15s}
+.cat:hover{border-color:rgba(10,132,255,.35)}.cat:active{transform:scale(.98)}
+.cat .ce{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--fill);font-size:15px;flex:none}
+.cat b{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat .chev{color:var(--mute);font-size:15px}
+/* ---------- DASAR: isian ---------- */
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}.f.wide{grid-column:1/-1}
+.f label{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inp{display:flex;align-items:center;background:var(--fill);border-radius:9px;border:1px solid transparent;transition:border-color .15s,background .15s}
+.inp:focus-within{border-color:var(--accent);background:transparent}
+.inp input{flex:1;min-width:0;width:100%;border:0;background:transparent;padding:7px 4px 7px 9px;outline:0;font-variant-numeric:tabular-nums}
+.inp span{padding-right:9px;color:var(--mute);font-size:11.5px;white-space:nowrap}
+.f select,.txt{width:100%;border:1px solid transparent;background:var(--fill);border-radius:9px;padding:7px 9px;outline:0;font-size:12.5px}
+textarea.txt{min-height:70px;resize:vertical}
+.f select:focus,.txt:focus{border-color:var(--accent);background:transparent}
+.f select option{background:var(--card);color:var(--tx)}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{flex:1;min-width:max-content;padding:5px 8px;border-radius:7px;font-size:12px;font-weight:550;color:var(--sub);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:12.5px;cursor:pointer;user-select:none;grid-column:1/-1}
+.chk input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+/* ---------- DASAR: kotak hasil ---------- */
+.res{margin-top:12px;border-radius:14px;background:var(--res);border:1px solid var(--res-b);padding:12px}
+.res h3{margin:0 0 8px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--res-t);display:flex;justify-content:space-between;gap:8px}
+.big{font-size:26px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.big small{font-size:13px;font-weight:600;color:var(--sub);margin-left:3px}
+.r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--res-b)}.r:first-child{border-top:0;padding-top:2px}
+.r .rn{flex:1;min-width:0}.r .rn b{display:block;font-size:12.5px;font-weight:600;word-break:break-word}.r .rn small{display:block;font-size:11px;color:var(--sub)}
+.r .rq{text-align:right;flex:none;font-variant-numeric:tabular-nums}.r .rq b{font-size:17px;font-weight:700}.r .rq span{font-size:11.5px;color:var(--sub);margin-left:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{font-size:11px;padding:4px 8px;border-radius:999px;background:var(--fill);color:var(--sub)}.chip b{color:var(--tx);font-weight:600}
+.warn{margin-top:8px;font-size:11.5px;color:var(--warn)}
+.empty{color:var(--sub);font-size:12px;padding:6px 0}
+/* ---------- DASAR: daftar item ---------- */
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}.list .it:first-child{border-top:0}
+.it .itx{flex:1;min-width:0}.it .itx b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .itx small{display:block;font-size:11px;color:var(--mute)}
+/* ---------- DASAR: lembar konfirmasi (pengganti confirm/prompt) ---------- */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .2s}
+.sheet .box{width:100%;max-width:420px;margin:10px;border-radius:16px;background:var(--card);padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.sheet h4{margin:0 0 10px;font-size:14px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(20px);opacity:0}}
+.view{animation:vin .28s cubic-bezier(.2,.8,.2,1)}@keyframes vin{from{opacity:0;transform:translateX(10px)}}
+.foot{margin-top:16px;text-align:center;color:var(--mute);font-size:10.5px;line-height:1.5}
+/* ---------- DASAR: responsif (ikuti lebar panel) ---------- */
+@media (max-width:340px){body{padding:0 10px 14px}.top{margin:0 -10px;padding-left:10px;padding-right:10px}.cats{grid-template-columns:1fr}.big{font-size:22px}}
+@media (min-width:560px){.cats{grid-template-columns:repeat(3,1fr)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.layout .res{margin-top:0;position:sticky;top:56px}}
+@media (min-width:860px){.cats{grid-template-columns:repeat(4,1fr)}}
+/* ================================================================
+   KHUSUS ALAT — Galeri Repo
+   ================================================================ */
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.q{flex:1;min-width:150px;border:0;outline:0;border-radius:11px;background:var(--fill);padding:9px 13px;font-size:13px}.q:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.rp{border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;min-width:0;cursor:pointer;transition:transform .15s,border-color .15s;position:relative}.rp:hover{border-color:var(--accent);transform:translateY(-2px)}
+.rp .im{aspect-ratio:2/1;background:linear-gradient(135deg,var(--fill2),var(--fill));display:grid;place-items:center;color:var(--mute);font-size:26px;font-weight:700;overflow:hidden}.rp .im img{width:100%;height:100%;object-fit:cover;display:block}
+.rp .tx{padding:11px 13px 12px;display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}.rp b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rp b small{font-weight:400;color:var(--sub);display:block;font-size:11px}.rp p{margin:0;font-size:12px;color:var(--sub);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mt{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--sub);margin-top:auto;font-variant-numeric:tabular-nums}.mt i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px}
+.new{position:absolute;left:9px;top:9px;background:var(--ok);color:#fff;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.tags{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}.tags button{font-size:12px;padding:6px 11px;border-radius:99px;background:var(--fill);white-space:nowrap;color:var(--sub)}.tags button.on{background:var(--accent);color:#fff}
+.lead{text-align:center;color:var(--sub);padding:44px 14px;line-height:1.55}.lead b{color:var(--tx);font-size:15px}
+.md{font-size:13px;line-height:1.55;overflow-wrap:anywhere}.md h1,.md h2,.md h3{margin:16px 0 7px;font-size:16px}.md h2{font-size:15px}.md h3{font-size:14px}.md pre{background:var(--fill);padding:10px 12px;border-radius:10px;overflow-x:auto;font:12px/1.5 Consolas,monospace}.md code{background:var(--fill);padding:1px 5px;border-radius:5px;font:12px Consolas,monospace}.md pre code{background:none;padding:0}.md p{margin:0 0 9px}.md a{color:var(--accent);cursor:pointer}.md ul,.md ol{padding-left:20px;margin:0 0 9px}
+.hero{border-radius:16px;overflow:hidden;border:1px solid var(--line);margin-bottom:12px;aspect-ratio:2/1;background:var(--fill)}.hero img{width:100%;display:block}
+.two{display:flex;flex-direction:column;gap:12px}@media(min-width:760px){.two{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.4fr);align-items:start}}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:12.5px}.kv:first-child{border:0}.kv span{color:var(--sub)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+  /* ================================================================
+     DASAR: jembatan ke DeckCraft (window.SBX).
+     Saat dibuka langsung di browser untuk uji coba, dipakai cadangan
+     localStorage supaya alat tetap jalan.
+     ================================================================ */
+  const api = window.SBX || {
+    get: async (k) => { try { return JSON.parse(localStorage.getItem("dev:" + k)); } catch (_) { return null; } },
+    set: async (k, v) => localStorage.setItem("dev:" + k, JSON.stringify(v)),
+    toast: async (t) => console.log("[toast]", t),
+    copy: async (t) => navigator.clipboard && navigator.clipboard.writeText(t),
+    pdf: async (doc) => { console.log("[pdf]", doc); return "Laporan.pdf"; },
+    full: async () => { const r = document.documentElement; if (document.fullscreenElement) await document.exitFullscreen(); else await r.requestFullscreen(); return true; },
+    openUrl: async (u) => window.open(u), save: async (n) => n, badge: async () => {},
+    fetch: async (u, o) => { const r = await fetch(u); return { status: r.status, text: await r.text() }; },
+    open: async () => {}, reveal: async () => {}, removeBg: async (d) => d, info: async () => ({ version: "dev" }), onTheme: () => {},
+  };
+  if (!window.SBX && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.mode = "dark";
+  if (!document.documentElement.dataset.mode) document.documentElement.dataset.mode = "light";
+
+  /* ---------- DASAR: bantuan ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const fmt = (n, d = 2) => Number(n || 0).toLocaleString(EN ? "en-GB" : "id-ID", { maximumFractionDigits: d });
+  const app = $("#app");
+  function sheet(title, body, okLabel, onOk) {
+    const s = document.createElement("div");
+    s.className = "sheet";
+    s.innerHTML = `<div class="box"><h4>${esc(title)}</h4>${body}<div class="acts" style="margin-bottom:0"><button class="pill" data-x="no">${okLabel ? L("Batal", "Cancel") : L("Tutup", "Close")}</button>${okLabel ? `<button class="pill pri" data-x="ok">${esc(okLabel)}</button>` : ""}</div></div>`;
+    document.body.append(s);
+    s.addEventListener("click", (e) => {
+      if (e.target === s || e.target.dataset.x === "no") s.remove();
+      if (e.target.dataset.x === "ok") (onOk && onOk(), s.remove());
+    });
+    return s;
+  }
+
+  let EN = false;
+  const L = (id, en) => (EN ? en : id);
+  /* ================= ISI ALAT: Galeri Repo ================= */
+  let D = { repos: [], sort: "add" }; // repos: [{ id:"owner/nama", desc, lang, star, fork, push, rel, relAt, seen, tags, note, add, topics, home, lic, at }]
+  let tab = "mine", q = "", tag = "", page = null, res = null, busy = "", err = "", readme = "";
+  const imgs = new Map(); // id → data URL (memori saja, paling banyak 80)
+  const LC = { JavaScript: "#f1e05a", TypeScript: "#3178c6", Python: "#3572A5", Rust: "#dea584", Go: "#00ADD8", Java: "#b07219", "C++": "#f34b7d", C: "#555555", "C#": "#178600", PHP: "#4F5D95", Ruby: "#701516", Swift: "#F05138", Kotlin: "#A97BFF", Dart: "#00B4AB", HTML: "#e34c26", CSS: "#663399", Vue: "#41b883", Shell: "#89e051", Lua: "#000080", Zig: "#ec915c", Svelte: "#ff3e00" };
+  const num = (n) => (n >= 1e6 ? fmt(n / 1e6, 1) + "M" : n >= 1e3 ? fmt(n / 1e3, 1) + "k" : String(n || 0));
+  const RE = /^(?:https?:\/\/)?(?:www\.)?(?:github\.com\/)?([A-Za-z0-9][A-Za-z0-9-]{0,38})\/([\w.-]{1,100})(?:[/?#].*)?$/;
+  const parseId = (s) => { const m = String(s || "").trim().match(RE); return m ? `${m[1]}/${m[2].replace(/\.git$/, "")}` : ""; };
+  function ago(t) {
+    const d = Math.floor((Date.now() - t) / 864e5);
+    if (!t) return "";
+    if (d < 1) return L("hari ini", "today");
+    if (d < 31) return L(`${d} hari lalu`, `${d} days ago`);
+    if (d < 365) return L(`${Math.floor(d / 30)} bulan lalu`, `${Math.floor(d / 30)} months ago`);
+    return L(`${Math.floor(d / 365)} tahun lalu`, `${Math.floor(d / 365)} years ago`);
+  }
+  async function gh(p) {
+    const r = await api.fetch("https://api.github.com/" + p);
+    if (r.status === 404) throw new Error(L("Tidak ditemukan di GitHub", "Not found on GitHub"));
+    if (r.status === 403 || r.status === 429) throw new Error(L("Batas GitHub (60 permintaan per jam) tercapai. Coba lagi nanti.", "GitHub's limit (60 requests an hour) was reached. Try again later."));
+    if (r.status !== 200) throw new Error("GitHub " + r.status);
+    return JSON.parse(r.text);
+  }
+  const pickInfo = (j) => ({ id: j.full_name, desc: String(j.description || "").slice(0, 400), lang: j.language || "", star: j.stargazers_count || 0, fork: j.forks_count || 0, push: Date.parse(j.pushed_at) || 0, topics: (j.topics || []).slice(0, 8), home: /^https:\/\//.test(j.homepage || "") ? j.homepage : "", lic: (j.license && j.license.spdx_id && j.license.spdx_id !== "NOASSERTION" && j.license.spdx_id) || "", arch: !!j.archived, at: Date.now() });
+  const save = () => { api.set("d", D); badge(); };
+  const isNew = (r) => r.rel && r.seen !== undefined && r.rel !== r.seen;
+  const badge = () => api.badge && api.badge(D.repos.filter(isNew).length).catch(() => {});
+  const say = (e) => api.toast(String((e && e.message) || e));
+
+  async function addRepo(id, info) {
+    const old = D.repos.find((r) => r.id.toLowerCase() === id.toLowerCase());
+    if (old) return api.toast(L("Sudah ada di galeri", "Already in the gallery"));
+    const i = info || pickInfo(await gh("repos/" + id));
+    D.repos.unshift({ ...i, tags: [], note: "", add: Date.now() });
+    save();
+    api.toast(L("Ditambahkan ke galeri", "Added to the gallery"));
+    release(i.id).then(save).catch(() => {});
+  }
+  async function release(id) {
+    const r = D.repos.find((x) => x.id === id);
+    if (!r) return;
+    let v = "", at = 0;
+    try { const j = await gh(`repos/${id}/releases/latest`); v = String(j.tag_name || "").slice(0, 60); at = Date.parse(j.published_at) || 0; } catch (e) { if (!/ditemukan|found/i.test(e.message)) throw e; }
+    if (r.seen === undefined) r.seen = v;
+    r.rel = v; r.relAt = at;
+  }
+  /** Segarkan yang paling lama dulu; 2 permintaan per repo, jadi paling banyak 20 repo sekali jalan. */
+  async function refresh(quiet) {
+    if (busy) return;
+    const l = D.repos.slice().sort((a, b) => a.at - b.at).filter((r) => !quiet || Date.now() - r.at > 20 * 3600e3).slice(0, quiet ? 8 : 20);
+    if (!l.length) return quiet ? 0 : render();
+    busy = L("Memeriksa pembaruan…", "Checking for updates…"); render();
+    try { for (const r of l) { Object.assign(r, pickInfo(await gh("repos/" + r.id)), { id: r.id }); await release(r.id); } if (!quiet) { const n = D.repos.filter(isNew).length; api.toast(n ? L(`${n} repo punya rilis baru`, `${n} repos have a new release`) : L("Semua sudah terbaru", "Everything is up to date")); } } catch (e) { if (!quiet) say(e); }
+    busy = ""; save(); render();
+  }
+  async function search() {
+    const s = q.trim();
+    if (!s) return;
+    const id = parseId(s);
+    if (id && tab === "mine" && !/\s/.test(s)) { busy = L("Mengambil repo…", "Fetching the repo…"); render(); try { await addRepo(id); q = ""; } catch (e) { say(e); } busy = ""; return render(); }
+    if (tab !== "find") return;
+    busy = L("Mencari di GitHub…", "Searching GitHub…"); err = ""; res = null; render();
+    try {
+      const u = /^@([A-Za-z0-9-]{1,39})$/.exec(s);
+      res = u ? (await gh(`users/${u[1]}/repos?per_page=60&sort=pushed`)).map(pickInfo) : ((await gh(`search/repositories?per_page=40&q=${encodeURIComponent(s.slice(0, 200))}`)).items || []).map(pickInfo);
+    } catch (e) { err = e.message; }
+    busy = ""; render();
+  }
+
+  /* Gambar pratinjau hanya dimuat untuk kartu yang terlihat, empat bersamaan */
+  let io = null, run = 0;
+  const wait = new Set();
+  function pump() {
+    while (run < 4 && wait.size) {
+      const id = wait.values().next().value;
+      wait.delete(id); run++;
+      api.fetch(`https://opengraph.githubassets.com/1/${id}`, { binary: true }).then((r) => { if (r.status !== 200 || !/^data:image\//.test(r.data || "")) throw 0; if (imgs.size > 80) imgs.delete(imgs.keys().next().value); imgs.set(id, r.data); put(id); }).catch(() => {}).finally(() => { run--; pump(); });
+    }
+  }
+  const put = (id) => document.querySelectorAll("[data-im]").forEach((e) => { if (e.dataset.im === id && imgs.has(id)) { const i = new Image(); i.alt = ""; i.src = imgs.get(id); e.replaceChildren(i); } });
+  function watch() {
+    if (io) io.disconnect();
+    io = new IntersectionObserver((es) => { es.forEach((e) => { if (!e.isIntersecting) return; const id = e.target.dataset.im; imgs.has(id) ? put(id) : wait.add(id); io.unobserve(e.target); }); pump(); }, { rootMargin: "150px" });
+    document.querySelectorAll("[data-im]").forEach((e) => io.observe(e));
+  }
+
+  /* README → HTML sederhana yang aman: semua di-escape, HTML mentah dibuang */
+  function md(src) {
+    const inl = (s) => { const c = []; return esc(s.replace(/<[^>]*>/g, "")).replace(/`([^`]+)`/g, (_, x) => `\u0001${c.push(x) - 1}\u0001`).replace(/!\[([^\]]*)\]\([^)]*\)/g, "").replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)[^)]*\)/g, '<a data-u="$2">$1</a>').replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\u0001(\d+)\u0001/g, (_, i) => `<code>${c[i]}</code>`); };
+    const o = []; let li = "";
+    const end = () => { if (li) o.push(`</${li}>`); li = ""; };
+    const l = src.replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1>/gi, "").split(/\r?\n/).slice(0, 700);
+    for (let i = 0; i < l.length; i++) {
+      if (/^\s*(```|~~~)/.test(l[i])) { end(); const b = []; while (++i < l.length && !/^\s*(```|~~~)/.test(l[i])) b.push(l[i]); o.push(`<pre>${esc(b.join("\n"))}</pre>`); continue; }
+      const h = l[i].match(/^(#{1,6})\s+(.*)/), u = l[i].match(/^\s*[-*+]\s+(.*)/), n = l[i].match(/^\s*\d+\.\s+(.*)/);
+      if (h) { end(); const t = inl(h[2]); if (t.trim()) o.push(`<h${Math.min(3, h[1].length)}>${t}</h${Math.min(3, h[1].length)}>`); continue; }
+      if (u || n) { const w = u ? "ul" : "ol"; if (li !== w) { end(); o.push(`<${w}>`); li = w; } o.push(`<li>${inl((u || n)[1])}</li>`); continue; }
+      end();
+      if (/^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(l[i])) continue;
+      const t = inl(l[i]).trim();
+      if (t) o.push(`<p>${t}</p>`);
+    }
+    end();
+    return o.join("");
+  }
+  async function openRepo(r) {
+    page = r; readme = null; render(); scrollTo(0, 0);
+    if (isNew(r)) { r.seen = r.rel; save(); }
+    try { const j = await gh(`repos/${r.id}/readme`), b = atob(String(j.content || "").replace(/\s/g, "")), a = Uint8Array.from(b, (c) => c.charCodeAt(0)); if (page === r) { readme = md(new TextDecoder().decode(a)) || " "; } } catch (e) { if (page === r) readme = `<p>${esc(e.message)}</p>`; }
+    if (page === r) { const e = $("#rd"); if (e) e.innerHTML = readme; }
+  }
+
+  /* ---------- Tampilan ---------- */
+  const card = (r, mine) => `<div class="rp" data-r="${esc(r.id)}" tabindex="0" role="button"><div class="im" data-im="${esc(r.id)}">${esc(r.id.split("/")[1].slice(0, 2).toUpperCase())}</div>${mine && isNew(r) ? `<span class="new">${esc(r.rel)}</span>` : ""}<div class="tx"><b><small>${esc(r.id.split("/")[0])}</small>${esc(r.id.split("/")[1])}</b><p>${esc(r.desc)}</p><div class="mt"><span>★ ${num(r.star)}</span>${r.lang ? `<span><i style="background:${LC[r.lang] || "#8e8e93"}"></i>${esc(r.lang)}</span>` : ""}<span>${ago(r.push)}</span></div></div></div>`;
+  function shown() {
+    const s = q.trim().toLowerCase();
+    let l = D.repos.filter((r) => (!tag || (tag === "\u0000new" ? isNew(r) : (r.tags || []).includes(tag))) && (!s || (r.id + " " + r.desc + " " + (r.tags || []).join(" ") + " " + (r.note || "") + " " + (r.topics || []).join(" ")).toLowerCase().includes(s)));
+    const by = { add: (a, b) => b.add - a.add, star: (a, b) => b.star - a.star, push: (a, b) => b.push - a.push, name: (a, b) => a.id.split("/")[1].localeCompare(b.id.split("/")[1]) }[D.sort] || (() => 0);
+    return l.sort(by);
+  }
+  function render() {
+    if (page) return detail();
+    const kf = document.activeElement && document.activeElement.id === "q", mine = tab === "mine";
+    const tags = [...new Set(D.repos.flatMap((r) => r.tags || []))].sort(), nn = D.repos.filter(isNew).length, l = mine ? shown() : res;
+    if (tag && tag !== "\u0000new" && !tags.includes(tag)) tag = "";
+    app.innerHTML = `<div class="top"><h1>${L("Galeri Repo", "Repo Gallery")}</h1><div class="seg"><button data-t="mine" class="${mine ? "on" : ""}">${L("Milik saya", "Mine")}</button><button data-t="find" class="${mine ? "" : "on"}">${L("Cari GitHub", "Find on GitHub")}</button></div></div>
+      <div class="bar"><input class="q" id="q" value="${esc(q)}" placeholder="${mine ? L("Cari, atau tempel tautan GitHub untuk menambah", "Search, or paste a GitHub link to add") : L("Kata kunci, atau @nama pengguna", "Keywords, or @username")}">${mine ? `${parseId(q) ? `<button class="pill pri" data-a="go">${L("Tambah", "Add")}</button>` : ""}<select class="q" id="so" style="flex:0 0 auto;min-width:0">${[["add", L("Terbaru ditambah", "Recently added")], ["star", L("Bintang terbanyak", "Most stars")], ["push", L("Terakhir aktif", "Recently active")], ["name", L("Nama", "Name")]].map(([k, t]) => `<option value="${k}" ${D.sort === k ? "selected" : ""}>${t}</option>`).join("")}</select><button class="pill" data-a="ref" ${busy || !D.repos.length ? "disabled" : ""}>${L("Periksa rilis", "Check releases")}</button>` : `<button class="pill pri" data-a="go">${L("Cari", "Search")}</button>`}</div>
+      ${mine && (tags.length || nn) ? `<div class="tags"><button data-g="" class="${tag ? "" : "on"}">${L("Semua", "All")} (${D.repos.length})</button>${nn ? `<button data-g="\u0000new" class="${tag === "\u0000new" ? "on" : ""}">${L("Rilis baru", "New releases")} (${nn})</button>` : ""}${tags.map((t) => `<button data-g="${esc(t)}" class="${tag === t ? "on" : ""}">${esc(t)}</button>`).join("")}</div>` : ""}
+      ${busy ? `<div class="lead">${esc(busy)}</div>` : ""}${err && !mine ? `<div class="lead">${esc(err)}</div>` : ""}
+      ${l && l.length ? `<div class="g">${l.map((r) => card(r, mine)).join("")}</div>` : busy || (err && !mine) ? "" : mine ? (D.repos.length ? `<div class="lead">${L("Tidak ada yang cocok.", "Nothing matches.")}</div>` : `<div class="lead"><b>${L("Galeri masih kosong", "The gallery is empty")}</b><br>${L("Tempel tautan repo GitHub di atas, atau cari yang menarik.", "Paste a GitHub repo link above, or find something interesting.")}<br><br><button class="pill pri" data-ex="123syaifudin/slide-bar">${L("Tambah DeckCraft", "Add DeckCraft")}</button> <button class="pill" data-t="find">${L("Cari GitHub", "Find on GitHub")}</button></div>`) : `<div class="lead">${res ? L("Tidak ada hasil.", "No results.") : `${L("Coba salah satu:", "Try one:")}<br><br>${["tauri app", "autocad plugin", "windows customization", "awesome design", "open source fonts"].map((x) => `<button class="pill" data-s="${x}" style="margin:3px">${x}</button>`).join("")}`}</div>`}`;
+    const i = $("#q");
+    i.addEventListener("input", () => { const had = !!parseId(q); q = i.value; if (tab === "mine" && (!parseId(q) || had !== !!parseId(q))) render(); });
+    i.addEventListener("keydown", (e) => e.key === "Enter" && search());
+    if ($("#so")) $("#so").addEventListener("change", (e) => { D.sort = e.target.value; save(); render(); });
+    if (kf) { i.focus(); i.setSelectionRange(q.length, q.length); }
+    watch();
+  }
+  function detail() {
+    const r = page, m = D.repos.find((x) => x.id === r.id), [o, n] = r.id.split("/");
+    app.innerHTML = `<div class="top"><button class="back" data-a="back" aria-label="${L("Kembali", "Back")}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>${esc(n)}</h1></div><div class="two"><div>
+      <div class="hero"><div data-im="${esc(r.id)}"></div></div><p class="desc" style="font-size:13px">${esc(r.desc)}</p>
+      <div class="acts"><button class="pill pri" data-u="https://github.com/${esc(r.id)}">${L("Buka di GitHub", "Open on GitHub")}</button>${m ? "" : `<button class="pill" data-a="add">${L("Simpan ke galeri", "Save to gallery")}</button>`}${r.home ? `<button class="pill" data-u="${esc(r.home)}">${L("Situs", "Website")}</button>` : ""}<button class="pill" data-a="zip">${L("Unduh ZIP", "Download ZIP")}</button><button class="pill" data-a="clone">${L("Salin git clone", "Copy git clone")}</button></div>
+      <div class="card pad"><div class="kv"><span>${L("Pemilik", "Owner")}</span><b>${esc(o)}</b></div><div class="kv"><span>${L("Bintang", "Stars")}</span><b>${num(r.star)}</b></div><div class="kv"><span>Fork</span><b>${num(r.fork)}</b></div>${r.lang ? `<div class="kv"><span>${L("Bahasa", "Language")}</span><b>${esc(r.lang)}</b></div>` : ""}${r.lic ? `<div class="kv"><span>${L("Lisensi", "Licence")}</span><b>${esc(r.lic)}</b></div>` : ""}${m && m.rel ? `<div class="kv"><span>${L("Rilis terakhir", "Latest release")}</span><b>${esc(m.rel)}${m.relAt ? " · " + ago(m.relAt) : ""}</b></div>` : ""}<div class="kv"><span>${L("Terakhir aktif", "Last active")}</span><b>${ago(r.push)}${r.arch ? " · " + L("diarsipkan", "archived") : ""}</b></div></div>
+      ${m ? `<div class="grp">${L("Label & catatan saya", "My labels & notes")}</div><input class="txt" id="tg" value="${esc((m.tags || []).join(", "))}" placeholder="${L("Label, pisahkan dengan koma", "Labels, separated by commas")}"><textarea class="txt" id="nt" style="margin-top:8px" placeholder="${L("Catatan…", "Notes…")}">${esc(m.note || "")}</textarea><button class="pill" data-a="del" style="background:none;color:var(--bad)">${L("Keluarkan dari galeri", "Remove from gallery")}</button>` : ""}
+      </div><div class="card pad"><div class="md" id="rd">${readme || L("Memuat README…", "Loading README…")}</div></div></div>`;
+    const t = $("#tg"), nt = $("#nt");
+    if (t) t.addEventListener("change", () => { m.tags = [...new Set(t.value.split(",").map((x) => x.trim().slice(0, 24)).filter(Boolean))].slice(0, 8); save(); });
+    if (nt) nt.addEventListener("input", () => { m.note = nt.value.slice(0, 4000); clearTimeout(nt._t); nt._t = setTimeout(save, 500); });
+    watch();
+  }
+  app.addEventListener("click", async (e) => {
+    const b = e.target.closest("button,a[data-u],.rp");
+    if (!b) return;
+    const S = b.dataset;
+    if (S.u) return (api.openUrl ? api.openUrl(S.u) : Promise.reject(new Error(L("Perbarui DeckCraft untuk membuka tautan", "Update DeckCraft to open links")))).catch(say);
+    if (S.t) { tab = S.t; q = ""; err = ""; return render(); }
+    if (S.g !== undefined) { tag = S.g; return render(); }
+    if (S.s) { q = S.s; return search(); }
+    if (S.ex) { q = S.ex; return search(); }
+    if (S.r) { const r = D.repos.find((x) => x.id === S.r) || (res || []).find((x) => x.id === S.r); return r && openRepo(r); }
+    if (S.a === "go") search();
+    if (S.a === "ref") refresh(false);
+    if (S.a === "back") { page = null; render(); }
+    if (S.a === "add") { await addRepo(page.id, page).catch(say); page = D.repos.find((x) => x.id === page.id) || page; detail(); }
+    if (S.a === "zip") api.openUrl && api.openUrl(`https://github.com/${page.id}/archive/HEAD.zip`).catch(say);
+    if (S.a === "clone") api.copy(`git clone https://github.com/${page.id}.git`).then(() => api.toast(L("Disalin", "Copied")));
+    if (S.a === "del") sheet(L("Keluarkan dari galeri?", "Remove from the gallery?"), `<p class="desc">${L("Label dan catatannya ikut terhapus.", "Its labels and notes are deleted too.")}</p>`, L("Keluarkan", "Remove"), () => { D.repos = D.repos.filter((x) => x.id !== page.id); page = null; save(); render(); });
+  });
+  app.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.classList.contains("rp")) e.target.click(); });
+  api.onTheme && api.onTheme((m) => { document.documentElement.dataset.mode = (m && m.mode) || "light"; });
+  window.__t = { md, parseId, get D() { return D; } };
+  (async () => { try { EN = (await api.info()).lang === "en"; } catch (_) {} document.documentElement.lang = EN ? "en" : "id"; const d = await api.get("d"); if (d && Array.isArray(d.repos)) D = { ...D, ...d }; render(); if (D.repos.length) refresh(true); })();
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-20T14:53:20Z",
+  "updated": "2026-12-22T16:24:21Z",
   "tools": [
     {
       "id": "aset",
@@ -9,7 +9,7 @@
       "subtitle": "Skrip, skill, dan template siap unduh",
       "kategori": "Utilitas",
       "desc": "Kumpulan aset siap unduh: skrip .bat, skill, template, dan lainnya — langsung dari Slide Bar, tiap file dicek keasliannya. Tampilan ala Google Drive dengan kategori, pencarian, kisi atau daftar, dan panel rincian.",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "min_app": "0.11.0",
       "author": "XYZ Institut",
       "g": [
@@ -24,10 +24,10 @@
         "aset"
       ],
       "svg": "<path d=\"M12 4l-8 4l8 4l8 -4l-8 -4\" /><path d=\"M4 12l8 4l8 -4\" /><path d=\"M4 16l8 4l8 -4\" />",
-      "notes": "Tampilan baru ala Google Drive dan OneDrive: bilah samping kategori, kotak pencarian besar, dan jalur Aset › Kategori\nPilihan tampilan kisi atau daftar, ingatan pilihan tersimpan\nKlik berkas untuk melihat panel rincian (jenis, ukuran, status, keterangan), klik dua kali untuk membuka atau melihat isi\nPenanda hijau untuk berkas yang sudah diunduh dan oranye untuk versi baru\nKeadaan kosong kini menjelaskan cara menambah aset lewat folder aset di GitHub",
-      "file": "aset/aset-1.2.0.html",
-      "sha256": "dc49b4592b38901d4bb4932ddefa56869b2def911e6f806c7100b703b520dbcf",
-      "size": 42666
+      "notes": "Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.",
+      "file": "aset/aset-1.2.1.html",
+      "sha256": "8be77a8d578f6c594de9c6e6520dd5344a87743a7bdadbc27b179ac530b2004a",
+      "size": 48416
     },
     {
       "id": "catatan",
@@ -36,7 +36,7 @@
       "subtitle": "Catatan kartu lembut, folder label, daftar centang, pengingat",
       "kategori": "Produktivitas",
       "desc": "Catatan dengan tampilan baru yang lembut dan rapi: panel samping, label berbentuk folder berwarna, kartu catatan berwarna, daftar centang, sematan, arsip, sampah (30 hari), pencarian, dan pengingat yang berbunyi lewat To-do. Panel info di layar lebar, mode layar penuh di PC, dan tata letak menyesuaikan HP. Tersinkron PC dan HP lewat Telegram. Semua catatan bisa disalin sebagai JSON untuk cadangan.",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "min_app": "0.16.1",
       "author": "XYZ Institut",
       "g": [
@@ -49,10 +49,10 @@
       ],
       "wide": true,
       "svg": "<path d=\"M6.657 18c-2.572 0 -4.657 -2.007 -4.657 -4.483c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 1.927 -1.551 3.487 -3.465 3.487h-11.878\"/>",
-      "notes": "Tampilan dirancang ulang: panel samping, kartu catatan lembut dengan tanggal, dan panel Info di layar lebar\nLabel kini tampil sebagai kartu folder di halaman utama (folder terpilih berwarna biru, isi catatan terbaru mengintip)\nTombol Catatan baru, layar penuh di PC, dan tata letak yang menyesuaikan tablet dan HP\nMode gelap yang lebih rapi, penyunting catatan lebih lega\nIkon aplikasi baru; tampilan Disematkan ditambahkan di panel samping\nData catatan lama tetap terbaca dan cara kerja tidak berubah",
-      "file": "catatan/catatan-1.2.0.html",
-      "sha256": "7bd402914064249e5281c6e7064d073f6c2aeea30a57ca21e67d8e82ca05bd11",
-      "size": 76964,
+      "notes": "Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.",
+      "file": "catatan/catatan-1.2.1.html",
+      "sha256": "99c0f029fd6ef96eed5eb902c6a02f7e8719507c7dbc0a6187f64803b51d6620",
+      "size": 84918,
       "shots": [
         {
           "file": "catatan/shots/1-beranda.png",
@@ -71,25 +71,25 @@
       "subtitle": "Laporan progres proyek dengan foto",
       "kategori": "Bangunan",
       "desc": "Buat laporan progres proyek lengkap dengan foto dokumentasi, langsung jadi PDF berkop. Foto dari HP cukup dikirim ke grup TeCloud dengan keterangan #Nama_Proyek uraian 45% — otomatis masuk ke laporan hari itu, uraian pekerjaan terisi, dan dikelompokkan per tahap kemajuan fisik. Format laporan bisa diatur: lengkap (cuaca, tenaga kerja, material, alat, kendala), ringkas, atau foto saja.",
-      "version": "1.4.0",
-      "min_app": "0.14.2",
+      "version": "1.5.0",
+      "min_app": "0.23.0",
       "author": "XYZ Institut",
       "g": [
         "#ffb340",
         "#ff7a00"
       ],
-      "perms": [
-        "lapangan"
-      ],
-      "wide": true,
       "platform": [
         "pc"
       ],
+      "wide": true,
+      "perms": [
+        "lapangan"
+      ],
       "svg": "<path d=\"M4 20h16M6 20V9l6-4 6 4v11\"/><path d=\"M10 20v-5h4v5\"/><path d=\"M14.5 3.5l2 2\"/>",
-      "notes": "Buat proyek langsung dari folder TeCloud: pilih foldernya, nama, tag, dan tanggal mulai terisi otomatis, foto & persennya langsung masuk laporan. Foto ukuran penuh di penampil kini tampil tajam (butuh Slide Bar 0.15.2).",
-      "file": "catatan-lapangan/catatan-lapangan-1.4.0.html",
-      "sha256": "bbe2114ccb45d50c06712489a2f6b96e8af9574de86bf5a8ae97aff745a8e136",
-      "size": 104398,
+      "notes": "Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.\nPratinjau kini sama persis dengan PDF hasil ekspor: keduanya memakai satu mesin.\nEnam templat susunan foto, 1 sampai 12 foto per halaman, jarak, bingkai, bentuk seragam, dan keterangan bisa diatur.\nPDF dibuat jauh lebih cepat: foto disiapkan bersamaan dan hasilnya disimpan untuk ekspor berikutnya.\nSeret foto dari File Explorer langsung ke laporan. Foto HP yang miring otomatis tegak.",
+      "file": "catatan-lapangan/catatan-lapangan-1.5.0.html",
+      "sha256": "f46386e19c04f3bf8e4a9b0cd09558d454387429648e79ba642c7262a226123e",
+      "size": 124871,
       "shots": [
         {
           "file": "catatan-lapangan/shots/1-ringkasan.jpg",
@@ -110,13 +110,67 @@
       ]
     },
     {
+      "id": "clearcut",
+      "name": "ClearCut",
+      "short": "ClearCut",
+      "subtitle": "Hapus latar foto otomatis",
+      "kategori": "Kreatif",
+      "desc": "Hapus latar foto dengan AI yang berjalan di laptop Anda, rapikan dengan kuas atau hapus per warna, lalu ganti latarnya. Bisa banyak foto sekaligus dan langsung jadi pas foto 2x3, 3x4, atau 4x6. Foto tidak pernah dikirim ke internet.",
+      "version": "1.0.0",
+      "min_app": "0.24.0",
+      "author": "XYZ Institut",
+      "g": [
+        "#fb7185",
+        "#be185d"
+      ],
+      "platform": [
+        "pc",
+        "hp"
+      ],
+      "wide": true,
+      "svg": "<circle cx=\"6\" cy=\"7\" r=\"2.500\"/><circle cx=\"6\" cy=\"17\" r=\"2.500\"/><path d=\"M8.200 8.300L20 16M8.200 15.700L20 8\"/>",
+      "notes": "Rilis pertama: hapus latar otomatis dengan AI di laptop, kuas hapus dan pulihkan, hapus per warna.\nLatar transparan, warna, atau gambar; pas foto 2x3, 3x4, 4x6; proses banyak foto sekaligus.",
+      "file": "clearcut/clearcut-1.0.0.html",
+      "sha256": "9c81ad7a1717b5c381bbebe2cba51ff165e408fb3a693e237ecfaf2b3cc10fd8",
+      "size": 39177
+    },
+    {
+      "id": "galeri-repo",
+      "name": "Galeri Repo",
+      "short": "Galeri Repo",
+      "subtitle": "Simpan & pantau repo GitHub",
+      "kategori": "Produktivitas",
+      "desc": "Kumpulkan repo GitHub yang Anda suka dalam galeri bergambar. Beri label dan catatan, baca README, cari repo baru, dan lihat bila ada rilis baru.",
+      "version": "1.0.0",
+      "min_app": "0.24.0",
+      "author": "XYZ Institut",
+      "g": [
+        "#64748b",
+        "#0f172a"
+      ],
+      "platform": [
+        "pc",
+        "hp"
+      ],
+      "wide": true,
+      "net": [
+        "api.github.com",
+        "opengraph.githubassets.com"
+      ],
+      "svg": "<path d=\"M4 6.500A2.500 2.500 0 0 1 6.500 4H19v13H6.500A2.500 2.500 0 0 0 4 19.500zM4 19.500A1.500 1.500 0 0 0 5.500 21H19v-4\"/><path d=\"M9 8h6M9 11.500h4\"/>",
+      "notes": "Rilis pertama: galeri repo dengan gambar pratinjau, label, catatan, README, pencarian GitHub, dan tanda rilis baru.",
+      "file": "galeri-repo/galeri-repo-1.0.0.html",
+      "sha256": "aabb42a6b28f9dc821188206bb451e1e24de567e5c74c255e4e0f88e6cc353c2",
+      "size": 32457
+    },
+    {
       "id": "hitung-material",
       "name": "Hitung Material",
       "short": "Material",
       "subtitle": "Kebutuhan bahan bangunan dalam satuan pasar",
       "kategori": "Bangunan",
       "desc": "Hitung kebutuhan material bangunan dalam satuan pasar: dinding, beton, pondasi, besi, atap, keramik, cat, plafon, dan lainnya. Simpan per proyek dan ekspor PDF.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "min_app": "0.10.0",
       "author": "XYZ Institut",
       "g": [
@@ -128,10 +182,10 @@
         "hp"
       ],
       "svg": "<path d=\"M3.5 20.5h17\"/><path d=\"M5 20.5V12l5-3.5 5 3.5v8.5\"/><path d=\"M8.5 20.5v-4h3v4\"/><path d=\"M15 9.5V5.5h3v6.2\"/><path d=\"M12.5 3.5l8 5.5\"/>",
-      "notes": "Rilis perdana: 15 kalkulator, proyek, rekap belanja, dan ekspor PDF",
-      "file": "hitung-material/hitung-material-1.0.0.html",
-      "sha256": "cab4e1f81b2ed70a421dc1128c26f5d54ba14e2573bb300724c682bc6948b7f9",
-      "size": 72101,
+      "notes": "Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft. PDF dan tabel yang disalin ikut diterjemahkan.\nAngka minus tidak lagi menghasilkan jumlah material minus.\nUkuran pada pekerjaan yang disimpan tetap terbaca benar bila bahasa diganti.",
+      "file": "hitung-material/hitung-material-1.1.0.html",
+      "sha256": "273799d842bcaecae36aba63affdf329e95ddcde9521e5f0ec048a58e69249c4",
+      "size": 97587,
       "shots": [
         {
           "file": "hitung-material/shots/1-beranda.png",
@@ -154,7 +208,7 @@
       "subtitle": "Keuangan pribadi dan proyek",
       "kategori": "Keuangan",
       "desc": "Catat pemasukan, pengeluaran, dan transfer antar dompet. Lengkap dengan anggaran bulanan, target tabungan, utang dan piutang, transaksi berulang, grafik arus kas, laporan PDF, ekspor CSV, dan cadangan data. Berjalan tanpa internet dan tersinkron antara PC dan HP.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "min_app": "0.16.1",
       "author": "XYZ Institut",
       "g": [
@@ -167,10 +221,10 @@
       ],
       "wide": true,
       "svg": "<path d=\"M4 7.5A2.5 2.5 0 0 1 6.5 5H18a1 1 0 0 1 1 1v2\"/><path d=\"M4 7.5V17a2 2 0 0 0 2 2h12.5a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 1 4 7.5z\"/><circle cx=\"15.5\" cy=\"13.5\" r=\"1.2\"/>",
-      "notes": "Rilis pertama: dompet ganda, transaksi (pemasukan, pengeluaran, transfer), anggaran bulanan, target tabungan, utang dan piutang.\nRingkasan dengan grafik arus kas 6 bulan, pengeluaran per kategori, dan pengeluaran harian.\nTransaksi berulang otomatis, kategori sendiri, pengingat anggaran dan jatuh tempo.\nLaporan PDF bulanan, ekspor CSV, serta cadangan dan pemulihan data.\nBerjalan di DeckCraft PC (layar penuh) dan DeckCraft Lite (HP).",
-      "file": "kasku-pro/kasku-pro-1.0.0.html",
-      "sha256": "b7dd568b5e57dac098d390830743475ac0d0f09d7faedcb42ab0502cbbb772f2",
-      "size": 95520
+      "notes": "Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.\nMode gelap kini berlaku penuh (sebelumnya sebagian tampilan tetap terang).",
+      "file": "kasku-pro/kasku-pro-1.0.1.html",
+      "sha256": "c89790f1b23cf56f3131fb138f68d3918ba197b4fc28d1a6d11d88573f898647",
+      "size": 111802
     },
     {
       "id": "kosakata-harian",
@@ -211,13 +265,68 @@
       ]
     },
     {
+      "id": "logo-hub",
+      "name": "Logo Hub",
+      "short": "Logo Hub",
+      "subtitle": "3.000+ logo merek, siap pakai",
+      "kategori": "Kreatif",
+      "desc": "Cari lebih dari 3.000 logo merek dan aplikasi dunia, ganti warnanya, lalu simpan sebagai PNG HD atau SVG. Logo diambil saat dibutuhkan, jadi alatnya tetap ringan. Tersedia dalam bahasa Indonesia dan Inggris.",
+      "version": "1.0.0",
+      "min_app": "0.23.0",
+      "author": "XYZ Institut",
+      "g": [
+        "#a78bfa",
+        "#6d28d9"
+      ],
+      "platform": [
+        "pc"
+      ],
+      "wide": true,
+      "net": [
+        "cdn.jsdelivr.net"
+      ],
+      "svg": "<path d=\"M4.5 4.5h6v6h-6zM13.5 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M16.5 4l3.5 6h-7zM4.5 13.5l6 6M10.5 13.5l-6 6\"/>",
+      "notes": "Rilis pertama: cari logo merek, ganti warna, simpan PNG sampai 2048 px atau SVG, dan favorit.\nLogo Indonesia menyusul lewat aset/logo.json.",
+      "file": "logo-hub/logo-hub-1.0.0.html",
+      "sha256": "42a3c29bbf0f314c25a2e57b531f9d989dcb62e900abe4ed3cea38dbab2e97c2",
+      "size": 21886
+    },
+    {
+      "id": "marketpulse",
+      "name": "MarketPulse",
+      "short": "MarketPulse",
+      "subtitle": "Kurs, emas, dan kripto sekilas",
+      "kategori": "Keuangan",
+      "desc": "Pantau kurs mata uang, emas, dan kripto pilihan Anda lengkap dengan grafik 7 hari, plus konversi cepat antar mata uang. Data dari CoinGecko dan ExchangeRate-API, tanpa akun. Hanya informasi, bukan saran investasi. Tersedia dalam bahasa Indonesia dan Inggris.",
+      "version": "1.0.0",
+      "min_app": "0.23.0",
+      "author": "XYZ Institut",
+      "g": [
+        "#34d399",
+        "#047857"
+      ],
+      "platform": [
+        "pc"
+      ],
+      "wide": false,
+      "net": [
+        "api.coingecko.com",
+        "open.er-api.com"
+      ],
+      "svg": "<path d=\"M4 17l5-5.5 4 3.5 7-8\"/><path d=\"M15 7h5v5\"/>",
+      "notes": "Rilis pertama: kurs harian, emas, kripto dengan grafik 7 hari, dan konversi mata uang.",
+      "file": "marketpulse/marketpulse-1.0.0.html",
+      "sha256": "3e3596415323184f6d8fa772b372db80aa3f0f01103dd6df5187a102a46f92d9",
+      "size": 21228
+    },
+    {
       "id": "math-space-shooter",
       "name": "Math Space Shooter",
       "short": "Math Space",
       "subtitle": "Tembak jawaban matematika",
       "kategori": "Pendidikan",
       "desc": "Game arcade edukasi: tembak asteroid yang berisi jawaban benar. Tiga tingkat kesulitan, enam zona galaksi, combo, dan power-up. Soal yang meleset diulas di akhir misi.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "min_app": "0.16.1",
       "author": "XYZ Institut",
       "g": [
@@ -230,10 +339,10 @@
       ],
       "wide": false,
       "svg": "<path d=\"M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3\" />  <path d=\"M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3\" />  <path d=\"M15 9m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0\" />",
-      "notes": "Rilis pertama: game arcade matematika dengan tiga tingkat kesulitan dan enam zona.\nCombo, power-up Shield dan Slow, rekor terpisah per tingkat kesulitan.\nJawaban benar ditampilkan saat salah, dan soal yang meleset diulas di akhir misi.\nSatu layar: soal, skor, nyawa, dan semua tombol digambar di dalam kanvas game. Kotak soal jatuh dari atas tiap soal baru.\nUkuran asteroid, pesawat, HUD, dan tombol ikut lebar layar (300 sampai 760 px), asteroid lebih kecil dan tidak saling tumpuk.\nTampilan lebih hidup: asteroid berbayang dengan kawah, jejak laser, gelombang kejut saat jawaban benar.\nAngka di asteroid otomatis mengecil agar selalu muat di dalam garis tepi.\nTeks soal di kotak atas ikut mengecil otomatis agar tidak menyentuh garis kotak.\nKontrol PC (keyboard, mouse) dan HP (geser layar, tombol Tembak tahan, Auto-Fire).\nKecepatan game sama di semua layar (langkah tetap 60 kali per detik).",
-      "file": "math-space-shooter/math-space-shooter-1.0.1.html",
-      "sha256": "9cea6d2f382106c71b42bcd4f29c8afd80e330cd70dc6c009f5fa10e38514f5e",
-      "size": 50343,
+      "notes": "Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.",
+      "file": "math-space-shooter/math-space-shooter-1.0.2.html",
+      "sha256": "665d5488df5b4eab4af62f9cec761e395fe3a3f00c41719309a771ead59fc264",
+      "size": 56093,
       "shots": [
         {
           "file": "math-space-shooter/shots/1-beranda.png",
@@ -252,7 +361,7 @@
       "subtitle": "Quotes bergaya kertas mesin ketik",
       "kategori": "Kreatif",
       "desc": "Buat gambar quotes bergaya mesin ketik jadul. Ketik langsung di atas kertas, pilih kertas, tinta, huruf, dan rasio (1:1, 4:5, 9:16, 16:9, A4). Teks otomatis mengecil agar selalu muat, ada suara ketikan, mode fokus, dan layar penuh. Hasilnya bisa disimpan sebagai PNG atau PDF.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "min_app": "0.16.1",
       "author": "XYZ Institut",
       "g": [
@@ -265,10 +374,10 @@
       ],
       "wide": true,
       "svg": "<path d=\"M4 20l3 0\" /><path d=\"M14 20l7 0\" /><path d=\"M6.9 15l6.9 0\" /><path d=\"M10.2 6.3l5.8 13.7\" /><path d=\"M5 20l6 -16l2 0l7 16\" />",
-      "notes": "Rilis perdana: quotes bergaya kertas mesin ketik, teks diketik langsung di atas desain\nTeks otomatis mengecil bila penuh, jadi saat mengetik seluruh kertas tetap terlihat tanpa menggulir\nLima rasio kanvas: 1:1, 4:5, 9:16, 16:9, dan A4\nEnam kertas, empat warna tinta, tiga huruf, tinta pudar, serat kertas, bingkai, dan tanggal otomatis\nMode fokus dan layar penuh di PC, tampilan HP dengan menu bawah dan bilah pintas saat mengetik\nSuara ketikan mesin tanpa berkas luar, bisa dimatikan\nEkspor PNG atau PDF, draf tersimpan otomatis",
-      "file": "mesin-ketik/mesin-ketik-1.0.0.html",
-      "sha256": "3212c15070efe477cc1ee51cb70f84a8244fbcf0a5abb644a73463be076881ff",
-      "size": 41613
+      "notes": "Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.",
+      "file": "mesin-ketik/mesin-ketik-1.0.1.html",
+      "sha256": "6693aa59d79770a3dd2faf666d26c459565450a804f5c1ce3ae25638c329c857",
+      "size": 47284
     },
     {
       "id": "pelacak-kebiasaan",
@@ -277,7 +386,7 @@
       "subtitle": "Habit tracker bergaya GitHub",
       "kategori": "Produktivitas",
       "desc": "Catat kebiasaan harian dan jaga streak-mu. Heatmap setahun penuh bergaya GitHub, tampilan mingguan dan fokus, target per minggu, statistik konsistensi, serta ekspor CSV. Data tersimpan di perangkat dan ikut tersinkron antara PC dan HP.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "min_app": "0.16.1",
       "author": "XYZ Institut",
       "g": [
@@ -290,10 +399,39 @@
       ],
       "wide": true,
       "svg": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><path d=\"M14 17.5l2.5 2.5 4.5-5\"/>",
-      "notes": "Rilis pertama: pelacak kebiasaan dengan heatmap setahun penuh bergaya GitHub, plus tampilan Minggu dan Fokus.\nTarget per minggu (1× sampai setiap hari), streak aktif dan terbaik, konsistensi 30 hari, dan ringkasan semua kebiasaan.\nBerjalan di DeckCraft PC dan DeckCraft Lite (HP); data tersimpan di perangkat dan tersinkron otomatis.\nEkspor riwayat ke CSV.",
-      "file": "pelacak-kebiasaan/pelacak-kebiasaan-1.0.0.html",
-      "sha256": "ecf4ac55db3ab91c6832d91f22a0cc327e451194e043852e813fcaa011219a06",
-      "size": 43631
+      "notes": "Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.\nMode gelap kini berlaku penuh (sebelumnya sebagian tampilan tetap terang).",
+      "file": "pelacak-kebiasaan/pelacak-kebiasaan-1.0.1.html",
+      "sha256": "2d9ec0f308b1bc2ddfd1205dac43efe05d63765951c4e36406b647f255006862",
+      "size": 51226
+    },
+    {
+      "id": "pemotong-sta",
+      "name": "Pemotong STA",
+      "short": "Potong STA",
+      "subtitle": "Potong KML/KMZ per STA",
+      "kategori": "Bangunan",
+      "desc": "Buka garis jalan, saluran, atau pipa dari KML, KMZ, GPX, GeoJSON, atau CSV, lalu potong per STA. Ekspor ke Google Earth, AutoCAD (DXF UTM), Excel, GPS, PDF, atau bagikan ke Google Maps. Lengkap dengan peta, profil memanjang, dan mode gelap.",
+      "version": "1.0.0",
+      "min_app": "0.24.0",
+      "author": "XYZ Institut",
+      "g": [
+        "#34d399",
+        "#0f766e"
+      ],
+      "platform": [
+        "pc",
+        "hp"
+      ],
+      "wide": true,
+      "net": [
+        "tile.openstreetmap.org",
+        "api.open-meteo.com"
+      ],
+      "svg": "<path d=\"M4 19c5 0 3-7 8-7s3-7 8-7\"/><circle cx=\"4\" cy=\"19\" r=\"1.300\"/><circle cx=\"12\" cy=\"12\" r=\"1.300\"/><circle cx=\"20\" cy=\"5\" r=\"1.300\"/><path d=\"M8 5v6M5 8h6\"/>",
+      "notes": "Rilis pertama: buka KML, KMZ, GPX, GeoJSON, atau CSV, potong tiap jarak atau bagi rata, STA awal bebas.\nEkspor KMZ/KML dengan titik kecil, DXF UTM, CSV, GPX, PDF, dan tautan rute Google Maps.\nPeta OpenStreetMap terang dan gelap, profil memanjang, dan perkiraan elevasi.",
+      "file": "pemotong-sta/pemotong-sta-1.0.0.html",
+      "sha256": "9989da15ee05b25da01ef6a0ea769fd2a101c0b35f779a543799edea7f955ec5",
+      "size": 53344
     },
     {
       "id": "penampil-dokumen",
@@ -302,7 +440,7 @@
       "subtitle": "Buka PDF, Excel, Word, PPT",
       "kategori": "Kantor",
       "desc": "Buka dan baca PDF, Excel, CSV, Word, dan PowerPoint dalam satu jendela bertab. Cari kata, zoom, salin teks. Semua diproses di perangkat tanpa internet.",
-      "version": "1.0.0",
+      "version": "1.2.0",
       "min_app": "0.16.1",
       "author": "XYZ Institut",
       "g": [
@@ -310,14 +448,15 @@
         "#2b4fb3"
       ],
       "platform": [
-        "pc"
+        "pc",
+        "hp"
       ],
       "wide": true,
       "svg": "<path d=\"M14 3v4a1 1 0 0 0 1 1h4\"/><path d=\"M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z\"/><path d=\"M9 13h6M9 17h6\"/>",
-      "notes": "Rilis pertama: membuka PDF, Excel/CSV, Word (docx), dan PowerPoint (pptx) dalam tab.\nPustaka dimuat hanya saat dibutuhkan, jadi alat tetap ringan.",
-      "file": "penampil-dokumen/penampil-dokumen-1.0.0.html",
-      "sha256": "5f2ee6842d625b31bcf485bfd2d01c2bde08f07e928f321564d021d4e2459bd3",
-      "size": 4112553
+      "notes": "Di HP (DeckCraft Lite 0.10.0): PDF, Word, Excel, dan PowerPoint dari WhatsApp atau Files bisa langsung dibuka di sini.",
+      "file": "penampil-dokumen/penampil-dokumen-1.2.0.html",
+      "sha256": "e332212a95d7fbe9001a56789e19193f5951ffed0f2bbbf22546c888e6d4ae8c",
+      "size": 4119291
     },
     {
       "id": "riko-rubah",
@@ -326,7 +465,7 @@
       "subtitle": "Platformer retro 12 level, 4 dunia",
       "kategori": "Game",
       "desc": "Platformer piksel bergaya retro dengan tokoh orisinal, Riko si rubah. 12 level di 4 dunia (Padang Fajar, Gua Kristal, Malam Salju, Gunung Api), lengkap dengan pegas, platform bergerak, perisai, loncat ganda, kumbang pengejar, dan bos di tiap dunia. Ada checkpoint, nyawa, bintang penilaian, latar berlapis, dan musik chiptune. Di PC pakai keyboard dan bisa layar penuh, di HP ada tombol sentuh dan bisa dimainkan mendatar (landscape).",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "min_app": "0.16.1",
       "author": "XYZ Institut",
       "g": [
@@ -339,10 +478,10 @@
       ],
       "wide": true,
       "svg": "<path d=\"M14.7 13.5c-1.1 -2 -1.441 -2.5 -2.7 -2.5c-1.259 0 -1.736 .755 -2.836 2.747c-.942 1.703 -2.846 1.845 -3.321 3.291c-.097 .265 -.145 .677 -.143 .962c0 1.176 .787 2 1.8 2c1.259 0 3 -1 4.5 -1s3.241 1 4.5 1c1.013 0 1.8 -.823 1.8 -2c0 -.285 -.049 -.697 -.146 -.962c-.475 -1.451 -2.512 -1.835 -3.454 -3.538z\" />  <path d=\"M20.188 8.082a1.039 1.039 0 0 0 -.406 -.082h-.015c-.735 .012 -1.56 .75 -1.993 1.866c-.519 1.335 -.28 2.7 .538 3.052c.129 .055 .267 .082 .406 .082c.739 0 1.575 -.742 2.011 -1.866c.516 -1.335 .273 -2.7 -.54 -3.052z\" />  <path d=\"M9.474 9c.055 0 .109 0 .163 -.011c.944 -.128 1.533 -1.346 1.32 -2.722c-.203 -1.297 -1.047 -2.267 -1.932 -2.267c-.055 0 -.109 0 -.163 .011c-.944 .128 -1.533 1.346 -1.32 2.722c.204 1.293 1.048 2.267 1.933 2.267z\" />  <path d=\"M16.456 6.733c.214 -1.376 -.375 -2.594 -1.32 -2.722a1.164 1.164 0 0 0 -.162 -.011c-.885 0 -1.728 .97 -1.93 2.267c-.214 1.376 .375 2.594 1.32 2.722c.054 .007 .108 .011 .162 .011c.885 0 1.73 -.974 1.93 -2.267z\" />  <path d=\"M5.69 12.918c.816 -.352 1.054 -1.719 .536 -3.052c-.436 -1.124 -1.271 -1.866 -2.009 -1.866c-.14 0 -.277 .027 -.407 .082c-.816 .352 -1.054 1.719 -.536 3.052c.436 1.124 1.271 1.866 2.009 1.866c.14 0 .277 -.027 .407 -.082z\" />",
-      "notes": "12 level di 4 dunia: Padang Fajar, Gua Kristal, Malam Salju, dan Gunung Api (lengkap dengan lahar)\nBos di akhir tiap dunia, gerbang terkunci sampai bos dikalahkan\nMekanik baru: pegas, platform bergerak, perisai penahan satu pukulan, bulu loncat ganda, kumbang merah yang mengejar\nLayar HP landscape lebih lebar, tombol sentuh lebih kecil dan di sudut layar\nLatar dan musik baru untuk dunia Gunung Api\nBeranda menampilkan level per dunia, ada tombol Buka semua level untuk mencoba",
-      "file": "riko-rubah/riko-rubah-1.1.1.html",
-      "sha256": "7746e6dc6ade0ed02c8a74e20297e5e27373dfcc24c5b978fd7531dbde9c7186",
-      "size": 87236,
+      "notes": "Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.",
+      "file": "riko-rubah/riko-rubah-1.1.2.html",
+      "sha256": "4357b8f0a0203ffac6b7f28374704b555ad1bb9e87ba196fd94a05b8703f5998",
+      "size": 94937,
       "shots": [
         {
           "file": "riko-rubah/shots/1-beranda.png",
@@ -361,7 +500,7 @@
       "subtitle": "Duel tarik tambang soal SD",
       "kategori": "Pendidikan",
       "desc": "Game duel untuk anak SD di layar digital kelas, PC, dan HP. Jawab soal lebih cepat dan benar untuk menarik tali ke sisimu, jawaban salah membuat tali mundur, dan tiga benar beruntun memberi tarikan ganda. Main sendiri melawan robot (tiga tingkat) atau duel dua pemain satu layar. Pelajaran: matematika (tambah, kurang, kali, bagi, campur), bahasa Inggris, dan IPA serta pengetahuan umum untuk kelas 1 sampai 6. Tampilan arkade retro dengan suara chiptune.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "min_app": "0.16.1",
       "author": "XYZ Institut",
       "g": [
@@ -374,10 +513,10 @@
       ],
       "wide": true,
       "svg": "<circle cx=\"5\" cy=\"7\" r=\"2\"/><circle cx=\"19\" cy=\"7\" r=\"2\"/><path d=\"M5 9v5l-2 5M5 14l3 5M19 9v5l2 5M19 14l-3 5\"/><path d=\"M7 11h10\"/><path d=\"M12 11v4\"/>",
-      "notes": "Rilis pertama: game duel tarik tambang untuk anak SD dengan tampilan arkade retro.\nMode 1 pemain melawan robot (santai, biasa, jago) dan mode 2 pemain satu layar.\nPelajaran matematika (tambah, kurang, kali, bagi, campur), bahasa Inggris, dan IPA serta umum, tingkat kelas 1 sampai 6.\nPilihan target tarikan 5, 7, atau 10, batas waktu 60 atau 120 detik, dan tarikan ganda untuk tiga jawaban benar beruntun.\nLayar penuh untuk layar digital kelas, tombol sentuh besar dengan bingkai berbeda warna dari soal, dan tata letak menyesuaikan PC, HP tegak, dan HP miring.",
-      "file": "tarik-tambang-angka/tarik-tambang-angka-1.0.0.html",
-      "sha256": "bb373022978186c86ffab3b0470b75bbc53c46cb5d2dfbd20142522d356bef4f",
-      "size": 49182
+      "notes": "Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.",
+      "file": "tarik-tambang-angka/tarik-tambang-angka-1.0.1.html",
+      "sha256": "7f6bc347ddf5920324d20e4ea026e261ef598547ebeed5a27d1336f0bac6e6de",
+      "size": 54993
     },
     {
       "id": "tecloud",
@@ -386,25 +525,25 @@
       "subtitle": "Galeri foto di grup Telegram Anda",
       "kategori": "Penyimpanan",
       "desc": "Galeri bergaya Apple Photos yang menyimpan foto, video, dan dokumen di grup Telegram pribadi Anda lewat bot milik Anda sendiri. Foto yang dikirim ke grup langsung muncul, bisa dipilah ke folder, dan file dari komputer bisa diunggah dengan sekali seret. Susunan folder ikut tersimpan di grup, jadi laptop lain ikut rapi.",
-      "version": "1.3.1",
-      "min_app": "0.14.2",
+      "version": "1.4.0",
+      "min_app": "0.23.0",
       "author": "XYZ Institut",
       "g": [
         "#5ac8fa",
         "#0a84ff"
       ],
-      "perms": [
-        "telegram"
-      ],
-      "wide": true,
       "platform": [
         "pc"
       ],
+      "wide": true,
+      "perms": [
+        "telegram"
+      ],
       "svg": "<path d=\"M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 18.5z\"/><path d=\"M12 15.5v-5M9.8 12.5L12 10.3l2.2 2.2\"/>",
-      "notes": "Tampilan lebih rapi: judul folder tidak terpotong, kolom cari menyesuaikan lebar panel. Ikon pengaturan diganti ikon gerigi. Layar penuh diperbaiki (butuh Slide Bar 0.15.1).",
-      "file": "tecloud/tecloud-1.3.1.html",
-      "sha256": "37b04667a51741f66d135cc1d4ed12b7b09b800b5464c2168c8399abc0d79da2",
-      "size": 74512,
+      "notes": "Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.\nPilih banyak foto dengan sapuan: geser dari lingkaran centang seperti galeri HP, atau tarik kotak dari ruang kosong seperti File Explorer.\nPilih semua (Ctrl+A), hapus dengan tombol Delete, dan gulir otomatis saat menyapu.\nGaleri dibuka jauh lebih cepat: foto yang pernah tampil disimpan di laptop dan tidak diunduh ulang.",
+      "file": "tecloud/tecloud-1.4.0.html",
+      "sha256": "645a92a671f218e9bebed3de0d367573291ad6bf60e27a41f4cabe1f9b87ad5d",
+      "size": 90565,
       "shots": [
         {
           "file": "tecloud/shots/1-galeri.jpg",
@@ -462,7 +601,7 @@
       "subtitle": "Terjemahkan teks dalam sekejap",
       "kategori": "Bahasa",
       "desc": "Terjemahkan teks antar 20 bahasa — Indonesia, Inggris, Arab, Jepang, Mandarin, Korea, Jawa, Sunda, dan lainnya. Tampilan dua kolom ala Google Terjemahan dan DeepL dengan tab bahasa, deteksi otomatis, dengarkan pengucapan, salin hasil, dan riwayat. Gratis tanpa daftar.",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "min_app": "0.12.0",
       "author": "XYZ Institut",
       "g": [
@@ -477,10 +616,10 @@
         "translate"
       ],
       "svg": "<path d=\"M4 5h7\" /><path d=\"M9 3v2c0 4.418 -2.239 8 -5 8\" /><path d=\"M5 9c-.003 2.144 2.952 3.908 6.7 4\" /><path d=\"M12 20l4 -9l4 9\" /><path d=\"M19.1 18h-6.2\" />",
-      "notes": "Tampilan baru ala Google Terjemahan dan DeepL: dua kolom besar, teks asal di kiri dan hasil di kanan\nTab bahasa di atas tiap kolom, bahasa yang terakhir dipakai muncul otomatis di tab\nTombol tukar bahasa di tengah, kotak teks lebih besar, hitungan karakter dan tombol Terjemahkan di bawah kolom\nRiwayat tampil sebagai kartu yang bisa diketuk untuk memuat ulang\nTampilan menyesuaikan lebar jendela dan mode terang atau gelap",
-      "file": "terjemahan/terjemahan-1.1.0.html",
-      "sha256": "7a7180591ca01e75cca3eadd0997780bc48f07554b7bf67748d8b4597464dec7",
-      "size": 28331
+      "notes": "Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.",
+      "file": "terjemahan/terjemahan-1.1.1.html",
+      "sha256": "8d61ef3da87e255bab406d69f2cbe895082af707f19db0fb1b44ece178caa556",
+      "size": 33829
     },
     {
       "id": "tetris-retro",
@@ -489,7 +628,7 @@
       "subtitle": "Tetris solo dan duel lawan AI",
       "kategori": "Game",
       "desc": "Tetris klasik dengan 7-bag, bayangan jatuh, hold, dan wall kick. Main Solo untuk mengejar skor atau Duel lawan Si Budi AI dan saling kirim sampah. Tampilan berganti lima tema seiring naiknya level, lengkap dengan combo, efek ledakan baris, dan suara retro. Papan mengisi layar di PC maupun HP, dengan tombol sentuh yang nyaman.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "min_app": "0.16.1",
       "author": "XYZ Institut",
       "g": [
@@ -502,10 +641,10 @@
       ],
       "wide": false,
       "svg": "<path d=\"M14 4a1 1 0 0 1 1 -1h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1z\" />  <path d=\"M3 14h12a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h3a2 2 0 0 1 2 2v12\" />",
-      "notes": "Rilis perdana: Tetris klasik dengan 7-bag, bayangan jatuh, hold, dan wall kick\nDua mode: Solo dan Duel lawan Si Budi AI dengan serangan sampah\nLima tema otomatis (Arcade, Gameboy, Frost, Lava, Cyber) yang berganti tiap dua level\nSemua tampil dalam satu layar kanvas: skor, hold, next, papan, dan tombol sentuh\nRekor Solo dan Duel tersimpan, termasuk jumlah kemenangan duel\nUkuran papan menyesuaikan lebar 300 sampai 760 px, tombol sentuh minimal 40 px",
-      "file": "tetris-retro/tetris-retro-1.0.1.html",
-      "sha256": "a824e517a6b8f11eef30977c7448da2bc7dcd2a0f114b6ac2d0174c64fb3d257",
-      "size": 50549,
+      "notes": "Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.",
+      "file": "tetris-retro/tetris-retro-1.0.2.html",
+      "sha256": "5448caa8664313c6b2c24ed233cd0075c1e21007443e6476af5830fbdfd62775",
+      "size": 56684,
       "shots": [
         {
           "file": "tetris-retro/shots/1-beranda.png",
@@ -524,7 +663,7 @@
       "subtitle": "Makan jawaban benar, ular makin panjang",
       "kategori": "Game",
       "desc": "Game ular yang melatih hitungan. Arahkan ular ke bola berisi jawaban yang benar, jawaban salah mengurangi nyawa. Ada tiga tingkat kesulitan (tambah, kurang, kali, bagi), mode tembus dinding atau klasik, kombo, level, bintang bonus, dan nyawa tambahan. Di PC papan melebar dengan panel soal di samping dan bisa dibuka layar penuh, di HP dimainkan dengan geser jari atau tombol arah.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "min_app": "0.16.1",
       "author": "XYZ Institut",
       "g": [
@@ -537,10 +676,10 @@
       ],
       "wide": true,
       "svg": "<path d=\"M3 12l18 0\" />  <path d=\"M12 3l0 18\" />  <path d=\"M16.5 4.5l3 3\" />  <path d=\"M19.5 4.5l-3 3\" />  <path d=\"M6 4l0 4\" />  <path d=\"M4 6l4 0\" />  <path d=\"M18 16l.01 0\" />  <path d=\"M18 20l.01 0\" />  <path d=\"M4 18l4 0\" />",
-      "notes": "Rilis perdana: game ular dengan soal matematika (tambah, kurang, kali, bagi)\nTiga tingkat kesulitan dan dua mode dinding: tembus atau klasik\nKombo sampai x10, level tiap 4 jawaban benar, bintang bonus dan nyawa tambahan\nPapan menyesuaikan ukuran: di PC panel soal ada di samping, di HP ada di atas dengan tombol arah\nTombol layar penuh untuk PC, papan jadi jauh lebih luas\nRekor tersimpan per tingkat dan mode, hasil akhir menampilkan soal yang meleset",
-      "file": "ular-matematika/ular-matematika-1.0.1.html",
-      "sha256": "aa53ce25f0f71a5504af82eea460facb6bd35e0a416e26b1b4b9f4f3e502c388",
-      "size": 57586,
+      "notes": "Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.",
+      "file": "ular-matematika/ular-matematika-1.0.2.html",
+      "sha256": "1624cd3a807f4f31fd7eb530443acc138fbbc63a189934638de94463c0f384e0",
+      "size": 64832,
       "shots": [
         {
           "file": "ular-matematika/shots/1-beranda.png",

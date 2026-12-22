@@ -1,6 +1,47 @@
 <!doctype html>
 <html lang="id">
 <head>
+<script id="sb-bahasa">(function(D){
+var X=new Map(),P=[],memo=new Map(),on=false;
+for(var k in D){if(k.indexOf("{}")<0)X.set(k,D[k]);else P.push([k,D[k],null,k.split("{}")[0],k.slice(k.lastIndexOf("{}")+2)]);}
+P.sort(function(a,b){return b[0].length-a[0].length});
+// teks utuh atau teks tanpa ikon/tanda baca di tepinya; pola pendek ("{} ke {}") tidak boleh mendahuluinya
+var TEPI=/^([^A-Za-z0-9"“(@+]*)([\s\S]*?)([\s:…·.✓›!?↗]*)$/;
+function look(t){
+if(X.has(t))return X.get(t);
+var q=t.match(TEPI);if(q&&(q[1]||q[3])&&X.has(q[2]))return q[1]+X.get(q[2])+q[3];
+if(memo.has(t))return memo.get(t);
+var o=null;
+if(t.length<500)for(var i=0;i<P.length;i++){var p=P[i];if(!t.startsWith(p[3])||!t.endsWith(p[4])||(p[0].length<13&&t.length>26))continue;p[2]=p[2]||new RegExp("^"+p[0].split("{}").map(function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join("([\\s\\S]*?)")+"$");var m=t.match(p[2]);if(!m)continue;var n=1;o=p[1].replace(/\{\}/g,function(){var x=m[n++]||"";return look(x.trim())||x});break;}
+if(memo.size>500)memo.clear();
+memo.set(t,o);return o;
+}
+function tr(s){
+if(!on||typeof s!=="string")return s;
+var t=s.replace(/\s+/g," ").trim();if(!/[A-Za-z]{2}/.test(t))return s;
+var r=look(t);
+if(r==null){var m=t.match(TEPI);if(m&&(m[1]||m[3])){var c=look(m[2]);if(c!=null)r=m[1]+c+m[3];}}
+return r==null?s:s.match(/^\s*/)[0]+r+s.match(/\s*$/)[0];
+}
+var SKIP="[data-raw],script,style,textarea,[contenteditable=true],[contenteditable=plaintext-only]",AT=["title","placeholder","aria-label"];
+function text(n){if(n.parentElement&&n.parentElement.closest(SKIP))return;var r=tr(n.nodeValue);if(r!==n.nodeValue)n.nodeValue=r;}
+function attr(e){AT.forEach(function(a){var v=e.getAttribute(a);if(v){var r=v.indexOf("<")<0?tr(v):v.replace(/[^<>]+(?=<|$)/g,tr);if(r!==v)e.setAttribute(a,r);}});}
+function walk(r){
+if(r.nodeType===3)return text(r);
+if(r.nodeType!==1||r.closest("[data-raw],script,style"))return;
+attr(r);r.querySelectorAll("[title],[placeholder],[aria-label]").forEach(attr);
+var w=document.createTreeWalker(r,4),l=[];while(w.nextNode())l.push(w.currentNode);l.forEach(text);
+}
+function start(){
+on=true;document.documentElement.lang="en";
+var F=CanvasRenderingContext2D.prototype;["fillText","strokeText","measureText"].forEach(function(k){var f=F[k];F[k]=function(){var a=[].slice.call(arguments);a[0]=tr(String(a[0]));return f.apply(this,a);};});
+if(window.SBX&&SBX.toast){var T=SBX.toast;SBX.toast=function(t){return T(tr(String(t)));};}
+walk(document.body);
+new MutationObserver(function(l){l.forEach(function(m){if(m.type==="attributes")attr(m.target);else if(m.type==="characterData")text(m.target);else m.addedNodes.forEach(walk);});}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT});
+}
+function go(){if(window.SBX&&SBX.info)SBX.info().then(function(i){if(i&&i.lang==="en")start();}).catch(function(){});}
+document.body?go():addEventListener("DOMContentLoaded",go);
+})({"Jenis":"Type","{} aset":"{} assets","Label":"Labels","Buat":"Create","Arsip":"Archive","{} catatan":"{} notes","{} terlambat":"{} overdue","Tanggal asli dari data foto":"Original date from the photo's data","Waktu foto dikirim/ditambahkan":"Time the photo was sent/added","Lihat penuh":"View full","Edit keterangan & persen":"Edit caption & percent","Ubah urutan":"Change order","Jenis pekerja":"Role","Hujan, keterlambatan material, instruksi pengawas":"Rain, late materials, supervisor's instructions","Pelaksana":"Contractor","Pengawas":"Supervisor","Uraian pekerjaan di foto":"What the photo shows","Laporan sebelumnya":"Previous report","Laporan berikutnya":"Next report","Data proyek & kop":"Project data & letterhead","Foto dokumentasi":"Photos","Kolom tanda tangan":"Signature block","{} foto baru dari Telegram masuk ke laporan":"{} new photos from Telegram added to the report","Data foto":"Photo data","Waktu kirim":"Sent time","TeCloud tersambung":"TeCloud connected","Kirim foto ke grup dengan":"Send photos to the group with","foto langsung masuk laporan":"photos go straight into the report","TeCloud belum siap":"TeCloud is not ready","Pasang & sambungkan":"Install & connect","dari Shop supaya foto dari HP masuk otomatis. Tanpa TeCloud, foto tetap bisa dipilih dari laptop":"from the Shop so phone photos arrive automatically. Without it you can still choose photos from this PC","Belum ada proyek":"No projects yet","Ringkasan":"Summary","Laporan Progres":"Progress reports","Laporan progres":"Progress reports","Kemajuan Fisik":"Physical progress","Tanpa keterangan":"No caption","Pemilik":"Owner","Hari ke":"Day","{} laporan · {} foto":"{} reports · {} photos","Tahap":"Stage","{} · {} foto":"{} · {} photos","Terlama di atas ↓":"Oldest first ↓","Terbaru di atas ↑":"Newest first ↑","Draf":"Draft","Belum ada laporan. Klik":"No reports yet. Click","+ Laporan baru":"+ New report","atau kirim foto ke Telegram dengan":"or send photos to Telegram with","Tahap muncul otomatis bila keterangan foto memakai persen, mis":"Stages appear when captions include a percentage, e.g","{} laporan":"{} reports","Belum ada laporan":"No reports yet","Buat laporan pertama untuk proyek ini":"Create this project's first report","Laporan lalu":"Last report","Laporan pertama":"First report","Terisi dari foto":"Filled from photos","pukul {}":"at {}","Isi persentase kemajuan total proyek":"Enter the project's overall progress","Kemajuan fisik total":"Overall progress","+ Tambah jenis pekerja":"+ Add role","{} orang":"{} people","+ Tambah pekerjaan":"+ Add work","+ Tambah material":"+ Add material","+ Tambah alat":"+ Add equipment","{} foto baru dari Telegram":"{} new photos from Telegram","Tanpa persen":"No percent","{} foto":"{} photos","Belum ada foto. Kirim ke Telegram dengan":"No photos yet. Send to Telegram with","atau pilih dari laptop":"or choose from this PC","{} foto · klik foto untuk melihat penuh":"{} photos · click a photo to view it","Pilih dari laptop":"Choose from PC","Dari Sambung HP":"From Phone link","Ambil dari TeCloud":"Get from TeCloud","{} bagian disembunyikan · atur di Format laporan":"{} sections hidden · change in Report format","Hapus laporan ini":"Delete this report","Belum ada tahap kemajuan":"No progress stages yet","Tambahkan persen di keterangan foto, misalnya":"Add a percentage to photo captions, for example","maka foto dikelompokkan otomatis per tahap. Persen juga bisa diisi lewat tombol":"and photos are grouped by stage. You can also set it with the button","di foto":"on the photo","{} tahap · {} foto · diurutkan 0% → 100%":"{} stages · {} photos · sorted 0% → 100%","PDF semua tahap":"PDF of all stages","Ubah %":"Change %","PDF tahap ini":"PDF of this stage","Menyusun PDF":"Creating PDF","Laporan ini masih kosong untuk format yang dipilih":"This report is empty for the chosen format","Standar":"Standard","Foto besar":"Large photos","Kisi seragam":"Even grid","Hemat kertas":"Save paper","Album polos":"Plain album","Satu halaman satu foto":"One photo per page","Lengkap":"Full","Semua bagian":"All sections","Ringkas":"Short","Tanpa pekerja, material & alat":"Without workers, materials & equipment","Foto saja":"Photos only","Kemajuan + lampiran foto":"Progress + photo appendix","Memakai tanggal asli dari data foto. Foto yang dikirim biasa di Telegram kehilangan data ini — kirim sebagai":"Uses the original date in the photo. Photos sent normally on Telegram lose it — send them as a","supaya tanggal aslinya terbaca. Tanpa data foto, tanggal tidak dicetak":"so the original date is kept. Without photo data, no date is printed","Memakai jam saat foto dikirim / ditambahkan":"Uses the time the photo was sent / added","Tidak mencetak tanggal & jam di bawah foto":"No date & time under photos","Lega":"Roomy","Format laporan":"Report format","Pilih bagian yang ingin ditampilkan di formulir dan PDF. Berlaku untuk proyek ini":"Choose the sections to show in the form and PDF. Applies to this project","Pisahkan foto per persen + halaman sampul":"Split photos by percent + cover pages","0% sendiri, 10% sendiri, dst. — diurutkan 0% → 100%":"0%, 10%, and so on separately — sorted 0% → 100%","Tanggal & jam di bawah foto":"Date & time under photos","Foto per halaman PDF":"Photos per PDF page","Jarak antar foto":"Space between photos","Bentuk foto":"Photo shape","Utuh":"Whole","Seragam (dipotong)":"Uniform (cropped)","Bingkai tipis":"Thin frame","Tanpa":"None","Pakai":"Use","Keterangan di bawah foto":"Captions under photos","Memuat folder TeCloud":"Loading TeCloud folders","TeCloud belum tersambung. Pasang & sambungkan":"TeCloud is not connected. Install & connect","dari Shop supaya folder fotonya bisa dipilih di sini":"from the Shop to choose its photo folders here","Belum ada folder di TeCloud":"No folders in TeCloud yet","terakhir":"last","Folder TeCloud proyek ini":"This project's TeCloud folder","pilih folder, foto & persennya langsung masuk":"choose a folder; its photos & percentages come in","Ganti logo":"Change logo","Pilih logo":"Choose logo","Hapus proyek":"Delete project","Nama proyek *":"Project name *","Tag Telegram":"Telegram tag","Foto yang dikirim ke grup TeCloud dengan keterangan":"Photos sent to the TeCloud group with the caption","otomatis masuk ke proyek ini":"go into this project automatically","Konsultan / pengawas":"Consultant / supervisor","Durasi (hari)":"Duration (days)","Nilai kontrak":"Contract value","Kop laporan":"Report letterhead","Nama perusahaan / pelaksana":"Company / contractor name","Alamat & telepon":"Address & phone","Dibuat oleh (nama)":"Prepared by (name)","Jabatan":"Position","Diperiksa oleh (nama)":"Checked by (name)","(data foto)":"(photo data)","tanggal asli tidak tersedia — kirim sebagai":"original date unavailable — send as a","di Telegram supaya terbaca":"on Telegram to keep it","Edit foto":"Edit photo","Laporan {} · {}":"Report {} · {}","Keterangan kegiatan":"Activity caption","Jam kirim":"Sent time","Kemajuan fisik (%)":"Physical progress (%)","Geser kanan":"Move right","Hapus dari laporan":"Remove from report","Ubah tahap {}":"Change stage {}","Semua foto di tahap ini dipindah ke persen baru":"All photos in this stage move to the new percentage","Persen baru":"New percentage","Diambil":"Taken","dikirim":"sent","kemajuan":"progress","Memuat foto asli":"Loading original photo","Laporan baru":"New report","Tanggal laporan":"Report date","Kalau tanggal itu sudah ada laporannya, laporan itu yang dibuka":"If that date already has a report, it opens","Rekap beberapa laporan":"Combine several reports","Dari":"From","Sampai":"To","Bulan ini":"This month","Buat PDF rekap":"Create combined PDF","Keluar dari layar penuh":"Exit full screen","Buka layar penuh":"Open full screen","Laporan progres proyek dengan foto, langsung jadi PDF":"Project progress reports with photos, straight to PDF","Foto dari HP cukup dikirim ke grup TeCloud dengan":"Send phone photos to the TeCloud group with","+ Buat proyek pertama":"+ Create the first project","Draf · tersimpan":"Draft · saved","Konsultan":"Consultant","{} pekerja":"{} workers","Tersimpan otomatis · {} foto":"Saved automatically · {} photos","A4 · {} foto per halaman · {}":"A4 · {} photos per page · {}","Simpan PDF":"Save PDF","Laptop":"PC","{} foto ditambahkan":"{} photos added","PDF tersimpan di Dokumen › Slide Bar › Catatan Lapangan":"PDF saved to Documents › Slide Bar › Catatan Lapangan","Isi persen 0–100":"Enter 0–100 percent","Tahap {} diubah menjadi {}":"Stage {} changed to {}","Nama proyek wajib diisi":"The project name is required","Klik sekali lagi untuk menghapus laporan":"Click again to delete the report","TeCloud belum tersambung. Pasang TeCloud dari Shop lalu sambungkan bot Anda":"TeCloud is not connected. Install it from the Shop and connect your bot","Tidak ada foto baru di folder {}":"No new photos in folder {}","Tidak ada laporan di rentang itu":"No reports in that range","Lepaskan foto untuk masuk ke laporan ini":"Drop photos to add them to this report","Buka satu laporan dulu, lalu seret fotonya":"Open a report first, then drag the photos in","Lainnya ({})":"Other ({})","Terlama":"Oldest","Tipe":"Type","{} ke {}":"{} to {}","Perataan":"Alignment","PDF tersimpan":"PDF saved","Hapus “{}”":"Delete “{}”","Belum":"Not yet","{} / {} hari":"{} / {} days","{} lagi":"{} to go","Bulan":"Month","Waktu":"Time","Semua foto":"All photos","Belum ada folder":"No folders yet","Belum ada foto":"No photos yet","Pilih":"Select","{} dipilih":"{} selected","Keterangan":"Caption","dari":"from","Hapus {} item":"Delete {} items","{} hari":"{} days","Bulan {}":"{}","Laporan":"Report","Catatan Lapangan":"Field notes","Laporan ›":"Report ›","+ Kirim foto":"+ Send photos","Cerah":"Sunny","Berawan":"Cloudy","Hujan":"Rain","Hujan lebat":"Heavy rain","Kemajuan":"Progress","Belum ada uraian pekerjaan":"No work items yet","Proyek":"Project","Foto":"Photos","Pekerja":"Workers","Uraian pekerjaan":"Work items","Tenaga kerja":"Workforce","Pratinjau PDF":"Preview PDF","Pagi":"Morning","Siang":"Noon","Sore":"Afternoon","Proyek baru":"New project","Nama proyek":"Project name","Lokasi":"Location","Tanggal mulai":"Start date","Buat proyek":"Create project","+ Proyek baru…":"+ New project…","Buat PDF ({})":"Create PDF ({})","Buat PDF":"Create PDF","+ Proyek baru":"+ New project","Kemajuan fisik":"Physical progress","Tambah pekerjaan":"Add work","Cuaca":"Weather","Material masuk":"Materials delivered","Kendala & catatan":"Issues & notes","Foto: —":"Photos: —","Foto: {}":"Photos: {}","Catatan":"Notes","Sambung HP":"Phone link","Alat":"Tools","Lihat semua ({})":"See all ({})","Pratinjau":"Preview","Simpan":"Save","Selesai":"Done","Rapat":"Meeting","Hapus":"Delete","Ubah":"Edit","Tanggal":"Date","+ Tambah":"+ Add","Semua":"All","Lihat semua":"See all","File":"Files","→ kirim":"→ send","Tampil":"Visibility","Lapangan":"Field notes","Material":"Materials","Oke":"OK","Selesai ✓":"Done ✓","{} terakhir":"Last {}","Tutup (Esc)":"Close (Esc)","Selesai ({})":"Done ({})","Mulai":"Start","Tanda tangan":"Signature","Lainnya":"Other","Sedang":"Medium","Sembunyikan":"Hide","Dibuat oleh":"Made by","Foto tidak tersedia":"Photo not available"});</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Catatan Lapangan</title>
@@ -406,6 +447,10 @@ h3.sec .sortbtn+button{margin-left:6px}
 .tgf .subs{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
 .tgf .subs i{font-style:normal;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:rgba(255,149,0,.15);color:#c25e00}
 html[data-mode="dark"] .tgf .subs i{color:#ffb340}
+.pvp{display:block;width:min(820px,100%);aspect-ratio:595/842;margin:0 auto 14px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.16);border-radius:3px}.pvp.wait{display:grid;place-items:center}
+.tpls{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:4px 0 10px}.tpls button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;border-radius:12px;background:var(--fill);font-size:11px;font-weight:600;line-height:1.2;border:1.5px solid transparent}.tpls button.on{border-color:var(--accent);color:var(--accent)}
+.tp{width:36px;height:50px;padding:4px;display:grid;background:#fff;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.18)}.tp u{background:#9db4cf;border-radius:1px;min-height:0}.frow .seg{max-width:100%}
+.dropz{position:fixed;inset:10px;z-index:50;border:2.5px dashed var(--accent);border-radius:20px;background:rgba(10,132,255,.14);display:grid;place-items:center;font-size:17px;font-weight:700;color:var(--accent);pointer-events:none}
 </style>
 </head>
 <body>
@@ -444,8 +489,8 @@ html[data-mode="dark"] .tgf .subs i{color:#ffb340}
   const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const today = () => iso(new Date());
   const toDate = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
-  const longDate = (s) => toDate(s).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  const shortDate = (s) => toDate(s).toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+  const longDate = (s) => toDate(s).toLocaleDateString(document.documentElement.lang === "en" ? "en-GB" : "id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const shortDate = (s) => toDate(s).toLocaleDateString(document.documentElement.lang === "en" ? "en-GB" : "id-ID", { day: "numeric", month: "short" });
   const pcl = (v) => (v == null || v === "" ? "" : String(+(+v).toFixed(1)).replace(".", ",") + "%");
   const errText = (e) => String((e && e.message) || e);
   const lap = (c, a) => api.lap(c, a || {});
@@ -548,7 +593,7 @@ html[data-mode="dark"] .tgf .subs i{color:#ffb340}
   /* tanggal & jam yang dicetak di bawah foto */
   const DMODES = [["exif", "Data foto"], ["upload", "Waktu kirim"], ["off", "Sembunyikan"]];
   const dmode = () => fmtOf(P).date || "exif";
-  const exifLabel = (ex) => { const d = toDate(ex.slice(0, 10)); return `${d.getDate()} ${d.toLocaleDateString("id-ID", { month: "short" })} ${d.getFullYear()} ${ex.slice(11).replace(":", ".")}`; };
+  const exifLabel = (ex) => { const d = toDate(ex.slice(0, 10)); return `${d.getDate()} ${d.toLocaleDateString(document.documentElement.lang === "en" ? "en-GB" : "id-ID", { month: "short" })} ${d.getFullYear()} ${ex.slice(11).replace(":", ".")}`; };
   function stamp(p, repDate, withDate) {
     const m = dmode();
     if (m === "off") return {};
@@ -618,7 +663,7 @@ html[data-mode="dark"] .tgf .subs i{color:#ffb340}
       <h3 class="sec">Kemajuan fisik <small>0% → 100%</small>${st.length ? `<button data-page="stage">Lihat semua</button>` : ""}</h3>
       <div class="stages">${st.map((s) => `<button class="stage" data-page="stage"><div class="ph">${s.photos.slice(0, 2).map((x) => img(x.ph.ref)).join("")}<span class="pc">${pcl(s.pc)}</span></div><div class="t"><b>${esc(s.photos[0].ph.cap || "Tahap " + pcl(s.pc))}</b><small>${shortDate(s.date)} · ${s.photos.length} foto</small></div></button>`).join("")}<div class="stage add">Tahap muncul otomatis bila keterangan foto memakai persen, mis. <code>${esc(P.tag)} uraian 45%</code></div></div>
       <h3 class="sec">Laporan progres <small>${reports.length} laporan</small><button class="sortbtn" data-act="order" title="Ubah urutan">${asc ? "Terlama di atas ↓" : "Terbaru di atas ↑"}</button><button data-act="newrep">+ Laporan baru</button></h3>
-      ${list.map((r) => `<button class="card rep" data-rep="${r.id}"><div class="dt"><b>${toDate(r.date).getDate()}</b><small>${toDate(r.date).toLocaleDateString("id-ID", { month: "short" })}</small></div><div class="bd"><b>${esc((r.tasks.map((t) => t[0]).filter(Boolean).join(", ")) || "Belum ada uraian pekerjaan")}</b><small><span>${r.wx.map((w) => (WX.find((x) => x[0] === w) || ["", ""])[1]).join(" ")}</span><span>👷 ${r.crew.reduce((a, c) => a + (+c[1] || 0), 0)}</span><span>📷 ${r.photos.length}</span>${r.prog != null ? `<span>📈 ${pcl(r.prog)}</span>` : ""}</small></div><div class="th">${r.photos.slice(0, 3).map((p) => img(p.ref)).join("")}</div><span class="badge ${r.pdf ? "ok" : "draft"}">${r.pdf ? "PDF ✓" : "Draf"}</span></button>`).join("") || `<div class="empty" style="padding:24px">Belum ada laporan. Klik <b>+ Laporan baru</b>, atau kirim foto ke Telegram dengan <code>${esc(P.tag)}</code>.</div>`}`;
+      ${list.map((r) => `<button class="card rep" data-rep="${r.id}"><div class="dt"><b>${toDate(r.date).getDate()}</b><small>${toDate(r.date).toLocaleDateString(document.documentElement.lang === "en" ? "en-GB" : "id-ID", { month: "short" })}</small></div><div class="bd"><b>${esc((r.tasks.map((t) => t[0]).filter(Boolean).join(", ")) || "Belum ada uraian pekerjaan")}</b><small><span>${r.wx.map((w) => (WX.find((x) => x[0] === w) || ["", ""])[1]).join(" ")}</span><span>👷 ${r.crew.reduce((a, c) => a + (+c[1] || 0), 0)}</span><span>📷 ${r.photos.length}</span>${r.prog != null ? `<span>📈 ${pcl(r.prog)}</span>` : ""}</small></div><div class="th">${r.photos.slice(0, 3).map((p) => img(p.ref)).join("")}</div><span class="badge ${r.pdf ? "ok" : "draft"}">${r.pdf ? "PDF ✓" : "Draf"}</span></button>`).join("") || `<div class="empty" style="padding:24px">Belum ada laporan. Klik <b>+ Laporan baru</b>, atau kirim foto ke Telegram dengan <code>${esc(P.tag)}</code>.</div>`}`;
   }
 
   function report() {
@@ -671,7 +716,44 @@ html[data-mode="dark"] .tgf .subs i{color:#ffb340}
       <div class="photos">${s.photos.map((x) => card(x.r, x.i, ++no, x.ph.exif ? metaOf(x.ph) : `<span>${shortDate(x.date)}</span><span>${esc(x.ph.time || "")}</span>`)).join("")}</div>`).join("");
   }
 
+  /* Pratinjau memakai PDF yang sama persis dengan hasil ekspor (dibuat inti DeckCraft, lalu
+     halamannya digambar), jadi keduanya tidak mungkin berbeda. */
+  let pv = { key: "", pages: 0, err: "", busy: false, img: new Map() };
+  const pvKey = () => JSON.stringify([projPayload(), fmtOf(P), payload(R)]);
+  async function loadPreview() {
+    const key = pvKey();
+    if (pv.busy || pv.key === key) return;
+    pv = { key, pages: 0, err: "", busy: true, img: new Map() };
+    try {
+      const r = await lap("preview", { project: projPayload(), fmt: fmtOf(P), reports: [payload(R)], file: "x" });
+      pv.pages = r ? r.pages : 0;
+      pv.busy = false;
+      if (page === "pdf") render();
+      for (let n = 0; n < pv.pages; n++) {
+        if (page !== "pdf" || pv.key !== key) return;
+        const u = await lap("preview_page", { n, w: 1000 });
+        if (pv.key !== key) return;
+        pv.img.set(n, u);
+        const el = document.querySelector(`[data-pvp="${n}"]`);
+        if (el) el.outerHTML = `<img class="pvp" data-pvp="${n}" src="${u}" alt="">`;
+      }
+    } catch (e) {
+      pv.busy = false;
+      pv.err = String((e && e.message) || e);
+      if (page === "pdf") render();
+    }
+    if (page === "pdf" && pvKey() !== pv.key) render(); // isian berubah selama dibuat
+  }
   function pdf() {
+    if (!R) return report();
+    if (DEMO) return pdfHtml();
+    setTimeout(loadPreview, 0);
+    if (pv.key !== pvKey() || pv.busy) return `<div class="pdfwrap"><div class="empty"><span class="spin"></span><div style="margin-top:8px">Menyusun PDF…</div></div></div>`;
+    // app lama atau Windows tanpa mesin PDF: pakai pratinjau perkiraan
+    if (pv.err || !pv.pages) return pdfHtml();
+    return `<div class="pdfwrap">${Array.from({ length: pv.pages }, (_, n) => (pv.img.has(n) ? `<img class="pvp" data-pvp="${n}" src="${pv.img.get(n)}" alt="">` : `<div class="pvp wait" data-pvp="${n}"><span class="spin"></span></div>`)).join("")}</div>`;
+  }
+  function pdfHtml() {
     if (!R) return report();
     const kop = (sub) => `<div class="kop">${P.logo ? img(P.logo, "lgimg") : ""}<div><b>${esc((P.company || P.name).toUpperCase())}</b><small>${esc(sub)}</small></div></div>`;
     const sec = [];
@@ -729,6 +811,10 @@ html[data-mode="dark"] .tgf .subs i{color:#ffb340}
   };
   const projPayload = () => ({ name: P.name, loc: P.loc, owner: P.owner, company: P.company, addr: P.addr, mulai: P.mulai, durasi: +P.durasi || null, signer: P.signer, signerRole: P.signerRole, checker: P.checker, checkerRole: P.checkerRole, logo: P.logo || null });
 
+  /* ---------- templat susunan foto ---------- */
+  const GRID = { 1: [1, 1], 2: [1, 2], 3: [1, 3], 4: [2, 2], 6: [2, 3], 8: [2, 4], 9: [3, 3], 12: [3, 4] };
+  const TPL_KEYS = ["gap", "crop", "frame", "cap"], TPL_DEF = { gap: "sedang", crop: false, frame: false, cap: true };
+  const TPL = [["std", "Standar", { per: 4 }], ["besar", "Foto besar", { per: 2 }], ["rapi", "Kisi seragam", { per: 6, crop: true, frame: true }], ["rapat", "Hemat kertas", { per: 9, gap: "rapat", crop: true }], ["album", "Album polos", { per: 4, gap: "rapat", crop: true, cap: false }], ["satu", "Satu halaman satu foto", { per: 1, frame: true }]];
   /* ---------- lembar ---------- */
   function fmtSheet() {
     const pre = presetOf(), f = fmtOf(P);
@@ -739,7 +825,12 @@ html[data-mode="dark"] .tgf .subs i{color:#ffb340}
       <label class="tg" style="background:var(--fill);border-radius:12px;padding:8px 10px;margin-bottom:10px">${ICB("cam", "linear-gradient(160deg,#ffb340,#ff7a00)")}<span>Pisahkan foto per persen + halaman sampul<br><small style="color:var(--sub);font-size:11px">0% sendiri, 10% sendiri, dst. — diurutkan 0% → 100%</small></span><input type="checkbox" data-split ${f.split === false ? "" : "checked"}><i></i></label>
       <div class="frow"><span>Tanggal & jam di bawah foto</span><span class="seg" style="flex:none;flex-wrap:nowrap">${DMODES.map(([k, l]) => `<button class="${dmode() === k ? "on" : ""}" data-dmode="${k}">${l}</button>`).join("")}</span></div>
       <p class="hint" style="margin:-2px 0 10px;font-size:11px;line-height:1.45">${{ exif: "Memakai tanggal asli dari data foto. Foto yang dikirim biasa di Telegram kehilangan data ini — kirim sebagai <b>File</b> supaya tanggal aslinya terbaca. Tanpa data foto, tanggal tidak dicetak.", upload: "Memakai jam saat foto dikirim / ditambahkan.", off: "Tidak mencetak tanggal & jam di bawah foto." }[dmode()]}</p>
-      <div class="frow"><span>Foto per halaman PDF</span><span class="seg" style="flex:none;flex-wrap:nowrap">${[2, 4, 6].map((n) => `<button class="${f.per === n ? "on" : ""}" data-per="${n}">${n}</button>`).join("")}</span></div>
+      <div class="tpls">${TPL.map(([k, l, t]) => `<button class="${TPL_KEYS.every((x) => (f[x] ?? TPL_DEF[x]) === (t[x] ?? TPL_DEF[x])) && f.per === t.per ? "on" : ""}" data-tpl="${k}"><i class="tp" style="grid-template-columns:repeat(${GRID[t.per][0]},1fr);gap:${{ rapat: 1, sedang: 2, lega: 4 }[t.gap || "sedang"]}px">${"<u></u>".repeat(t.per)}</i>${l}</button>`).join("")}</div>
+      <div class="frow"><span>Foto per halaman PDF</span><span class="seg" style="flex:none;flex-wrap:nowrap">${[1, 2, 3, 4, 6, 8, 9, 12].map((n) => `<button class="${f.per === n ? "on" : ""}" data-per="${n}">${n}</button>`).join("")}</span></div>
+      <div class="frow"><span>Jarak antar foto</span><span class="seg" style="flex:none;flex-wrap:nowrap">${[["rapat", "Rapat"], ["sedang", "Sedang"], ["lega", "Lega"]].map(([k, l]) => `<button class="${(f.gap || "sedang") === k ? "on" : ""}" data-fset="gap:${k}">${l}</button>`).join("")}</span></div>
+      <div class="frow"><span>Bentuk foto</span><span class="seg" style="flex:none;flex-wrap:nowrap"><button class="${f.crop ? "" : "on"}" data-fset="crop:0">Utuh</button><button class="${f.crop ? "on" : ""}" data-fset="crop:1">Seragam (dipotong)</button></span></div>
+      <div class="frow"><span>Bingkai tipis</span><span class="seg" style="flex:none;flex-wrap:nowrap"><button class="${f.frame ? "" : "on"}" data-fset="frame:0">Tanpa</button><button class="${f.frame ? "on" : ""}" data-fset="frame:1">Pakai</button></span></div>
+      <div class="frow"><span>Keterangan di bawah foto</span><span class="seg" style="flex:none;flex-wrap:nowrap"><button class="${f.cap === false ? "" : "on"}" data-fset="cap:1">Tampil</button><button class="${f.cap === false ? "on" : ""}" data-fset="cap:0">Tanpa</button></span></div>
       <div class="acts"><button class="pill pri" data-act="close">Selesai</button></div></div>`;
   }
   /* ---------- pilih folder TeCloud untuk proyek ---------- */
@@ -891,7 +982,7 @@ html[data-mode="dark"] .tgf .subs i{color:#ffb340}
       main = `<div class="main"><div class="scroll"><div class="empty" style="padding-top:70px"><div class="lg">${S(IC.logo)}</div><h2>Catatan Lapangan</h2>Laporan progres proyek dengan foto, langsung jadi PDF.<br>Foto dari HP cukup dikirim ke grup TeCloud dengan <b>#Nama_Proyek uraian 45%</b>.<div class="acts" style="justify-content:center;margin-top:14px"><button class="pill pri" data-act="newproj" style="flex:0">+ Buat proyek pertama</button><button class="pill" data-act="newproj" style="flex:0">${S(IC.tg).replace("<svg", '<svg width="14" height="14" style="fill:#2aabee;flex:none"')}Ambil dari TeCloud</button></div></div></div></div>`;
     } else {
       const head = page === "report" && R
-        ? `<div class="bar"><div class="tt"><small>${esc(P.name)}</small><div class="datebar"><button class="ib" data-nav="1" title="Laporan sebelumnya">${S(IC.left)}</button><h1 title="${longDate(R.date)}"><span class="dl">${longDate(R.date)}</span><span class="ds">${toDate(R.date).toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</span></h1><button class="ib" data-nav="-1" title="Laporan berikutnya">${S(IC.right)}</button></div></div><span class="badge ${R.pdf ? "ok" : "draft"}">${R.pdf ? "PDF ✓" : "Draf · tersimpan"}</span><button class="pill" data-act="fmt">${sm("gear")}<span class="flt">Format laporan</span></button>${fullBtn()}</div>`
+        ? `<div class="bar"><div class="tt"><small>${esc(P.name)}</small><div class="datebar"><button class="ib" data-nav="1" title="Laporan sebelumnya">${S(IC.left)}</button><h1 title="${longDate(R.date)}"><span class="dl">${longDate(R.date)}</span><span class="ds">${toDate(R.date).toLocaleDateString(document.documentElement.lang === "en" ? "en-GB" : "id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</span></h1><button class="ib" data-nav="-1" title="Laporan berikutnya">${S(IC.right)}</button></div></div><span class="badge ${R.pdf ? "ok" : "draft"}">${R.pdf ? "PDF ✓" : "Draf · tersimpan"}</span><button class="pill" data-act="fmt">${sm("gear")}<span class="flt">Format laporan</span></button>${fullBtn()}</div>`
         : `<div class="bar"><div class="tt"><h1>${esc(P.name)}</h1><small>${esc([P.company, P.kons ? "Konsultan " + P.kons : "", P.nilai].filter(Boolean).join(" · ") || P.loc || "")}</small></div>${page === "pdf" ? `<button class="pill" data-act="fmt">${sm("gear")}<span class="flt">Format laporan</span></button>` : `<button class="ib" data-act="editproj" title="Data proyek & kop">${S(IC.gear)}</button>`}${fullBtn()}</div>`;
       const body = { home, report, stage, pdf }[page]();
       const foot = page === "report" && R ? `<div class="foot"><small>Tersimpan otomatis · ${R.photos.length} foto${has("crew") ? ` · ${R.crew.reduce((a, c) => a + (+c[1] || 0), 0)} pekerja` : ""}</small><button class="pill" data-page="pdf">Pratinjau</button><button class="pill pri" data-act="makepdf" ${busy ? "disabled" : ""}>${busy === "pdf" ? '<span class="spin"></span>' : ""}Buat PDF</button></div>`
@@ -932,9 +1023,9 @@ html[data-mode="dark"] .tgf .subs i{color:#ffb340}
   }
 
   /* ---------- aksi ---------- */
-  async function addPhotos(cmd) {
+  async function addPhotos(cmd, args) {
     try {
-      const r = await lap(cmd, {});
+      const r = await lap(cmd, args || {});
       if (r.cancelled) return;
       for (const p of r.photos) {
         thumbs.set(p.ref, p.thumb);
@@ -1001,6 +1092,8 @@ html[data-mode="dark"] .tgf .subs i{color:#ffb340}
       return;
     }
     if (d.dmode) { P.fmt = Object.assign({}, fmtOf(P), { date: d.dmode }); save(); return render(); }
+    if (d.tpl) { P.fmt = Object.assign({}, fmtOf(P), TPL_DEF, TPL.find((x) => x[0] === d.tpl)[2]); save(); return render(); }
+    if (d.fset) { const [k, v] = d.fset.split(":"); P.fmt = Object.assign({}, fmtOf(P), { [k]: k === "gap" ? v : v === "1" }); save(); return render(); }
     if (d.per) { P.fmt = Object.assign({}, fmtOf(P), { per: +d.per }); save(); return render(); }
     if (d.move) { const { r, i } = findPhoto(sheet.key), j = i + Number(d.move); [r.photos[i], r.photos[j]] = [r.photos[j], r.photos[i]]; sheet.key = `${r.id}:${j}`; save(); return render(); }
     if (d.range) { const [a, z] = d.range.split(":"); $("#rfrom").value = a === "0000-01-01" ? (sorted().pop() || { date: a }).date : a; $("#rto").value = z; return; }
@@ -1135,6 +1228,20 @@ html[data-mode="dark"] .tgf .subs i{color:#ffb340}
     if (e.key === "Escape") { viewer = null; renderViewer(); }
     if (e.key === "ArrowRight" && viewer.k < viewer.list.length - 1) { viewer.k++; renderViewer(); }
     if (e.key === "ArrowLeft" && viewer.k > 0) { viewer.k--; renderViewer(); }
+  });
+  /* ---------- seret foto dari Explorer ke laporan yang terbuka ---------- */
+  api.on && api.on("drag", (d) => {
+    const z = document.querySelector(".dropz");
+    if (!d.on || !R || !P) return z && z.remove();
+    if (z) return;
+    const n = document.createElement("div");
+    n.className = "dropz";
+    n.textContent = "Lepaskan foto untuk masuk ke laporan ini";
+    document.body.append(n);
+  });
+  api.on && api.on("drop", async (d) => {
+    if (!R || !P) return api.toast("Buka satu laporan dulu, lalu seret fotonya");
+    await addPhotos("import_drop", { key: d.key });
   });
   setInterval(async () => { if (P && !document.hidden && !sheet && !document.activeElement.matches("input,textarea") && (await syncTg())) render(); }, 60000);
 

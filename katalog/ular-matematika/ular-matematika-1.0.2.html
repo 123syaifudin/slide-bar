@@ -1,6 +1,47 @@
 <!doctype html>
 <html lang="id">
 <head>
+<script id="sb-bahasa">(function(D){
+var X=new Map(),P=[],memo=new Map(),on=false;
+for(var k in D){if(k.indexOf("{}")<0)X.set(k,D[k]);else P.push([k,D[k],null,k.split("{}")[0],k.slice(k.lastIndexOf("{}")+2)]);}
+P.sort(function(a,b){return b[0].length-a[0].length});
+// teks utuh atau teks tanpa ikon/tanda baca di tepinya; pola pendek ("{} ke {}") tidak boleh mendahuluinya
+var TEPI=/^([^A-Za-z0-9"“(@+]*)([\s\S]*?)([\s:…·.✓›!?↗]*)$/;
+function look(t){
+if(X.has(t))return X.get(t);
+var q=t.match(TEPI);if(q&&(q[1]||q[3])&&X.has(q[2]))return q[1]+X.get(q[2])+q[3];
+if(memo.has(t))return memo.get(t);
+var o=null;
+if(t.length<500)for(var i=0;i<P.length;i++){var p=P[i];if(!t.startsWith(p[3])||!t.endsWith(p[4])||(p[0].length<13&&t.length>26))continue;p[2]=p[2]||new RegExp("^"+p[0].split("{}").map(function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join("([\\s\\S]*?)")+"$");var m=t.match(p[2]);if(!m)continue;var n=1;o=p[1].replace(/\{\}/g,function(){var x=m[n++]||"";return look(x.trim())||x});break;}
+if(memo.size>500)memo.clear();
+memo.set(t,o);return o;
+}
+function tr(s){
+if(!on||typeof s!=="string")return s;
+var t=s.replace(/\s+/g," ").trim();if(!/[A-Za-z]{2}/.test(t))return s;
+var r=look(t);
+if(r==null){var m=t.match(TEPI);if(m&&(m[1]||m[3])){var c=look(m[2]);if(c!=null)r=m[1]+c+m[3];}}
+return r==null?s:s.match(/^\s*/)[0]+r+s.match(/\s*$/)[0];
+}
+var SKIP="[data-raw],script,style,textarea,[contenteditable=true],[contenteditable=plaintext-only]",AT=["title","placeholder","aria-label"];
+function text(n){if(n.parentElement&&n.parentElement.closest(SKIP))return;var r=tr(n.nodeValue);if(r!==n.nodeValue)n.nodeValue=r;}
+function attr(e){AT.forEach(function(a){var v=e.getAttribute(a);if(v){var r=v.indexOf("<")<0?tr(v):v.replace(/[^<>]+(?=<|$)/g,tr);if(r!==v)e.setAttribute(a,r);}});}
+function walk(r){
+if(r.nodeType===3)return text(r);
+if(r.nodeType!==1||r.closest("[data-raw],script,style"))return;
+attr(r);r.querySelectorAll("[title],[placeholder],[aria-label]").forEach(attr);
+var w=document.createTreeWalker(r,4),l=[];while(w.nextNode())l.push(w.currentNode);l.forEach(text);
+}
+function start(){
+on=true;document.documentElement.lang="en";
+var F=CanvasRenderingContext2D.prototype;["fillText","strokeText","measureText"].forEach(function(k){var f=F[k];F[k]=function(){var a=[].slice.call(arguments);a[0]=tr(String(a[0]));return f.apply(this,a);};});
+if(window.SBX&&SBX.toast){var T=SBX.toast;SBX.toast=function(t){return T(tr(String(t)));};}
+walk(document.body);
+new MutationObserver(function(l){l.forEach(function(m){if(m.type==="attributes")attr(m.target);else if(m.type==="characterData")text(m.target);else m.addedNodes.forEach(walk);});}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT});
+}
+function go(){if(window.SBX&&SBX.info)SBX.info().then(function(i){if(i&&i.lang==="en")start();}).catch(function(){});}
+document.body?go():addEventListener("DOMContentLoaded",go);
+})({"{} aset":"{} assets","Label":"Labels","{} selesai":"{} done","Laporan {} · {}":"Report {} · {}","Lebih {}":"Over by {}","Lebih":"Over","{} ke {}":"{} to {}","Klasik":"Classic","{} lagi":"{} to go","+1 NYAWA":"+1 LIFE","Rekor baru":"New record","Tekan P atau Lanjut untuk meneruskan":"Press P or Resume to continue","Kembali ke menu":"Back to menu","Keluar layar penuh":"Exit full screen","skor":"score","Main":"Play","Ketuk ikon di pojok kanan atas untuk layar penuh":"Tap the top-right icon for full screen","Skor akhir":"Final score","Hasil":"Result","Permainan selesai":"Game over","Skor":"Score","Nyawa habis":"No lives left","Mudah":"Easy","Sulit":"Hard","Jawaban benar":"Correct answer","SALAH":"WRONG","SKOR":"SCORE","Tingkat kesulitan":"Difficulty","Rekor":"Best","Level dicapai":"Level reached","Ketepatan":"Accuracy","Soal yang meleset":"Missed questions","Tingkat {} · {}":"{} · {}","Main lagi":"Play again","Matematika":"Maths","Salah":"Wrong","JEDA":"PAUSED","BENAR":"CORRECT","Indonesia":"Indonesian","Jawa":"Javanese","Mulai main":"Start playing","Tambah dan kurang. 3 pilihan jawaban, ular berjalan pelan":"Addition and subtraction. 3 choices, slow snake","Tambah, kurang, dan perkalian sampai 9 × 9. 4 pilihan jawaban":"Addition, subtraction, and multiplication to 9 × 9. 4 choices","Semua operasi, perkalian sampai 12 × 12, dan pembagian. Ular lebih cepat":"All operations, multiplication to 12 × 12, and division. A faster snake","Tembus dinding":"Wrap-around","Ular muncul di sisi seberang. Hanya tubuh sendiri yang berbahaya":"The snake appears on the other side. Only its own body is dangerous","Klasik (mentok)":"Classic walls","Menabrak dinding membuat ular mati. Lebih menantang":"Hitting a wall ends the game. More of a challenge","Ular menabrak dinding pada mode Klasik":"The snake hit a wall in Classic mode","Ular menabrak tubuhnya sendiri":"The snake hit itself","KOMBO x{}":"COMBO x{}","Nyawa habis karena memakan jawaban salah":"No lives left from wrong answers","Makan bola yang bernilai BENAR":"Eat the ball with the CORRECT answer","Geser layar atau pakai tombol arah":"Swipe or use the arrow buttons","Panah / WASD · P untuk jeda":"Arrows / WASD · P to pause","Siap-siap! Arahkan ular ke jawaban yang benar":"Get ready! Steer the snake to the right answer","Ketuk ikon di pojok kanan atas untuk layar penuh. Papan jadi jauh lebih luas":"Tap the top-right icon for full screen and a much bigger board","Makan jawaban yang benar":"Eat the right answer","Setiap jawaban benar membuat ular tumbuh 3 segmen. Salah makan, nyawa berkurang":"Each right answer grows the snake by 3. A wrong one costs a life","Mode dinding":"Walls","panah atau WASD untuk belok, P atau Spasi untuk jeda. Bisa menekan dua arah berurutan dengan cepat":"arrows or WASD to turn, P or Space to pause. You can press two directions quickly in a row","geser jari di layar atau pakai tombol arah di bawah":"swipe on the screen or use the buttons below","Jawaban benar beruntun membuat kombo. Skor makin besar sampai kombo x10":"Correct streaks build a combo, up to x10","Bintang memberi bonus skor, ❤️ menambah satu nyawa. Keduanya hilang kalau tidak segera dimakan":"Stars give bonus points, ❤️ adds a life. Both vanish if you wait","Level naik tiap 4 jawaban benar dan ular makin cepat":"Level up every 4 correct answers, and the snake speeds up","Ular Matematika {} · dibuat oleh XYZ Institut":"Ular Matematika {} · made by XYZ Institut","Ular Matematika":"Maths Snake","Rekor mode ini":"Best in this mode","Panjang ular":"Snake length","Kombo terbaik":"Best combo","kamu memakan {}":"you ate {}","Ularmu berhenti":"Your snake stopped","selesai":"done","+ − — Tambah dan kurang. 3 pilihan jawaban, ular berjalan pelan":"+ − — Addition and subtraction. 3 choices, slow snake","+ − × — Tambah, kurang, dan perkalian sampai 9 × 9. 4 pilihan jawaban":"+ − × — Addition, subtraction, and multiplication to 9 × 9. 4 choices","+ − × ÷ — Semua operasi, perkalian sampai 12 × 12, dan pembagian. Ular lebih cepat":"+ − × ÷ — All operations, multiplication to 12 × 12, and division. A faster snake","Batal":"Cancel","Layar penuh":"Full screen","Kembali":"Back","+ Tambah":"+ Add","Lanjut":"Resume","Sedang":"Medium"});</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ular Matematika</title>
@@ -834,7 +875,7 @@ textarea.txt{min-height:70px;resize:vertical}
           </ul></div>
         </div>
       </div>
-      <div class="foot">Ular Matematika 1.0.1 · dibuat oleh XYZ Institut</div></div>`;
+      <div class="foot">Ular Matematika 1.0.2 · dibuat oleh XYZ Institut</div></div>`;
   }
 
   function renderGame() {

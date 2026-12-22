@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MarketPulse</title>
+<style>
+/* ================================================================
+   TEMPLATE UI ALAT SLIDE BAR — JANGAN ubah bagian "DASAR" ini.
+   Ubah/ tambah gaya khusus alat Anda di bagian "KHUSUS ALAT" di bawah.
+   ================================================================ */
+/* ---------- DASAR: warna (otomatis terang/gelap) ---------- */
+:root{--tx:#1d1d1f;--sub:#6e6e73;--mute:#8e8e93;--card:#fff;--fill:rgba(118,118,128,.1);--fill2:rgba(118,118,128,.16);--line:rgba(0,0,0,.07);--accent:#0a84ff;--ok:#34c759;--warn:#ff9500;--bad:#ff3b30;--res:#f2f7f2;--res-b:rgba(52,140,70,.14);--res-t:#2f6b3a;--sh:0 1px 2px rgba(0,0,0,.04);color-scheme:light}
+html[data-mode="dark"]{--tx:#f5f5f7;--sub:#a1a1a6;--mute:#8e8e93;--card:#2c2c2e;--fill:rgba(118,118,128,.2);--fill2:rgba(118,118,128,.28);--line:rgba(255,255,255,.08);--res:rgba(52,199,89,.1);--res-b:rgba(52,199,89,.22);--res-t:#7fd18f;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:transparent;color:var(--tx);font:13px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:0 14px 18px;overflow-x:hidden}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.28);border-radius:8px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+/* ---------- DASAR: judul atas (menempel saat digulir) ---------- */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;margin:0 -14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+html[data-mode="light"] .top{background:rgba(246,246,248,.82)}html[data-mode="dark"] .top{background:rgba(38,38,40,.86)}
+.top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back,.ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+.back{background:var(--fill)}.ib{color:var(--sub)}.ib:hover{background:var(--fill)}
+.back svg,.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- DASAR: kartu, judul kelompok, deskripsi ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.pad{padding:12px}
+.grp{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;margin:14px 4px 6px}
+.desc{color:var(--sub);font-size:12px;margin:0 2px 10px;line-height:1.45}
+.hint{font-size:11px;color:var(--mute);margin-top:2px}
+/* ---------- DASAR: tombol ---------- */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;border-radius:999px;font-weight:600;font-size:12.5px;background:var(--fill);color:var(--accent);white-space:nowrap;transition:transform .15s,background .15s}
+.pill:hover{background:var(--fill2)}.pill:active{transform:scale(.96)}
+.pill.pri{background:var(--accent);color:#fff}.pill.danger{background:var(--bad);color:#fff}
+.pill:disabled{opacity:.45;pointer-events:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.acts .pill{flex:1}
+/* ---------- DASAR: menu pilihan (kotak 2 kolom) ---------- */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cat{display:flex;align-items:center;gap:9px;padding:8px 8px 8px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;min-width:0;transition:transform .15s,border-color .15s}
+.cat:hover{border-color:rgba(10,132,255,.35)}.cat:active{transform:scale(.98)}
+.cat .ce{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--fill);font-size:15px;flex:none}
+.cat b{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat .chev{color:var(--mute);font-size:15px}
+/* ---------- DASAR: isian ---------- */
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}.f.wide{grid-column:1/-1}
+.f label{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inp{display:flex;align-items:center;background:var(--fill);border-radius:9px;border:1px solid transparent;transition:border-color .15s,background .15s}
+.inp:focus-within{border-color:var(--accent);background:transparent}
+.inp input{flex:1;min-width:0;width:100%;border:0;background:transparent;padding:7px 4px 7px 9px;outline:0;font-variant-numeric:tabular-nums}
+.inp span{padding-right:9px;color:var(--mute);font-size:11.5px;white-space:nowrap}
+.f select,.txt{width:100%;border:1px solid transparent;background:var(--fill);border-radius:9px;padding:7px 9px;outline:0;font-size:12.5px}
+textarea.txt{min-height:70px;resize:vertical}
+.f select:focus,.txt:focus{border-color:var(--accent);background:transparent}
+.f select option{background:var(--card);color:var(--tx)}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{flex:1;min-width:max-content;padding:5px 8px;border-radius:7px;font-size:12px;font-weight:550;color:var(--sub);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:12.5px;cursor:pointer;user-select:none;grid-column:1/-1}
+.chk input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+/* ---------- DASAR: kotak hasil ---------- */
+.res{margin-top:12px;border-radius:14px;background:var(--res);border:1px solid var(--res-b);padding:12px}
+.res h3{margin:0 0 8px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--res-t);display:flex;justify-content:space-between;gap:8px}
+.big{font-size:26px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.big small{font-size:13px;font-weight:600;color:var(--sub);margin-left:3px}
+.r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--res-b)}.r:first-child{border-top:0;padding-top:2px}
+.r .rn{flex:1;min-width:0}.r .rn b{display:block;font-size:12.5px;font-weight:600;word-break:break-word}.r .rn small{display:block;font-size:11px;color:var(--sub)}
+.r .rq{text-align:right;flex:none;font-variant-numeric:tabular-nums}.r .rq b{font-size:17px;font-weight:700}.r .rq span{font-size:11.5px;color:var(--sub);margin-left:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{font-size:11px;padding:4px 8px;border-radius:999px;background:var(--fill);color:var(--sub)}.chip b{color:var(--tx);font-weight:600}
+.warn{margin-top:8px;font-size:11.5px;color:var(--warn)}
+.empty{color:var(--sub);font-size:12px;padding:6px 0}
+/* ---------- DASAR: daftar item ---------- */
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}.list .it:first-child{border-top:0}
+.it .itx{flex:1;min-width:0}.it .itx b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .itx small{display:block;font-size:11px;color:var(--mute)}
+/* ---------- DASAR: lembar konfirmasi (pengganti confirm/prompt) ---------- */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .2s}
+.sheet .box{width:100%;max-width:420px;margin:10px;border-radius:16px;background:var(--card);padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.sheet h4{margin:0 0 10px;font-size:14px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(20px);opacity:0}}
+.view{animation:vin .28s cubic-bezier(.2,.8,.2,1)}@keyframes vin{from{opacity:0;transform:translateX(10px)}}
+.foot{margin-top:16px;text-align:center;color:var(--mute);font-size:10.5px;line-height:1.5}
+/* ---------- DASAR: responsif (ikuti lebar panel) ---------- */
+@media (max-width:340px){body{padding:0 10px 14px}.top{margin:0 -10px;padding-left:10px;padding-right:10px}.cats{grid-template-columns:1fr}.big{font-size:22px}}
+@media (min-width:560px){.cats{grid-template-columns:repeat(3,1fr)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.layout .res{margin-top:0;position:sticky;top:56px}}
+@media (min-width:860px){.cats{grid-template-columns:repeat(4,1fr)}}
+/* ================================================================
+   KHUSUS ALAT — MarketPulse
+   ================================================================ */
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px}
+.as{padding:12px 13px;text-align:left;display:block;width:100%;position:relative}
+.as .h{display:flex;align-items:center;gap:8px}.as .h b{font-size:13px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.as .h small{color:var(--mute);font-weight:600}
+.as .p{font-size:19px;font-weight:700;letter-spacing:-.4px;font-variant-numeric:tabular-nums;margin-top:4px}
+.ch{font-size:12px;font-weight:650;font-variant-numeric:tabular-nums}.up{color:#16a34a}.dn{color:var(--bad)}html[data-mode="dark"] .up{color:#4ade80}
+.sp{display:block;width:100%;height:38px;margin-top:6px}
+.cv{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end;margin-bottom:12px}.cv .eq{padding-bottom:8px;color:var(--mute);font-weight:700}
+.out{font-size:18px;font-weight:700;padding:6px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lead{text-align:center;color:var(--sub);padding:36px 14px;line-height:1.5}
+@media (max-width:420px){.g{grid-template-columns:1fr 1fr}.as .p{font-size:16px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+  /* ================================================================
+     DASAR: jembatan ke DeckCraft (window.SBX).
+     Saat dibuka langsung di browser untuk uji coba, dipakai cadangan
+     localStorage supaya alat tetap jalan.
+     ================================================================ */
+  const api = window.SBX || {
+    get: async (k) => { try { return JSON.parse(localStorage.getItem("dev:" + k)); } catch (_) { return null; } },
+    set: async (k, v) => localStorage.setItem("dev:" + k, JSON.stringify(v)),
+    toast: async (t) => console.log("[toast]", t),
+    copy: async (t) => navigator.clipboard && navigator.clipboard.writeText(t),
+    pdf: async (doc) => { console.log("[pdf]", doc); return "Laporan.pdf"; },
+    full: async () => { const r = document.documentElement; if (document.fullscreenElement) await document.exitFullscreen(); else await r.requestFullscreen(); return true; },
+    openUrl: async (u) => window.open(u), save: async (n) => n, badge: async () => {},
+    fetch: async (u, o) => { const r = await fetch(u); return { status: r.status, text: await r.text() }; },
+    open: async () => {}, reveal: async () => {}, info: async () => ({ version: "dev" }), onTheme: () => {},
+  };
+  if (!window.SBX && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.mode = "dark";
+  if (!document.documentElement.dataset.mode) document.documentElement.dataset.mode = "light";
+
+  /* ---------- DASAR: bantuan ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const fmt = (n, d = 2) => Number(n || 0).toLocaleString(EN ? "en-US" : "id-ID", { maximumFractionDigits: d });
+  const app = $("#app");
+  function sheet(title, body, okLabel, onOk) {
+    const s = document.createElement("div");
+    s.className = "sheet";
+    s.innerHTML = `<div class="box"><h4>${esc(title)}</h4>${body}<div class="acts" style="margin-bottom:0"><button class="pill" data-x="no">${okLabel ? "Batal" : "Tutup"}</button>${okLabel ? `<button class="pill pri" data-x="ok">${esc(okLabel)}</button>` : ""}</div></div>`;
+    document.body.append(s);
+    s.addEventListener("click", (e) => {
+      if (e.target === s || e.target.dataset.x === "no") s.remove();
+      if (e.target.dataset.x === "ok") (onOk && onOk(), s.remove());
+    });
+    return s;
+  }
+
+  let EN = false;
+  const L = (id, en) => (EN ? en : id);
+  /* ================= ISI ALAT: MarketPulse ================= */
+  /* Sumber: CoinGecko (kripto dan emas PAXG) dan open.er-api.com (kurs harian). Tanpa akun dan tanpa kunci. */
+  const COINS = { bitcoin: ["Bitcoin", "BTC"], ethereum: ["Ethereum", "ETH"], "pax-gold": ["Emas (PAXG, per troy oz)", "XAU"], tether: ["Tether", "USDT"], solana: ["Solana", "SOL"], binancecoin: ["BNB", "BNB"], ripple: ["XRP", "XRP"], cardano: ["Cardano", "ADA"], dogecoin: ["Dogecoin", "DOGE"], tron: ["TRON", "TRX"] };
+  const FX = ["USD", "EUR", "GBP", "SGD", "MYR", "JPY", "SAR", "AUD", "CNY", "HKD", "KRW", "THB", "INR", "CHF", "CAD", "AED"];
+  const CUR = ["IDR", "USD", "EUR", "GBP", "SGD", "MYR", "JPY", "AUD", "INR"];
+  const DEF = { cur: "IDR", coins: ["bitcoin", "ethereum", "pax-gold"], fx: ["USD", "SGD", "MYR", "SAR"], conv: ["USD", "IDR", "100"] };
+  let S = { ...DEF }, D = { coins: {}, fx: null, at: 0 }, tab = "home", busy = false, err = "";
+  const coin = (k) => (k === "pax-gold" ? [L("Emas (PAXG, per troy oz)", "Gold (PAXG, per troy oz)"), "XAU"] : COINS[k] || [k, ""]);
+  const money = (n, cur) => { if (n == null || !isFinite(n)) return "–"; const d = n >= 1000 ? 0 : n >= 1 ? 2 : 6; try { return new Intl.NumberFormat(EN ? "en-US" : "id-ID", { style: "currency", currency: cur, maximumFractionDigits: d, minimumFractionDigits: Math.min(d, 2) }).format(n); } catch (_) { return cur + " " + fmt(n, d); } };
+  const rate = (a, b) => (D.fx && D.fx[a] && D.fx[b] ? D.fx[b] / D.fx[a] : null);
+  const time = (t) => new Date(t).toLocaleTimeString(EN ? "en-GB" : "id-ID", { hour: "2-digit", minute: "2-digit" });
+
+  async function json(u) {
+    const r = await api.fetch(u);
+    if (r.status === 429) throw new Error(L("Terlalu sering meminta data. Coba lagi semenit lagi.", "Too many requests. Try again in a minute."));
+    if (r.status !== 200) throw new Error(L("Sumber data sedang tidak menjawab", "The data source is not responding"));
+    return JSON.parse(r.text);
+  }
+  async function refresh(force) {
+    if (busy || (!force && Date.now() - D.at < 3 * 60e3)) return;
+    busy = true; err = ""; render();
+    try {
+      if (!D.fx || Date.now() - (D.fxAt || 0) > 3 * 3600e3) {
+        const f = await json("https://open.er-api.com/v6/latest/USD");
+        if (f.rates && f.rates.IDR) { D.fx = f.rates; D.fxAt = Date.now(); }
+      }
+      if (S.coins.length) {
+        const l = await json(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=${S.cur.toLowerCase()}&ids=${S.coins.join(",")}&sparkline=true&price_change_percentage=24h`);
+        D.coins = {};
+        for (const c of l) {
+          const s = ((c.sparkline_in_7d || {}).price || []).filter((x) => typeof x === "number");
+          const step = Math.max(1, Math.floor(s.length / 48));
+          D.coins[c.id] = { p: +c.current_price, c: +c.price_change_percentage_24h, s: s.filter((_, i) => i % step === 0) };
+        }
+        D.cur = S.cur;
+      }
+      D.at = Date.now();
+      await api.set("cache", D);
+    } catch (e) { err = String((e && e.message) || e); }
+    busy = false;
+    render();
+  }
+  function spark(s, up) {
+    if (!s || s.length < 3) return "";
+    const a = Math.min(...s), b = Math.max(...s), k = b - a || 1;
+    return `<svg class="sp" viewBox="0 0 100 38" preserveAspectRatio="none"><polyline fill="none" stroke="${up ? "#22c55e" : "#ef4444"}" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${s.map((v, i) => `${((i / (s.length - 1)) * 100).toFixed(1)},${(35 - ((v - a) / k) * 32).toFixed(1)}`).join(" ")}"/></svg>`;
+  }
+  const opts = (l, v) => l.map((x) => `<option ${x === v ? "selected" : ""}>${x}</option>`).join("");
+  function convert() {
+    const n = Number(String(S.conv[2]).replace(/\s/g, "").replace(",", ".")), r = rate(S.conv[0], S.conv[1]);
+    return r && isFinite(n) ? money(n * r, S.conv[1]) : "–";
+  }
+  function render() {
+    if (document.activeElement && document.activeElement.id === "cn") { const o = $("#co"); if (o) { o.textContent = convert(); return; } }
+    const stale = D.cur && D.cur !== S.cur;
+    app.innerHTML = `<div class="top"><h1>MarketPulse</h1><div class="seg"><button data-t="home" class="${tab === "home" ? "on" : ""}">${L("Pantauan", "Watchlist")}</button><button data-t="set" class="${tab === "set" ? "on" : ""}">${L("Pilih", "Choose")}</button></div><button class="ib" data-r title="${L("Segarkan", "Refresh")}"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg></button></div>
+      ${err ? `<div class="warn">${esc(err)}</div>` : ""}
+      ${tab === "set" ? `<div class="grp">${L("Mata uang tampilan", "Display currency")}</div><div class="seg">${CUR.map((c) => `<button data-cur="${c}" class="${S.cur === c ? "on" : ""}">${c}</button>`).join("")}</div>
+        <div class="grp">${L("Kripto & emas", "Crypto & gold")}</div><div class="card pad">${Object.entries(COINS).map(([k, v]) => `<label class="chk"><input type="checkbox" data-coin="${k}" ${S.coins.includes(k) ? "checked" : ""}> ${esc(coin(k)[0])}</label>`).join("")}</div>
+        <div class="grp">${L("Kurs", "Exchange rates")}</div><div class="card pad">${FX.map((k) => `<label class="chk"><input type="checkbox" data-fx="${k}" ${S.fx.includes(k) ? "checked" : ""}> ${k}</label>`).join("")}</div>`
+      : `${!D.at && busy ? `<div class="lead">${L("Mengambil data…", "Loading…")}</div>` : ""}
+        <div class="g">${S.coins.map((k) => { const c = !stale && D.coins[k], v = coin(k); return `<div class="card as"><div class="h"><b title="${esc(v[0])}">${esc(v[0])}</b><small>${v[1]}</small></div><div class="p">${c ? money(c.p, S.cur) : "–"}</div>${c && isFinite(c.c) ? `<span class="ch ${c.c >= 0 ? "up" : "dn"}">${c.c >= 0 ? "▲" : "▼"} ${fmt(Math.abs(c.c), 2)}% <small style="color:var(--mute);font-weight:500">24 ${L("jam", "h")}</small></span>${spark(c.s, c.s[c.s.length - 1] >= c.s[0])}` : ""}</div>`; }).join("")}</div>
+        ${S.fx.length ? `<div class="grp">${L("Kurs harian", "Daily rates")}</div><div class="card list">${S.fx.filter((k) => k !== S.cur).map((k) => `<div class="it"><div class="itx"><b>1 ${k}</b></div><b style="font-variant-numeric:tabular-nums">${money(rate(k, S.cur), S.cur)}</b></div>`).join("")}</div>` : ""}
+        <div class="grp">${L("Konversi", "Convert")}</div><div class="card pad"><div class="cv"><div class="f"><label>${L("Dari", "From")}</label><select id="ca">${opts([...new Set([...CUR, ...FX])], S.conv[0])}</select></div><span class="eq">→</span><div class="f"><label>${L("Ke", "To")}</label><select id="cb">${opts([...new Set([...CUR, ...FX])], S.conv[1])}</select></div></div><div class="inp"><input id="cn" inputmode="decimal" value="${esc(S.conv[2])}"></div><div class="out" id="co">${convert()}</div></div>`}
+      <div class="foot">${D.at ? L("Diperbarui ", "Updated ") + time(D.at) + " · " : ""}CoinGecko · ExchangeRate-API<br>${L("Hanya informasi, bukan saran investasi. Kurs transaksi di bank bisa berbeda.", "For information only, not investment advice. Bank rates may differ.")}</div>`;
+    const n = $("#cn");
+    if (n) n.addEventListener("input", () => { S.conv[2] = n.value; $("#co").textContent = convert(); save(); });
+    for (const [id, i] of [["#ca", 0], ["#cb", 1]]) { const e = $(id); if (e) e.addEventListener("change", () => { S.conv[i] = e.value; save(); render(); }); }
+  }
+  const save = () => api.set("set", S);
+  app.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.t) { tab = b.dataset.t; render(); if (tab === "home") refresh(D.cur !== S.cur || S.coins.some((c) => !D.coins[c])); }
+    if (b.dataset.r !== undefined) refresh(true);
+    if (b.dataset.cur) { S.cur = b.dataset.cur; save(); render(); }
+  });
+  app.addEventListener("change", (e) => {
+    const d = e.target.dataset;
+    for (const [k, key] of [["coin", "coins"], ["fx", "fx"]]) if (d[k]) { S[key] = e.target.checked ? [...S[key], d[k]] : S[key].filter((x) => x !== d[k]); save(); }
+  });
+  api.onTheme && api.onTheme((m) => (document.documentElement.dataset.mode = (m && m.mode) || "light"));
+  // hanya menyegarkan saat alat terlihat, paling cepat tiap 5 menit
+  setInterval(() => !document.hidden && tab === "home" && refresh(false), 5 * 60e3);
+  (async () => {
+    try { EN = (await api.info()).lang === "en"; } catch (_) {}
+    S = { ...DEF, ...((await api.get("set")) || (EN ? { cur: "USD", fx: ["EUR", "GBP", "JPY", "SGD"], conv: ["USD", "EUR", "100"] } : {})) };
+    D = (await api.get("cache")) || D;
+    render();
+    refresh(false);
+  })();
+})();
+</script>
+</body>
+</html>
