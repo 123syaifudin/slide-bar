@@ -5,7 +5,7 @@
   "subtitle": "Platformer retro 12 level, 4 dunia",
   "kategori": "Game",
   "desc": "Platformer piksel bergaya retro dengan tokoh orisinal, Riko si rubah. 12 level di 4 dunia (Padang Fajar, Gua Kristal, Malam Salju, Gunung Api), lengkap dengan pegas, platform bergerak, perisai, loncat ganda, kumbang pengejar, dan bos di tiap dunia. Ada checkpoint, nyawa, bintang penilaian, latar berlapis, dan musik chiptune. Di PC pakai keyboard dan bisa layar penuh, di HP ada tombol sentuh dan bisa dimainkan mendatar (landscape).",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "min_app": "0.16.1",
   "author": "XYZ Institut",
   "g": [

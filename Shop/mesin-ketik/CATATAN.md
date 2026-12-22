@@ -1,3 +1,6 @@
+## 1.0.1
+- Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.
+
 ## 1.0.0
 - Rilis perdana: quotes bergaya kertas mesin ketik, teks diketik langsung di atas desain
 - Teks otomatis mengecil bila penuh, jadi saat mengetik seluruh kertas tetap terlihat tanpa menggulir

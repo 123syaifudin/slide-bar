@@ -1,0 +1,24 @@
+{
+  "id": "galeri-repo",
+  "name": "Galeri Repo",
+  "short": "Galeri Repo",
+  "subtitle": "Simpan & pantau repo GitHub",
+  "kategori": "Produktivitas",
+  "desc": "Kumpulkan repo GitHub yang Anda suka dalam galeri bergambar. Beri label dan catatan, baca README, cari repo baru, dan lihat bila ada rilis baru.",
+  "version": "1.0.0",
+  "min_app": "0.24.0",
+  "author": "XYZ Institut",
+  "g": [
+    "#64748b",
+    "#0f172a"
+  ],
+  "platform": [
+    "pc",
+    "hp"
+  ],
+  "wide": true,
+  "net": [
+    "api.github.com",
+    "opengraph.githubassets.com"
+  ]
+}

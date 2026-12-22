@@ -1,3 +1,6 @@
+## 1.0.2
+- Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.
+
 ## 1.0.1
 - Rilis pertama: game arcade matematika dengan tiga tingkat kesulitan dan enam zona.
 - Combo, power-up Shield dan Slow, rekor terpisah per tingkat kesulitan.

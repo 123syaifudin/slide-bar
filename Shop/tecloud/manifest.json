@@ -1,0 +1,19 @@
+{
+  "id": "tecloud",
+  "name": "TeCloud",
+  "short": "TeCloud",
+  "subtitle": "Galeri foto di grup Telegram Anda",
+  "kategori": "Penyimpanan",
+  "desc": "Galeri bergaya Apple Photos yang menyimpan foto, video, dan dokumen di grup Telegram pribadi Anda lewat bot milik Anda sendiri. Foto yang dikirim ke grup langsung muncul, bisa dipilah ke folder, dan file dari komputer bisa diunggah dengan sekali seret. Susunan folder ikut tersimpan di grup, jadi laptop lain ikut rapi.",
+  "version": "1.4.0",
+  "min_app": "0.23.0",
+  "author": "XYZ Institut",
+  "g": [
+    "#5ac8fa",
+    "#0a84ff"
+  ],
+  "platform": [
+    "pc"
+  ],
+  "wide": true
+}

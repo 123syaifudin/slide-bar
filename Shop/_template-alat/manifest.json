@@ -1,0 +1,19 @@
+{
+  "id": "nama-alat",
+  "name": "Nama Alat",
+  "short": "Nama",
+  "subtitle": "Satu baris pendek",
+  "kategori": "Produktivitas",
+  "desc": "Satu-dua kalimat: alat ini untuk apa.",
+  "version": "1.0.0",
+  "min_app": "0.16.1",
+  "author": "Nama Anda",
+  "g": [
+    "#5ee0c8",
+    "#00a3a3"
+  ],
+  "platform": [
+    "pc",
+    "hp"
+  ]
+}

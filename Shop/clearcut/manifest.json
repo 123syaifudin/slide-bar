@@ -1,0 +1,20 @@
+{
+  "id": "clearcut",
+  "name": "ClearCut",
+  "short": "ClearCut",
+  "subtitle": "Hapus latar foto otomatis",
+  "kategori": "Kreatif",
+  "desc": "Hapus latar foto dengan AI yang berjalan di laptop Anda, rapikan dengan kuas atau hapus per warna, lalu ganti latarnya. Bisa banyak foto sekaligus dan langsung jadi pas foto 2x3, 3x4, atau 4x6. Foto tidak pernah dikirim ke internet.",
+  "version": "1.0.0",
+  "min_app": "0.24.0",
+  "author": "XYZ Institut",
+  "g": [
+    "#fb7185",
+    "#be185d"
+  ],
+  "platform": [
+    "pc",
+    "hp"
+  ],
+  "wide": true
+}

@@ -1,3 +1,6 @@
+## 1.0.2
+- Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.
+
 ## 1.0.1
 - Rilis perdana: Tetris klasik dengan 7-bag, bayangan jatuh, hold, dan wall kick
 - Dua mode: Solo dan Duel lawan Si Budi AI dengan serangan sampah

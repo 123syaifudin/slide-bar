@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClearCut</title>
+<style>
+/* ================================================================
+   TEMPLATE UI ALAT SLIDE BAR — JANGAN ubah bagian "DASAR" ini.
+   Ubah/ tambah gaya khusus alat Anda di bagian "KHUSUS ALAT" di bawah.
+   ================================================================ */
+/* ---------- DASAR: warna (otomatis terang/gelap) ---------- */
+:root{--tx:#1d1d1f;--sub:#6e6e73;--mute:#8e8e93;--card:#fff;--fill:rgba(118,118,128,.1);--fill2:rgba(118,118,128,.16);--line:rgba(0,0,0,.07);--accent:#0a84ff;--ok:#34c759;--warn:#ff9500;--bad:#ff3b30;--res:#f2f7f2;--res-b:rgba(52,140,70,.14);--res-t:#2f6b3a;--sh:0 1px 2px rgba(0,0,0,.04);color-scheme:light}
+html[data-mode="dark"]{--tx:#f5f5f7;--sub:#a1a1a6;--mute:#8e8e93;--card:#2c2c2e;--fill:rgba(118,118,128,.2);--fill2:rgba(118,118,128,.28);--line:rgba(255,255,255,.08);--res:rgba(52,199,89,.1);--res-b:rgba(52,199,89,.22);--res-t:#7fd18f;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:transparent;color:var(--tx);font:13px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:0 14px 18px;overflow-x:hidden}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.28);border-radius:8px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+/* ---------- DASAR: judul atas (menempel saat digulir) ---------- */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;margin:0 -14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+html[data-mode="light"] .top{background:rgba(246,246,248,.82)}html[data-mode="dark"] .top{background:rgba(38,38,40,.86)}
+.top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back,.ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+.back{background:var(--fill)}.ib{color:var(--sub)}.ib:hover{background:var(--fill)}
+.back svg,.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- DASAR: kartu, judul kelompok, deskripsi ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.pad{padding:12px}
+.grp{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;margin:14px 4px 6px}
+.desc{color:var(--sub);font-size:12px;margin:0 2px 10px;line-height:1.45}
+.hint{font-size:11px;color:var(--mute);margin-top:2px}
+/* ---------- DASAR: tombol ---------- */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;border-radius:999px;font-weight:600;font-size:12.5px;background:var(--fill);color:var(--accent);white-space:nowrap;transition:transform .15s,background .15s}
+.pill:hover{background:var(--fill2)}.pill:active{transform:scale(.96)}
+.pill.pri{background:var(--accent);color:#fff}.pill.danger{background:var(--bad);color:#fff}
+.pill:disabled{opacity:.45;pointer-events:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.acts .pill{flex:1}
+/* ---------- DASAR: menu pilihan (kotak 2 kolom) ---------- */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cat{display:flex;align-items:center;gap:9px;padding:8px 8px 8px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;min-width:0;transition:transform .15s,border-color .15s}
+.cat:hover{border-color:rgba(10,132,255,.35)}.cat:active{transform:scale(.98)}
+.cat .ce{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--fill);font-size:15px;flex:none}
+.cat b{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat .chev{color:var(--mute);font-size:15px}
+/* ---------- DASAR: isian ---------- */
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}.f.wide{grid-column:1/-1}
+.f label{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inp{display:flex;align-items:center;background:var(--fill);border-radius:9px;border:1px solid transparent;transition:border-color .15s,background .15s}
+.inp:focus-within{border-color:var(--accent);background:transparent}
+.inp input{flex:1;min-width:0;width:100%;border:0;background:transparent;padding:7px 4px 7px 9px;outline:0;font-variant-numeric:tabular-nums}
+.inp span{padding-right:9px;color:var(--mute);font-size:11.5px;white-space:nowrap}
+.f select,.txt{width:100%;border:1px solid transparent;background:var(--fill);border-radius:9px;padding:7px 9px;outline:0;font-size:12.5px}
+textarea.txt{min-height:70px;resize:vertical}
+.f select:focus,.txt:focus{border-color:var(--accent);background:transparent}
+.f select option{background:var(--card);color:var(--tx)}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{flex:1;min-width:max-content;padding:5px 8px;border-radius:7px;font-size:12px;font-weight:550;color:var(--sub);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:12.5px;cursor:pointer;user-select:none;grid-column:1/-1}
+.chk input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+/* ---------- DASAR: kotak hasil ---------- */
+.res{margin-top:12px;border-radius:14px;background:var(--res);border:1px solid var(--res-b);padding:12px}
+.res h3{margin:0 0 8px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--res-t);display:flex;justify-content:space-between;gap:8px}
+.big{font-size:26px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.big small{font-size:13px;font-weight:600;color:var(--sub);margin-left:3px}
+.r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--res-b)}.r:first-child{border-top:0;padding-top:2px}
+.r .rn{flex:1;min-width:0}.r .rn b{display:block;font-size:12.5px;font-weight:600;word-break:break-word}.r .rn small{display:block;font-size:11px;color:var(--sub)}
+.r .rq{text-align:right;flex:none;font-variant-numeric:tabular-nums}.r .rq b{font-size:17px;font-weight:700}.r .rq span{font-size:11.5px;color:var(--sub);margin-left:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{font-size:11px;padding:4px 8px;border-radius:999px;background:var(--fill);color:var(--sub)}.chip b{color:var(--tx);font-weight:600}
+.warn{margin-top:8px;font-size:11.5px;color:var(--warn)}
+.empty{color:var(--sub);font-size:12px;padding:6px 0}
+/* ---------- DASAR: daftar item ---------- */
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}.list .it:first-child{border-top:0}
+.it .itx{flex:1;min-width:0}.it .itx b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .itx small{display:block;font-size:11px;color:var(--mute)}
+/* ---------- DASAR: lembar konfirmasi (pengganti confirm/prompt) ---------- */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .2s}
+.sheet .box{width:100%;max-width:420px;margin:10px;border-radius:16px;background:var(--card);padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.sheet h4{margin:0 0 10px;font-size:14px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(20px);opacity:0}}
+.view{animation:vin .28s cubic-bezier(.2,.8,.2,1)}@keyframes vin{from{opacity:0;transform:translateX(10px)}}
+.foot{margin-top:16px;text-align:center;color:var(--mute);font-size:10.5px;line-height:1.5}
+/* ---------- DASAR: responsif (ikuti lebar panel) ---------- */
+@media (max-width:340px){body{padding:0 10px 14px}.top{margin:0 -10px;padding-left:10px;padding-right:10px}.cats{grid-template-columns:1fr}.big{font-size:22px}}
+@media (min-width:560px){.cats{grid-template-columns:repeat(3,1fr)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.layout .res{margin-top:0;position:sticky;top:56px}}
+@media (min-width:860px){.cats{grid-template-columns:repeat(4,1fr)}}
+/* ================================================================
+   KHUSUS ALAT — ClearCut
+   ================================================================ */
+.wrap{display:flex;flex-direction:column;gap:12px}
+.drop{border:1.5px dashed var(--line);border-radius:16px;text-align:center;padding:44px 16px;background:var(--card)}.drop.over{border-color:var(--accent)}.drop b{font-size:15px}.drop p{color:var(--sub);margin:6px 0 14px;font-size:12.5px}
+.stage{position:relative;height:340px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:repeating-conic-gradient(rgba(128,128,128,.2) 0 25%,rgba(128,128,128,.06) 0 50%) 0 0/20px 20px;touch-action:none}
+.stage canvas{position:absolute;left:0;top:0;width:100%;height:100%}.busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.4);color:#fff;font-weight:600;font-size:13px;backdrop-filter:blur(3px)}.busy i{display:block;width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;margin:0 auto 10px;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
+.zb{position:absolute;right:8px;top:8px;display:flex;gap:6px}.zb button{min-width:32px;height:32px;padding:0 8px;border-radius:10px;background:var(--card);box-shadow:0 1px 5px rgba(0,0,0,.25);font-weight:600}
+.th{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}.th button{position:relative;width:58px;height:58px;border-radius:11px;overflow:hidden;flex:none;background:var(--fill);border:2px solid transparent}.th button.on{border-color:var(--accent)}.th img{width:100%;height:100%;object-fit:cover}.th em{position:absolute;right:2px;bottom:2px;width:16px;height:16px;border-radius:50%;background:var(--ok);color:#fff;font:700 10px/16px system-ui}.th .add{font-size:24px;color:var(--sub);border:1.5px dashed var(--line)}
+.rg{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--sub);padding:4px 0}.rg span{width:92px;flex:none}.rg input{flex:1;min-width:0;accent-color:var(--accent)}.rg b{width:34px;text-align:right;color:var(--tx);font-variant-numeric:tabular-nums;font-weight:600}
+.bgs{display:flex;gap:8px;flex-wrap:wrap}.bgs button,.bgs label{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer;overflow:hidden;position:relative;display:grid;place-items:center}.bgs .on{box-shadow:0 0 0 2px var(--accent)}.bgs input{position:absolute;inset:0;opacity:0;cursor:pointer}.bgs svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tp{background:repeating-conic-gradient(#bbb 0 25%,#fff 0 50%) 0 0/12px 12px}
+@media(min-width:760px){.wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(270px,1fr);align-items:start}.lf{position:sticky;top:56px}.stage{height:min(66vh,620px)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+  /* ================================================================
+     DASAR: jembatan ke DeckCraft (window.SBX).
+     Saat dibuka langsung di browser untuk uji coba, dipakai cadangan
+     localStorage supaya alat tetap jalan.
+     ================================================================ */
+  const api = window.SBX || {
+    get: async (k) => { try { return JSON.parse(localStorage.getItem("dev:" + k)); } catch (_) { return null; } },
+    set: async (k, v) => localStorage.setItem("dev:" + k, JSON.stringify(v)),
+    toast: async (t) => console.log("[toast]", t),
+    copy: async (t) => navigator.clipboard && navigator.clipboard.writeText(t),
+    pdf: async (doc) => { console.log("[pdf]", doc); return "Laporan.pdf"; },
+    full: async () => { const r = document.documentElement; if (document.fullscreenElement) await document.exitFullscreen(); else await r.requestFullscreen(); return true; },
+    openUrl: async (u) => window.open(u), save: async (n) => n, badge: async () => {},
+    fetch: async (u, o) => { const r = await fetch(u); return { status: r.status, text: await r.text() }; },
+    open: async () => {}, reveal: async () => {}, removeBg: async (d) => d, info: async () => ({ version: "dev" }), onTheme: () => {},
+  };
+  if (!window.SBX && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.mode = "dark";
+  if (!document.documentElement.dataset.mode) document.documentElement.dataset.mode = "light";
+
+  /* ---------- DASAR: bantuan ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const fmt = (n, d = 2) => Number(n || 0).toLocaleString(EN ? "en-GB" : "id-ID", { maximumFractionDigits: d });
+  const app = $("#app");
+  function sheet(title, body, okLabel, onOk) {
+    const s = document.createElement("div");
+    s.className = "sheet";
+    s.innerHTML = `<div class="box"><h4>${esc(title)}</h4>${body}<div class="acts" style="margin-bottom:0"><button class="pill" data-x="no">${okLabel ? L("Batal", "Cancel") : L("Tutup", "Close")}</button>${okLabel ? `<button class="pill pri" data-x="ok">${esc(okLabel)}</button>` : ""}</div></div>`;
+    document.body.append(s);
+    s.addEventListener("click", (e) => {
+      if (e.target === s || e.target.dataset.x === "no") s.remove();
+      if (e.target.dataset.x === "ok") (onOk && onOk(), s.remove());
+    });
+    return s;
+  }
+
+  let EN = false;
+  const L = (id, en) => (EN ? en : id);
+  /* ================= ISI ALAT: ClearCut ================= */
+  const MAX = 2400;
+  let list = [], cur = -1, tool = "erase", busy = "", stop = false;
+  const O = { size: 46, soft: 45, tol: 24, all: false, feather: 1, shift: 0, bg: "none", shadow: false, fit: "orig", fmt: "png", bgimg: null };
+  let src = null, sctx = null, W = 0, H = 0; // gambar aktif (dimuat hanya satu)
+  let mask = null, undo = [], comp = null, view = null, raf = 0, dirty = true;
+  const mkc = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+  const im = async (u) => { const i = new Image(); i.src = u; await i.decode(); return i; };
+  const FIT = { orig: null, trim: null, sq: [1, 1], "2x3": [2, 3], "3x4": [3, 4], "4x6": [4, 6] };
+
+  /* ---------- Berkas ---------- */
+  async function add(files) {
+    const n0 = list.length;
+    for (const f of [...files].filter((f) => /^image\//.test(f.type) || /\.(png|jpe?g|webp|bmp|gif|avif)$/i.test(f.name)).slice(0, 40 - list.length)) {
+      try {
+        const b = await createImageBitmap(f, { imageOrientation: "from-image" }), k = Math.min(1, MAX / Math.max(b.width, b.height)), c = mkc(Math.max(1, Math.round(b.width * k)), Math.max(1, Math.round(b.height * k)));
+        c.getContext("2d").drawImage(b, 0, 0, c.width, c.height);
+        b.close();
+        const s = 116 / Math.min(c.width, c.height), t = mkc(116, 116);
+        t.getContext("2d").drawImage(c, (116 - c.width * s) / 2, (116 - c.height * s) / 2, c.width * s, c.height * s);
+        // yang tidak aktif disimpan terkompres, bukan sebagai piksel mentah
+        const blob = await new Promise((r) => c.toBlob(r, /png|webp|gif/i.test(f.type) ? "image/png" : "image/jpeg", 0.95));
+        list.push({ name: f.name.replace(/\.[^.]+$/, "") || L("foto", "photo"), blob, th: t.toDataURL("image/jpeg", 0.8), w: c.width, h: c.height, mask: null, done: false });
+      } catch (_) { api.toast(`${f.name}: ${L("tidak bisa dibuka", "could not be opened")}`); }
+    }
+    if (list.length > n0) await show(n0);
+  }
+  async function pack(m) { return new Uint8Array(await new Response(new Blob([m]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()); }
+  async function unpack(p) { return new Uint8ClampedArray(await new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()); }
+  async function keep() { if (list[cur] && mask && src) list[cur].mask = await pack(mask); }
+  async function show(i) {
+    await keep();
+    cur = i;
+    const it = list[i];
+    if (!it) { src = mask = null; return render(); }
+    const b = await createImageBitmap(it.blob);
+    src = mkc(b.width, b.height); W = b.width; H = b.height;
+    sctx = src.getContext("2d", { willReadFrequently: true });
+    sctx.drawImage(b, 0, 0); b.close();
+    mask = it.mask ? await unpack(it.mask) : new Uint8ClampedArray(W * H).fill(255);
+    undo = []; view = null; dirty = true;
+    render();
+  }
+
+  /* ---------- Masker ---------- */
+  const mark = async () => { undo.push(await pack(mask)); if (undo.length > 15) undo.shift(); const u = $("#un"); if (u) u.disabled = false; };
+  async function back() { const p = undo.pop(); if (!p) return; mask = await unpack(p); dirty = true; render(); }
+  async function ai(quiet) {
+    if (!api.removeBg) throw new Error(L("Mode AI butuh DeckCraft PC 0.23 atau lebih baru", "AI mode needs DeckCraft PC 0.23 or later"));
+    const k = Math.min(1, 1280 / Math.max(W, H)), c = mkc(Math.round(W * k), Math.round(H * k));
+    c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+    const r = await im(await api.removeBg(c.toDataURL("image/jpeg", 0.92))), m = mkc(W, H), g = m.getContext("2d", { willReadFrequently: true });
+    g.imageSmoothingQuality = "high";
+    g.drawImage(r, 0, 0, W, H);
+    const d = g.getImageData(0, 0, W, H).data;
+    if (!quiet) await mark();
+    for (let i = 0; i < mask.length; i++) mask[i] = d[i * 4 + 3];
+    list[cur].done = true; dirty = true;
+  }
+  /** Hapus warna mirip titik yang diketuk: menyambung dari titik itu, atau di seluruh gambar. */
+  async function byColor(x, y) {
+    x |= 0; y |= 0;
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    await mark();
+    const d = sctx.getImageData(0, 0, W, H).data, p = (y * W + x) * 4, r = d[p], g = d[p + 1], b = d[p + 2], t = (O.tol * 3) ** 2, edge = (O.tol * 4.2) ** 2;
+    const far = (i) => { const a = d[i * 4] - r, c = d[i * 4 + 1] - g, e = d[i * 4 + 2] - b; return 2 * a * a + 4 * c * c + 3 * e * e; };
+    const cut = (i, f) => { const v = f <= t ? 0 : ((f - t) / (edge - t)) * 255; if (v < mask[i]) mask[i] = v; };
+    if (O.all) { for (let i = 0; i < W * H; i++) { const f = far(i); if (f < edge) cut(i, f); } }
+    else {
+      const seen = new Uint8Array(W * H), q = new Int32Array(W * H);
+      let h = 0, n = 0;
+      q[n++] = y * W + x; seen[y * W + x] = 1;
+      while (h < n) {
+        const i = q[h++], f = far(i);
+        if (f >= edge) continue;
+        cut(i, f);
+        if (f > t) continue;
+        const cx = i % W;
+        for (const j of [cx ? i - 1 : -1, cx < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < W * H && !seen[j]) { seen[j] = 1; q[n++] = j; }
+      }
+    }
+    list[cur].done = true; dirty = true; render();
+  }
+  function dab(x0, y0, x1, y1) {
+    const R = O.size / 2 / (view ? view.s : 1), n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / Math.max(1, R * 0.25))), hard = 1 - O.soft / 100, er = tool === "erase";
+    for (let k = 1; k <= n; k++) {
+      const cx = x0 + ((x1 - x0) * k) / n, cy = y0 + ((y1 - y0) * k) / n;
+      for (let y = Math.max(0, Math.floor(cy - R)); y <= Math.min(H - 1, cy + R); y++) for (let x = Math.max(0, Math.floor(cx - R)); x <= Math.min(W - 1, cx + R); x++) {
+        const d = Math.hypot(x - cx, y - cy) / R;
+        if (d > 1) continue;
+        const a = d <= hard ? 1 : 1 - (d - hard) / Math.max(0.001, 1 - hard), i = y * W + x, v = a * 255;
+        if (er) mask[i] = Math.min(mask[i], 255 - v); else mask[i] = Math.max(mask[i], v);
+      }
+    }
+    list[cur].done = true; dirty = true; draw();
+  }
+  /** Masker akhir: geser tepi (kikis/lebarkan) lalu haluskan. */
+  function finalMask() {
+    let m = mask;
+    const pass = (s, r, op) => {
+      const t = new Uint8ClampedArray(s.length), o = new Uint8ClampedArray(s.length);
+      const line = (a, b, st, n, off) => {
+        if (op === "blur") { let sum = 0; for (let i = -r; i <= r; i++) sum += a[off + Math.min(n - 1, Math.max(0, i)) * st]; for (let i = 0; i < n; i++) { b[off + i * st] = sum / (2 * r + 1); sum += a[off + Math.min(n - 1, i + r + 1) * st] - a[off + Math.max(0, i - r) * st]; } }
+        else for (let i = 0; i < n; i++) { let v = a[off + i * st]; for (let k = Math.max(0, i - r); k <= Math.min(n - 1, i + r); k++) { const z = a[off + k * st]; v = op === "min" ? (z < v ? z : v) : z > v ? z : v; } b[off + i * st] = v; }
+      };
+      for (let y = 0; y < H; y++) line(s, t, 1, W, y * W);
+      for (let x = 0; x < W; x++) line(t, o, W, H, x);
+      return o;
+    };
+    if (O.shift) m = pass(m, Math.abs(O.shift), O.shift < 0 ? "min" : "max");
+    if (O.feather) m = pass(m, O.feather, "blur");
+    return m;
+  }
+  function cutout() {
+    const m = finalMask(), c = mkc(W, H), g = c.getContext("2d"), d = sctx.getImageData(0, 0, W, H);
+    for (let i = 0; i < m.length; i++) d.data[i * 4 + 3] = (d.data[i * 4 + 3] * m[i]) / 255;
+    g.putImageData(d, 0, 0);
+    return { c, m };
+  }
+  function bounds(m) {
+    let a = W, b = H, c = -1, d = -1;
+    for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (m[y * W + x] > 40) { if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > d) d = y; }
+    return c < 0 ? [0, 0, W, H] : [a, b, Math.min(W, c + 2) - a, Math.min(H, d + 2) - b];
+  }
+  /** Hasil jadi, siap disimpan. */
+  function build() {
+    const { c, m } = cutout(), [bx, by, bw, bh] = bounds(m), R = FIT[O.fit];
+    let w = W, h = H, s = 1, dx = 0, dy = 0;
+    if (O.fit === "trim") { const p = Math.round(Math.max(bw, bh) * 0.03); w = bw + 2 * p; h = bh + 2 * p; dx = p - bx; dy = p - by; }
+    else if (R) {
+      // pas foto 600 dpi: kepala dekat atas, badan memenuhi bagian bawah; persegi: objek di tengah
+      const photo = O.fit !== "sq";
+      if (photo) { w = Math.round((R[0] / 2.54) * 600); h = Math.round((R[1] / 2.54) * 600); s = Math.max((h * 0.9) / bh, (w * 0.86) / bw); if (bw * s > w * 1.25) s = (w * 1.25) / bw; dx = w / 2 - (bx + bw / 2) * s; dy = Math.max(h * 0.1 - by * s, h - (by + bh) * s); }
+      else { w = h = Math.round(Math.max(bw, bh) * 1.12); dx = w / 2 - bx - bw / 2; dy = h / 2 - by - bh / 2; }
+    }
+    const o = mkc(w, h), g = o.getContext("2d");
+    g.imageSmoothingQuality = "high";
+    const bg = O.bg === "none" && O.fmt === "jpeg" ? "#ffffff" : O.bg;
+    if (bg === "blur") { const k = Math.max(w / W, h / H) * 1.12; g.filter = `blur(${Math.round(Math.max(w, h) / 45)}px)`; g.drawImage(src, (w - W * k) / 2, (h - H * k) / 2, W * k, H * k); g.filter = "none"; }
+    else if (bg === "img" && O.bgimg) { const i = O.bgimg, k = Math.max(w / i.width, h / i.height); g.drawImage(i, (w - i.width * k) / 2, (h - i.height * k) / 2, i.width * k, i.height * k); }
+    else if (bg !== "none" && bg !== "img") { g.fillStyle = bg; g.fillRect(0, 0, w, h); }
+    if (O.shadow) { g.shadowColor = "rgba(0,0,0,.38)"; g.shadowBlur = Math.max(w, h) / 45; g.shadowOffsetY = Math.max(w, h) / 90; }
+    g.drawImage(c, dx, dy, W * s, H * s);
+    return o;
+  }
+  /** Lembar cetak 4R (10 × 15 cm) berisi pas foto dengan garis potong. */
+  function printSheet(photo) {
+    const D = 600 / 25.4, w = Math.round(152.4 * D), h = Math.round(101.6 * D), o = mkc(w, h), g = o.getContext("2d"), gap = Math.round(2 * D);
+    g.fillStyle = "#fff"; g.fillRect(0, 0, w, h);
+    const lay = (a, b) => [Math.floor((w - gap) / (a + gap)), Math.floor((h - gap) / (b + gap))];
+    const [n1, m1] = lay(photo.width, photo.height), [n2, m2] = lay(photo.height, photo.width), rot = n2 * m2 > n1 * m1, [n, m] = rot ? [n2, m2] : [n1, m1], a = rot ? photo.height : photo.width, b = rot ? photo.width : photo.height;
+    const ox = (w - n * a - (n - 1) * gap) / 2, oy = (h - m * b - (m - 1) * gap) / 2;
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+      g.save(); g.translate(ox + i * (a + gap) + a / 2, oy + j * (b + gap) + b / 2); if (rot) g.rotate(Math.PI / 2);
+      g.drawImage(photo, -photo.width / 2, -photo.height / 2); g.strokeStyle = "rgba(0,0,0,.25)"; g.strokeRect(-photo.width / 2, -photo.height / 2, photo.width, photo.height); g.restore();
+    }
+    return { c: o, n: n * m };
+  }
+  async function saveOne(c, name, fmtx) {
+    const f = fmtx || O.fmt, u = c.toDataURL("image/" + f, 0.93);
+    if (!api.save) throw new Error(L("Perbarui DeckCraft untuk menyimpan berkas", "Update DeckCraft to save files"));
+    return api.save(`${name.replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 60)}.${f === "jpeg" ? "jpg" : f}`, u);
+  }
+  const say = (e) => api.toast(String((e && e.message) || e));
+  const wait = () => new Promise((r) => setTimeout(r, 30));
+  async function work(t, fn) { if (busy) return; busy = t; render(); await wait(); try { await fn(); } catch (e) { say(e); } busy = ""; dirty = true; render(); }
+  async function batch() {
+    stop = false;
+    let ok = 0, last = "";
+    for (let i = 0; i < list.length && !stop; i++) {
+      busy = `${i + 1} / ${list.length}`;
+      await show(i); await wait();
+      if (!list[i].done) await ai(true);
+      last = await saveOne(build(), list[i].name + " " + L("tanpa latar", "cutout"));
+      ok++;
+    }
+    api.toast(`${ok} ${L("foto tersimpan di Dokumen", "photos saved to Documents")}`);
+    if (last) api.reveal(last).catch(() => {});
+  }
+
+  /* ---------- Panggung ---------- */
+  const draw = () => { raf ||= requestAnimationFrame(paint); };
+  function paint() {
+    raf = 0;
+    const cv = $("#cv");
+    if (!cv || !src) return;
+    const r = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight, g = cv.getContext("2d");
+    if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+    if (dirty) { comp = tool === "view" ? build() : cutout().c; dirty = false; }
+    const cw = comp.width, ch = comp.height;
+    if (!view || view.w !== cw || view.h !== ch) { const s = Math.min((w - 24) / cw, (h - 24) / ch); view = { s, x: (w - cw * s) / 2, y: (h - ch * s) / 2, w: cw, h: ch }; }
+    g.setTransform(r, 0, 0, r, 0, 0);
+    g.clearRect(0, 0, w, h);
+    g.imageSmoothingEnabled = view.s < 3;
+    // saat memulihkan, foto asli terlihat samar supaya tahu apa yang dikembalikan
+    if (tool === "restore") { g.globalAlpha = 0.28; g.drawImage(src, view.x, view.y, cw * view.s, ch * view.s); g.globalAlpha = 1; }
+    g.drawImage(comp, view.x, view.y, cw * view.s, ch * view.s);
+    if (ptr && (tool === "erase" || tool === "restore")) { g.beginPath(); g.arc(ptr[0], ptr[1], O.size / 2, 0, 7); g.strokeStyle = "#fff"; g.lineWidth = 2.5; g.stroke(); g.strokeStyle = "#111"; g.lineWidth = 1; g.stroke(); }
+  }
+  let ptr = null;
+  function bind() {
+    const cv = $("#cv");
+    if (!cv) return;
+    const P = new Map();
+    let last = null, d0 = 0, pan = false;
+    const at = (e) => [(e.offsetX - view.x) / view.s, (e.offsetY - view.y) / view.s];
+    const zoom = (k, x, y) => { const s = Math.max(0.03, Math.min(16, view.s * k)); view.x = x - ((x - view.x) * s) / view.s; view.y = y - ((y - view.y) * s) / view.s; view.s = s; draw(); };
+    cv.addEventListener("pointerdown", async (e) => {
+      if (busy || !view) return;
+      cv.setPointerCapture(e.pointerId);
+      P.set(e.pointerId, [e.offsetX, e.offsetY]);
+      pan = P.size > 1 || e.button === 1 || e.button === 2 || tool === "view" || e.shiftKey;
+      d0 = 0;
+      if (pan) return void (last = null);
+      if (tool === "color") return void byColor(...at(e));
+      last = at(e);
+      mark();
+      dab(last[0], last[1], last[0] + 0.01, last[1]);
+    });
+    cv.addEventListener("pointermove", (e) => {
+      ptr = [e.offsetX, e.offsetY];
+      const p = P.get(e.pointerId);
+      if (!p) return draw();
+      if (P.size === 1 && pan) { view.x += e.offsetX - p[0]; view.y += e.offsetY - p[1]; }
+      P.set(e.pointerId, [e.offsetX, e.offsetY]);
+      if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d0) zoom(d / d0, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); d0 = d; }
+      else if (last) { const q = at(e); dab(last[0], last[1], q[0], q[1]); last = q; }
+      draw();
+    });
+    const up = (e) => { P.delete(e.pointerId); if (last) thumb(); last = null; d0 = 0; };
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    cv.addEventListener("pointerleave", () => { ptr = null; draw(); });
+    cv.addEventListener("contextmenu", (e) => e.preventDefault());
+    cv.addEventListener("wheel", (e) => { e.preventDefault(); view && zoom(Math.exp(-e.deltaY * 0.0015), e.offsetX, e.offsetY); }, { passive: false });
+    $("#zf").onclick = () => { view = null; draw(); };
+    new ResizeObserver(draw).observe(cv);
+  }
+  const thumb = () => { const e = $(`.th [data-i="${cur}"]`); if (e && !$("em", e)) e.insertAdjacentHTML("beforeend", "<em>✓</em>"); };
+
+  /* ---------- Tampilan ---------- */
+  const fi = `<input type="file" id="fi" accept="image/*" multiple style="display:none"><input type="file" id="fb" accept="image/*" style="display:none">`;
+  const COL = ["#ffffff", "#d6001c", "#0a4fb4", "#f2f2f7", "#111111", "#34c759"];
+  function render() {
+    const sy = scrollY;
+    if (!list.length) {
+      app.innerHTML = `<div class="top"><h1>ClearCut</h1></div><div class="drop"><b>${L("Hapus latar foto", "Remove photo backgrounds")}</b><p>${L("AI berjalan di laptop Anda. Foto tidak pernah dikirim ke internet.", "The AI runs on your PC. Photos are never sent to the internet.")}</p><button class="pill pri" data-a="file">${L("Pilih foto", "Choose photos")}</button><p style="margin:12px 0 0">${L("Bisa banyak sekaligus, seret ke sini, atau tempel dengan Ctrl+V", "Several at once, drag them here, or paste with Ctrl+V")}</p></div>${fi}`;
+      return files();
+    }
+    const rg = (k, l, a, b, u = "") => `<label class="rg"><span>${l}</span><input type="range" data-k="${k}" min="${a}" max="${b}" value="${O[k]}"><b data-raw>${O[k]}${u}</b></label>`;
+    const seg = (k, l) => `<div class="seg">${l.map(([v, t]) => `<button data-${k}="${v}" class="${(k === "t" ? tool : O[k === "f" ? "fmt" : "fit"]) === v ? "on" : ""}">${t}</button>`).join("")}</div>`;
+    app.innerHTML = `<div class="top"><h1>ClearCut</h1><button class="pill" id="un" data-a="undo" ${undo.length ? "" : "disabled"}>${L("Urungkan", "Undo")}</button></div><div class="wrap"><div class="lf">
+      <div class="stage" style="cursor:${tool === "view" ? "grab" : tool === "color" ? "crosshair" : "none"}"><canvas id="cv"></canvas><div class="zb"><button id="zf" title="${L("Paskan", "Fit")}">⤢</button></div>${busy ? `<div class="busy"><div style="text-align:center"><i></i><span data-raw>${esc(busy)}</span>${list.length > 1 && /\//.test(busy) ? `<br><button class="pill" data-a="stop" style="margin-top:10px;background:#fff">${L("Hentikan", "Stop")}</button>` : ""}</div></div>` : ""}</div>
+      <div class="th" style="margin-top:10px">${list.map((x, i) => `<button data-i="${i}" class="${i === cur ? "on" : ""}" title="${esc(x.name)}"><img src="${x.th}" alt="">${x.done ? "<em>✓</em>" : ""}</button>`).join("")}<button class="add" data-a="file" title="${L("Tambah foto", "Add photos")}">+</button></div></div><div>
+      <button class="pill pri" data-a="ai" style="width:100%;padding:11px;border-radius:12px" ${busy ? "disabled" : ""}>${L("Hapus latar otomatis (AI)", "Remove background (AI)")}</button>
+      <div class="grp">${L("Rapikan", "Refine")}</div><div class="card pad">${seg("t", [["erase", L("Hapus", "Erase")], ["restore", L("Pulihkan", "Restore")], ["color", L("Warna", "Colour")], ["view", L("Hasil", "Result")]])}<div style="margin-top:8px">
+      ${tool === "color" ? rg("tol", L("Toleransi", "Tolerance"), 2, 80) + `<label class="chk"><input type="checkbox" data-k="all" ${O.all ? "checked" : ""}>${L("Seluruh gambar, tidak hanya yang menyambung", "Whole image, not only the connected area")}</label><div class="hint">${L("Ketuk warna latar yang ingin dihapus.", "Click the background colour to remove.")}</div>` : tool === "view" ? `<div class="hint">${L("Hasil akhir dengan latar dan ukuran pilihan Anda. Geser untuk memindahkan, gulir untuk memperbesar.", "The final result with your background and size. Drag to move, scroll to zoom.")}</div>` : rg("size", L("Ukuran kuas", "Brush size"), 6, 180) + rg("soft", L("Kelembutan", "Softness"), 0, 100, "%")}
+      ${rg("feather", L("Haluskan tepi", "Smooth edge"), 0, 12)}${rg("shift", L("Geser tepi", "Shift edge"), -8, 8)}</div></div>
+      <div class="grp">${L("Latar", "Background")}</div><div class="bgs"><button class="tp ${O.bg === "none" ? "on" : ""}" data-b="none" title="${L("Transparan", "Transparent")}"></button>${COL.map((c) => `<button data-b="${c}" class="${O.bg === c ? "on" : ""}" style="background:${c}" title="${c}"></button>`).join("")}<label title="${L("Warna lain", "Other colour")}" class="${O.bg[0] === "#" && !COL.includes(O.bg) ? "on" : ""}" style="background:${O.bg[0] === "#" && !COL.includes(O.bg) ? O.bg : "conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)"}"><input type="color" id="cp" value="${O.bg[0] === "#" ? O.bg : "#0a84ff"}"></label><button data-b="blur" class="${O.bg === "blur" ? "on" : ""}" title="${L("Foto asli diburamkan", "Blurred original")}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 4v1M12 19v1M4 12h1M19 12h1M6.500 6.500l.7.7M16.800 16.800l.7.7M17.500 6.500l-.7.7M7.200 16.800l-.7.7"/></svg></button><button data-b="img" class="${O.bg === "img" ? "on" : ""}" title="${L("Gambar…", "Image…")}"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.500"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg></button></div>
+      <label class="chk" style="margin-top:6px"><input type="checkbox" data-k="shadow" ${O.shadow ? "checked" : ""}>${L("Bayangan lembut", "Soft shadow")}</label>
+      <div class="grp">${L("Ukuran hasil", "Output size")}</div>${seg("s", [["orig", L("Asli", "Original")], ["trim", L("Pas objek", "Trim")], ["sq", "1:1"], ["2x3", "2×3"], ["3x4", "3×4"], ["4x6", "4×6"]])}
+      <div class="grp">${L("Simpan", "Save")}</div>${seg("f", [["png", "PNG"], ["jpeg", "JPG"], ["webp", "WebP"]])}
+      <div class="acts"><button class="pill pri" data-a="save" ${busy ? "disabled" : ""}>${L("Simpan", "Save")}</button>${/x/.test(O.fit) ? `<button class="pill" data-a="sheet">${L("Lembar cetak 4R", "4R print sheet")}</button>` : ""}${list.length > 1 ? `<button class="pill" data-a="batch" ${busy ? "disabled" : ""}>${L("Proses & simpan semua", "Process & save all")} (${list.length})</button>` : ""}</div>
+      <button class="pill danger" data-a="del" style="background:none;color:var(--bad)">${L("Keluarkan foto ini", "Remove this photo")}</button>
+      </div></div>${fi}`;
+    files(); bind(); draw(); scrollTo(0, sy);
+  }
+  function files() {
+    $("#fi").addEventListener("change", (e) => add(e.target.files));
+    $("#fb").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; try { O.bgimg = await createImageBitmap(f); O.bg = "img"; tool = "view"; dirty = true; render(); } catch (x) { say(x); } });
+  }
+  app.addEventListener("click", async (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const D = b.dataset;
+    if (D.a === "stop") return void (stop = true);
+    if (busy) return;
+    if (D.i !== undefined && +D.i !== cur) return show(+D.i);
+    if (D.t) { tool = D.t; dirty = true; view = tool === "view" || (view && comp && (comp.width !== W || comp.height !== H)) ? null : view; return render(); }
+    if (D.s) { O.fit = D.s; tool = "view"; dirty = true; return render(); }
+    if (D.f) { O.fmt = D.f; dirty = true; return render(); }
+    if (D.b === "img" && !O.bgimg) return $("#fb").click();
+    if (D.b) { if (D.b === "img" && O.bg === "img") return $("#fb").click(); O.bg = D.b; tool = "view"; dirty = true; return render(); }
+    if (D.a === "file") $("#fi").click();
+    if (D.a === "undo") back();
+    if (D.a === "ai") work(L("Mencari objek…", "Finding the subject…"), () => ai());
+    if (D.a === "save") work(L("Menyimpan…", "Saving…"), async () => { const p = await saveOne(build(), list[cur].name + " " + L("tanpa latar", "cutout")); if (p) { api.toast(L("Tersimpan di Dokumen", "Saved to Documents")); api.reveal(p).catch(() => {}); } });
+    if (D.a === "sheet") work(L("Menyusun lembar cetak…", "Arranging the print sheet…"), async () => { const r = printSheet(build()), p = await saveOne(r.c, `${list[cur].name} 4R ${O.fit}`, "jpeg"); if (p) { api.toast(`${r.n} ${L("foto dalam satu lembar 4R. Cetak dengan skala 100%.", "photos on one 4R sheet. Print at 100% scale.")}`); api.reveal(p).catch(() => {}); } });
+    if (D.a === "batch") work("…", batch);
+    if (D.a === "del") { list.splice(cur, 1); const n = Math.min(cur, list.length - 1); cur = -1; mask = null; show(n); }
+  });
+  app.addEventListener("input", (e) => {
+    const k = e.target.dataset && e.target.dataset.k;
+    if (e.target.id === "cp") { O.bg = e.target.value; tool = "view"; dirty = true; return draw(); }
+    if (!k) return;
+    if (e.target.type === "checkbox") { O[k] = e.target.checked; if (k === "shadow") tool = "view"; dirty = true; return render(); }
+    O[k] = +e.target.value;
+    e.target.nextElementSibling.textContent = O[k] + (k === "soft" ? "%" : "");
+    if (k === "feather" || k === "shift") dirty = true;
+    draw();
+  });
+  app.addEventListener("change", (e) => e.target.id === "cp" && render());
+  addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !busy) { e.preventDefault(); back(); } if (e.key === "[" || e.key === "]") { O.size = Math.max(6, Math.min(180, O.size + (e.key === "[" ? -8 : 8))); render(); } });
+  addEventListener("paste", (e) => { const f = [...(e.clipboardData ? e.clipboardData.files : [])]; if (f.length) add(f); });
+  addEventListener("dragover", (e) => { e.preventDefault(); const d = $(".drop"); d && d.classList.add("over"); });
+  addEventListener("dragleave", () => { const d = $(".drop"); d && d.classList.remove("over"); });
+  addEventListener("drop", (e) => { e.preventDefault(); add(e.dataTransfer.files); });
+  api.onTheme && api.onTheme((m) => { document.documentElement.dataset.mode = (m && m.mode) || "light"; });
+  window.__t = { O, get mask() { return mask; }, build, printSheet, get list() { return list; } };
+  (async () => { try { EN = (await api.info()).lang === "en"; } catch (_) {} document.documentElement.lang = EN ? "en" : "id"; render(); })();
+})();
+</script>
+</body>
+</html>

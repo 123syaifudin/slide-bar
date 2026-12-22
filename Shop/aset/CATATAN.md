@@ -1,3 +1,6 @@
+## 1.2.1
+- Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.
+
 ## 1.2.0
 - Tampilan baru ala Google Drive dan OneDrive: bilah samping kategori, kotak pencarian besar, dan jalur Aset › Kategori
 - Pilihan tampilan kisi atau daftar, ingatan pilihan tersimpan

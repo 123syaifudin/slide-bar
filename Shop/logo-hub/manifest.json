@@ -1,0 +1,22 @@
+{
+  "id": "logo-hub",
+  "name": "Logo Hub",
+  "short": "Logo Hub",
+  "subtitle": "3.000+ logo merek, siap pakai",
+  "kategori": "Kreatif",
+  "desc": "Cari lebih dari 3.000 logo merek dan aplikasi dunia, ganti warnanya, lalu simpan sebagai PNG HD atau SVG. Logo diambil saat dibutuhkan, jadi alatnya tetap ringan. Tersedia dalam bahasa Indonesia dan Inggris.",
+  "version": "1.0.0",
+  "min_app": "0.23.0",
+  "author": "XYZ Institut",
+  "g": [
+    "#a78bfa",
+    "#6d28d9"
+  ],
+  "platform": [
+    "pc"
+  ],
+  "wide": true,
+  "net": [
+    "cdn.jsdelivr.net"
+  ]
+}

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo Hub</title>
+<style>
+/* ================================================================
+   TEMPLATE UI ALAT SLIDE BAR — JANGAN ubah bagian "DASAR" ini.
+   Ubah/ tambah gaya khusus alat Anda di bagian "KHUSUS ALAT" di bawah.
+   ================================================================ */
+/* ---------- DASAR: warna (otomatis terang/gelap) ---------- */
+:root{--tx:#1d1d1f;--sub:#6e6e73;--mute:#8e8e93;--card:#fff;--fill:rgba(118,118,128,.1);--fill2:rgba(118,118,128,.16);--line:rgba(0,0,0,.07);--accent:#0a84ff;--ok:#34c759;--warn:#ff9500;--bad:#ff3b30;--res:#f2f7f2;--res-b:rgba(52,140,70,.14);--res-t:#2f6b3a;--sh:0 1px 2px rgba(0,0,0,.04);color-scheme:light}
+html[data-mode="dark"]{--tx:#f5f5f7;--sub:#a1a1a6;--mute:#8e8e93;--card:#2c2c2e;--fill:rgba(118,118,128,.2);--fill2:rgba(118,118,128,.28);--line:rgba(255,255,255,.08);--res:rgba(52,199,89,.1);--res-b:rgba(52,199,89,.22);--res-t:#7fd18f;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:transparent;color:var(--tx);font:13px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:0 14px 18px;overflow-x:hidden}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.28);border-radius:8px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+/* ---------- DASAR: judul atas (menempel saat digulir) ---------- */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;margin:0 -14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+html[data-mode="light"] .top{background:rgba(246,246,248,.82)}html[data-mode="dark"] .top{background:rgba(38,38,40,.86)}
+.top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back,.ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+.back{background:var(--fill)}.ib{color:var(--sub)}.ib:hover{background:var(--fill)}
+.back svg,.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- DASAR: kartu, judul kelompok, deskripsi ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.pad{padding:12px}
+.grp{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;margin:14px 4px 6px}
+.desc{color:var(--sub);font-size:12px;margin:0 2px 10px;line-height:1.45}
+.hint{font-size:11px;color:var(--mute);margin-top:2px}
+/* ---------- DASAR: tombol ---------- */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;border-radius:999px;font-weight:600;font-size:12.5px;background:var(--fill);color:var(--accent);white-space:nowrap;transition:transform .15s,background .15s}
+.pill:hover{background:var(--fill2)}.pill:active{transform:scale(.96)}
+.pill.pri{background:var(--accent);color:#fff}.pill.danger{background:var(--bad);color:#fff}
+.pill:disabled{opacity:.45;pointer-events:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.acts .pill{flex:1}
+/* ---------- DASAR: menu pilihan (kotak 2 kolom) ---------- */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cat{display:flex;align-items:center;gap:9px;padding:8px 8px 8px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;min-width:0;transition:transform .15s,border-color .15s}
+.cat:hover{border-color:rgba(10,132,255,.35)}.cat:active{transform:scale(.98)}
+.cat .ce{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--fill);font-size:15px;flex:none}
+.cat b{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat .chev{color:var(--mute);font-size:15px}
+/* ---------- DASAR: isian ---------- */
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}.f.wide{grid-column:1/-1}
+.f label{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inp{display:flex;align-items:center;background:var(--fill);border-radius:9px;border:1px solid transparent;transition:border-color .15s,background .15s}
+.inp:focus-within{border-color:var(--accent);background:transparent}
+.inp input{flex:1;min-width:0;width:100%;border:0;background:transparent;padding:7px 4px 7px 9px;outline:0;font-variant-numeric:tabular-nums}
+.inp span{padding-right:9px;color:var(--mute);font-size:11.5px;white-space:nowrap}
+.f select,.txt{width:100%;border:1px solid transparent;background:var(--fill);border-radius:9px;padding:7px 9px;outline:0;font-size:12.5px}
+textarea.txt{min-height:70px;resize:vertical}
+.f select:focus,.txt:focus{border-color:var(--accent);background:transparent}
+.f select option{background:var(--card);color:var(--tx)}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{flex:1;min-width:max-content;padding:5px 8px;border-radius:7px;font-size:12px;font-weight:550;color:var(--sub);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:12.5px;cursor:pointer;user-select:none;grid-column:1/-1}
+.chk input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+/* ---------- DASAR: kotak hasil ---------- */
+.res{margin-top:12px;border-radius:14px;background:var(--res);border:1px solid var(--res-b);padding:12px}
+.res h3{margin:0 0 8px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--res-t);display:flex;justify-content:space-between;gap:8px}
+.big{font-size:26px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.big small{font-size:13px;font-weight:600;color:var(--sub);margin-left:3px}
+.r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--res-b)}.r:first-child{border-top:0;padding-top:2px}
+.r .rn{flex:1;min-width:0}.r .rn b{display:block;font-size:12.5px;font-weight:600;word-break:break-word}.r .rn small{display:block;font-size:11px;color:var(--sub)}
+.r .rq{text-align:right;flex:none;font-variant-numeric:tabular-nums}.r .rq b{font-size:17px;font-weight:700}.r .rq span{font-size:11.5px;color:var(--sub);margin-left:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{font-size:11px;padding:4px 8px;border-radius:999px;background:var(--fill);color:var(--sub)}.chip b{color:var(--tx);font-weight:600}
+.warn{margin-top:8px;font-size:11.5px;color:var(--warn)}
+.empty{color:var(--sub);font-size:12px;padding:6px 0}
+/* ---------- DASAR: daftar item ---------- */
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}.list .it:first-child{border-top:0}
+.it .itx{flex:1;min-width:0}.it .itx b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .itx small{display:block;font-size:11px;color:var(--mute)}
+/* ---------- DASAR: lembar konfirmasi (pengganti confirm/prompt) ---------- */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .2s}
+.sheet .box{width:100%;max-width:420px;margin:10px;border-radius:16px;background:var(--card);padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.sheet h4{margin:0 0 10px;font-size:14px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(20px);opacity:0}}
+.view{animation:vin .28s cubic-bezier(.2,.8,.2,1)}@keyframes vin{from{opacity:0;transform:translateX(10px)}}
+.foot{margin-top:16px;text-align:center;color:var(--mute);font-size:10.5px;line-height:1.5}
+/* ---------- DASAR: responsif (ikuti lebar panel) ---------- */
+@media (max-width:340px){body{padding:0 10px 14px}.top{margin:0 -10px;padding-left:10px;padding-right:10px}.cats{grid-template-columns:1fr}.big{font-size:22px}}
+@media (min-width:560px){.cats{grid-template-columns:repeat(3,1fr)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.layout .res{margin-top:0;position:sticky;top:56px}}
+@media (min-width:860px){.cats{grid-template-columns:repeat(4,1fr)}}
+/* ================================================================
+   KHUSUS ALAT — Logo Hub
+   ================================================================ */
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.q{flex:1;min-width:150px;border:0;outline:0;border-radius:11px;background:var(--fill);padding:9px 13px;font-size:13px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.lo{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 9px;border-radius:14px;background:var(--card);border:1px solid var(--line);min-width:0;min-height:98px}
+.lo:hover{border-color:var(--accent)}
+.lo i{width:38px;height:38px;display:grid;place-items:center}.lo i svg,.lo i img{width:38px;height:38px;display:block}
+.lo b{font-size:11px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv{display:grid;place-items:center;height:190px;border-radius:14px;margin-bottom:12px;background:repeating-conic-gradient(rgba(128,128,128,.16) 0 25%,transparent 0 50%) 0 0/18px 18px}
+.pv svg,.pv img{width:120px;height:120px}.pv.w{background:#fff}.pv.d{background:#111}
+.sw2{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.sw2 button{width:28px;height:28px;border-radius:50%;border:2px solid var(--line)}.sw2 button.on{box-shadow:0 0 0 2px var(--accent)}
+.more{display:block;margin:12px auto}.lead{text-align:center;color:var(--sub);padding:36px 14px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+  /* ================================================================
+     DASAR: jembatan ke DeckCraft (window.SBX).
+     Saat dibuka langsung di browser untuk uji coba, dipakai cadangan
+     localStorage supaya alat tetap jalan.
+     ================================================================ */
+  const api = window.SBX || {
+    get: async (k) => { try { return JSON.parse(localStorage.getItem("dev:" + k)); } catch (_) { return null; } },
+    set: async (k, v) => localStorage.setItem("dev:" + k, JSON.stringify(v)),
+    toast: async (t) => console.log("[toast]", t),
+    copy: async (t) => navigator.clipboard && navigator.clipboard.writeText(t),
+    pdf: async (doc) => { console.log("[pdf]", doc); return "Laporan.pdf"; },
+    full: async () => { const r = document.documentElement; if (document.fullscreenElement) await document.exitFullscreen(); else await r.requestFullscreen(); return true; },
+    openUrl: async (u) => window.open(u), save: async (n) => n, badge: async () => {},
+    fetch: async (u, o) => { const r = await fetch(u); return { status: r.status, text: await r.text() }; },
+    open: async () => {}, reveal: async () => {}, info: async () => ({ version: "dev" }), onTheme: () => {},
+  };
+  if (!window.SBX && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.mode = "dark";
+  if (!document.documentElement.dataset.mode) document.documentElement.dataset.mode = "light";
+
+  /* ---------- DASAR: bantuan ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const fmt = (n, d = 2) => Number(n || 0).toLocaleString("id-ID", { maximumFractionDigits: d });
+  const app = $("#app");
+  function sheet(title, body, okLabel, onOk) {
+    const s = document.createElement("div");
+    s.className = "sheet";
+    s.innerHTML = `<div class="box"><h4>${esc(title)}</h4>${body}<div class="acts" style="margin-bottom:0"><button class="pill" data-x="no">${okLabel ? "Batal" : "Tutup"}</button>${okLabel ? `<button class="pill pri" data-x="ok">${esc(okLabel)}</button>` : ""}</div></div>`;
+    document.body.append(s);
+    s.addEventListener("click", (e) => {
+      if (e.target === s || e.target.dataset.x === "no") s.remove();
+      if (e.target.dataset.x === "ok") (onOk && onOk(), s.remove());
+    });
+    return s;
+  }
+
+  let EN = false;
+  const L = (id, en) => (EN ? en : id);
+  /* ================= ISI ALAT: Logo Hub ================= */
+  const V = "15.22.0"; // versi pustaka dikunci supaya isi yang diunduh tidak berubah sendiri
+  const BASE = `https://cdn.jsdelivr.net/npm/simple-icons@${V}/`;
+  let all = [], fav = [], q = "", tab = "all", lim = 90, err = "", busy = true, own = [];
+  const svgs = new Map(); // slug → path
+  const okPath = (d) => /^[\d\s.,\-+eEmMlLhHvVcCsSqQtTaAzZ]+$/.test(d);
+  const mk = (d, hex, size = 24) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${size}" height="${size}" fill="${hex}"><path d="${d}"/></svg>`;
+  const dark = () => document.documentElement.dataset.mode === "dark";
+  /** Warna yang nyaris tak terlihat pada latar sekarang diganti warna teks. */
+  const seen = (hex) => { const n = parseInt(hex, 16), l = (0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255)) / 255; return dark() ? (l < 0.18 ? "#f5f5f7" : "#" + hex) : l > 0.93 ? "#1d1d1f" : "#" + hex; };
+
+  async function load() {
+    busy = true; err = ""; render();
+    try {
+      let list = await api.get("idx." + V);
+      if (!list) {
+        const r = await api.fetch(BASE + "data/simple-icons.json");
+        if (r.status !== 200) throw new Error(L("Daftar logo belum bisa diambil", "The logo list is unavailable"));
+        list = JSON.parse(r.text).filter((x) => /^[a-z0-9]+$/.test(x.slug) && /^[0-9A-Fa-f]{6}$/.test(x.hex)).map((x) => [x.title, x.slug, x.hex]);
+        await api.set("idx." + V, list);
+      }
+      all = list;
+    } catch (e) { err = String((e && e.message) || e); }
+    // logo sendiri / Indonesia: aset/logo.json = [{ "nama": "...", "file": "aset/x.png", "kategori": "..." }]
+    try { if (window.SBX_ASET && window.SBX_ASET["aset/logo.json"]) own = await (await fetch("aset/logo.json")).json(); } catch (_) {}
+    busy = false;
+    render();
+  }
+  const shown = () => {
+    const n = q.trim().toLowerCase();
+    const l = tab === "fav" ? all.filter((x) => fav.includes(x[1])) : all;
+    if (!n) return l;
+    const a = [], b = [];
+    for (const x of l) { const t = x[0].toLowerCase(); if (t.startsWith(n) || x[1].startsWith(n)) a.push(x); else if (t.includes(n)) b.push(x); }
+    return [...a, ...b];
+  };
+  let io = null;
+  const wait = new Set();
+  let run = 0;
+  async function pump() {
+    // paling banyak 6 unduhan bersamaan, hanya untuk logo yang terlihat
+    while (run < 6 && wait.size) {
+      const s = wait.values().next().value;
+      wait.delete(s);
+      if (svgs.has(s)) continue;
+      run++;
+      get(s).then(() => paint(s)).catch(() => {}).finally(() => { run--; pump(); });
+    }
+  }
+  async function get(s) {
+    if (svgs.has(s)) return svgs.get(s);
+    const r = await api.fetch(`${BASE}icons/${s}.svg`);
+    const m = r.status === 200 && r.text.match(/<path d="([^"]+)"/);
+    if (!m || !okPath(m[1])) throw new Error(L("Logo tidak ditemukan", "Logo not found"));
+    if (svgs.size > 400) svgs.delete(svgs.keys().next().value);
+    svgs.set(s, m[1]);
+    return m[1];
+  }
+  function paint(s) {
+    const e = $(`[data-s="${s}"] i`), x = all.find((k) => k[1] === s);
+    if (e && x && svgs.has(s)) e.innerHTML = mk(svgs.get(s), seen(x[2]), 38);
+  }
+  function render() {
+    const kf = document.activeElement && document.activeElement.id === "q";
+    const l = shown();
+    app.innerHTML = `<div class="top"><h1>Logo Hub</h1><div class="seg"><button data-t="all" class="${tab === "all" ? "on" : ""}">${L("Merek", "Brands")}</button><button data-t="fav" class="${tab === "fav" ? "on" : ""}">${L("Favorit", "Favourites")}</button>${own.length ? `<button data-t="own" class="${tab === "own" ? "on" : ""}">Indonesia</button>` : ""}</div></div>
+      <div class="bar"><input class="q" id="q" placeholder="${L("Cari logo", "Search logos")}" value="${esc(q)}"></div>
+      ${tab === "own" ? `<div class="g">${own.filter((x) => !q || x.nama.toLowerCase().includes(q.toLowerCase())).map((x) => `<button class="lo" data-own="${esc(x.file)}"><i><img src="${esc(window.asetURL ? asetURL(x.file) : x.file)}" alt=""></i><b>${esc(x.nama)}</b></button>`).join("")}</div>`
+      : busy ? `<div class="lead">${L("Memuat daftar logo…", "Loading logos…")}</div>`
+      : err ? `<div class="lead">${esc(err)}<br><br><button class="pill pri" data-again>${L("Coba lagi", "Try again")}</button></div>`
+      : `<div class="g">${l.slice(0, lim).map((x) => `<button class="lo" data-s="${x[1]}" title="${esc(x[0])}"><i></i><b>${esc(x[0])}</b></button>`).join("")}</div>${l.length > lim ? `<button class="pill more" data-more>${L("Tampilkan lagi", "Show more")}</button>` : ""}${l.length ? "" : `<div class="lead">${tab === "fav" ? L("Belum ada favorit.", "No favourites yet.") : L("Tidak ada yang cocok.", "Nothing matches.")}</div>`}`}
+      <div class="foot">${L("Logo dari Simple Icons (CC0). Hak merek tetap milik pemiliknya masing-masing; ikuti pedoman merek mereka.", "Logos from Simple Icons (CC0). Trademarks belong to their owners; follow their brand guidelines.")}</div>`;
+    const i = $("#q");
+    i.addEventListener("input", () => { q = i.value; lim = 90; render(); });
+    if (kf) { i.focus(); i.setSelectionRange(q.length, q.length); }
+    if (io) io.disconnect();
+    io = new IntersectionObserver((es) => { es.forEach((e) => { if (e.isIntersecting) { const s = e.target.dataset.s; svgs.has(s) ? paint(s) : wait.add(s); io.unobserve(e.target); } }); pump(); }, { rootMargin: "120px" });
+    $$("[data-s]").forEach((e) => io.observe(e));
+  }
+  async function png(svg, px) {
+    const im = new Image();
+    im.src = "data:image/svg+xml;base64," + btoa(svg);
+    await im.decode();
+    const c = document.createElement("canvas");
+    c.width = c.height = px;
+    c.getContext("2d").drawImage(im, 0, 0, px, px);
+    return c.toDataURL("image/png");
+  }
+  async function detail(s) {
+    const x = all.find((k) => k[1] === s);
+    let d;
+    try { d = await get(s); } catch (e) { return api.toast(String(e.message || e)); }
+    let col = "#" + x[2], bg = "", px = 1024;
+    const cols = ["#" + x[2], "#000000", "#ffffff", "#0a84ff", "#34c759", "#ff3b30"];
+    const box = sheet(x[0], `<div class="pv" id="pv"></div><div class="sw2" id="cs">${cols.map((c) => `<button data-c="${c}" style="background:${c}" title="${c}"></button>`).join("")}</div>
+      <div class="seg" id="ps">${[256, 512, 1024, 2048].map((n) => `<button data-p="${n}">${n} px</button>`).join("")}</div>
+      <div class="acts"><button class="pill pri" data-d="png">${L("Simpan PNG", "Save PNG")}</button><button class="pill" data-d="svg">${L("Simpan SVG", "Save SVG")}</button><button class="pill" data-d="copy">${L("Salin SVG", "Copy SVG")}</button><button class="pill" data-d="fav"></button></div>`);
+    const draw = () => {
+      const p = $("#pv", box);
+      p.innerHTML = mk(d, col, 120);
+      p.className = "pv " + (col === "#ffffff" ? "d" : col === "#000000" ? "w" : "");
+      $$("[data-c]", box).forEach((b) => b.classList.toggle("on", b.dataset.c === col));
+      $$("[data-p]", box).forEach((b) => b.classList.toggle("on", +b.dataset.p === px));
+      $('[data-d="fav"]', box).textContent = fav.includes(s) ? L("★ Favorit", "★ Favourite") : L("☆ Favorit", "☆ Favourite");
+    };
+    draw();
+    box.addEventListener("click", async (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.c) { col = b.dataset.c; draw(); }
+      if (b.dataset.p) { px = +b.dataset.p; draw(); }
+      const svg = mk(d, col);
+      try {
+        if (b.dataset.d === "copy") { await api.copy(svg); api.toast(L("SVG disalin", "SVG copied")); }
+        if (b.dataset.d === "svg") { await api.save(`${x[1]}.svg`, "data:image/svg+xml;base64," + btoa(svg)); api.toast(L("Tersimpan di Dokumen", "Saved to Documents")); }
+        if (b.dataset.d === "png") { const p = await api.save(`${x[1]}-${px}.png`, await png(mk(d, col, px), px)); api.toast(L("Tersimpan di Dokumen", "Saved to Documents")); api.reveal(p).catch(() => {}); }
+        if (b.dataset.d === "fav") { fav = fav.includes(s) ? fav.filter((k) => k !== s) : [s, ...fav]; await api.set("fav", fav); draw(); }
+      } catch (er) { api.toast(String((er && er.message) || er)); }
+    });
+  }
+  app.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.t) { tab = b.dataset.t; lim = 90; render(); }
+    if (b.dataset.more !== undefined) { lim += 120; render(); }
+    if (b.dataset.again !== undefined) load();
+    if (b.dataset.s) detail(b.dataset.s);
+    if (b.dataset.own) { const u = window.asetURL ? asetURL(b.dataset.own) : b.dataset.own; api.save(b.dataset.own.split("/").pop(), u).then((p) => (api.toast("Tersimpan di Dokumen"), api.reveal(p))).catch((x) => api.toast(String(x.message || x))); }
+  });
+  api.onTheme && api.onTheme((m) => { document.documentElement.dataset.mode = (m && m.mode) || "light"; [...svgs.keys()].forEach(paint); });
+  (async () => { try { EN = (await api.info()).lang === "en"; } catch (_) {} fav = (await api.get("fav")) || []; load(); })();
+})();
+</script>
+</body>
+</html>

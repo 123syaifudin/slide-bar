@@ -1,0 +1,19 @@
+{
+  "id": "hitung-material",
+  "name": "Hitung Material",
+  "short": "Material",
+  "subtitle": "Kebutuhan bahan bangunan dalam satuan pasar",
+  "kategori": "Bangunan",
+  "desc": "Hitung kebutuhan material bangunan dalam satuan pasar: dinding, beton, pondasi, besi, atap, keramik, cat, plafon, dan lainnya. Simpan per proyek dan ekspor PDF.",
+  "version": "1.1.0",
+  "min_app": "0.10.0",
+  "author": "XYZ Institut",
+  "g": [
+    "#ffc46b",
+    "#f08a00"
+  ],
+  "platform": [
+    "pc",
+    "hp"
+  ]
+}

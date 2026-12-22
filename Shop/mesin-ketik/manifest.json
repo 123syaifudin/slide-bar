@@ -5,7 +5,7 @@
   "subtitle": "Quotes bergaya kertas mesin ketik",
   "kategori": "Kreatif",
   "desc": "Buat gambar quotes bergaya mesin ketik jadul. Ketik langsung di atas kertas, pilih kertas, tinta, huruf, dan rasio (1:1, 4:5, 9:16, 16:9, A4). Teks otomatis mengecil agar selalu muat, ada suara ketikan, mode fokus, dan layar penuh. Hasilnya bisa disimpan sebagai PNG atau PDF.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "min_app": "0.16.1",
   "author": "XYZ Institut",
   "g": ["#e0b973", "#8a5a20"],

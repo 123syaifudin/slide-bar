@@ -1,3 +1,7 @@
+## 1.0.1
+- Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.
+- Mode gelap kini berlaku penuh (sebelumnya sebagian tampilan tetap terang).
+
 ## 1.0.0
 - Rilis pertama: dompet ganda, transaksi (pemasukan, pengeluaran, transfer), anggaran bulanan, target tabungan, utang dan piutang.
 - Ringkasan dengan grafik arus kas 6 bulan, pengeluaran per kategori, dan pengeluaran harian.

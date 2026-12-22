@@ -5,7 +5,7 @@
   "subtitle": "Duel tarik tambang soal SD",
   "kategori": "Pendidikan",
   "desc": "Game duel untuk anak SD di layar digital kelas, PC, dan HP. Jawab soal lebih cepat dan benar untuk menarik tali ke sisimu, jawaban salah membuat tali mundur, dan tiga benar beruntun memberi tarikan ganda. Main sendiri melawan robot (tiga tingkat) atau duel dua pemain satu layar. Pelajaran: matematika (tambah, kurang, kali, bagi, campur), bahasa Inggris, dan IPA serta pengetahuan umum untuk kelas 1 sampai 6. Tampilan arkade retro dengan suara chiptune.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "min_app": "0.16.1",
   "author": "XYZ Institut",
   "g": ["#ff4d8d", "#7a4dff"],

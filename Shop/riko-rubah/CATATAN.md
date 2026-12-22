@@ -1,3 +1,6 @@
+## 1.1.2
+- Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.
+
 ## 1.1.1
 - 12 level di 4 dunia: Padang Fajar, Gua Kristal, Malam Salju, dan Gunung Api (lengkap dengan lahar)
 - Bos di akhir tiap dunia, gerbang terkunci sampai bos dikalahkan

@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pemotong STA</title>
+<style>
+/* ================================================================
+   TEMPLATE UI ALAT SLIDE BAR — JANGAN ubah bagian "DASAR" ini.
+   Ubah/ tambah gaya khusus alat Anda di bagian "KHUSUS ALAT" di bawah.
+   ================================================================ */
+/* ---------- DASAR: warna (otomatis terang/gelap) ---------- */
+:root{--tx:#1d1d1f;--sub:#6e6e73;--mute:#8e8e93;--card:#fff;--fill:rgba(118,118,128,.1);--fill2:rgba(118,118,128,.16);--line:rgba(0,0,0,.07);--accent:#0a84ff;--ok:#34c759;--warn:#ff9500;--bad:#ff3b30;--res:#f2f7f2;--res-b:rgba(52,140,70,.14);--res-t:#2f6b3a;--sh:0 1px 2px rgba(0,0,0,.04);color-scheme:light}
+html[data-mode="dark"]{--tx:#f5f5f7;--sub:#a1a1a6;--mute:#8e8e93;--card:#2c2c2e;--fill:rgba(118,118,128,.2);--fill2:rgba(118,118,128,.28);--line:rgba(255,255,255,.08);--res:rgba(52,199,89,.1);--res-b:rgba(52,199,89,.22);--res-t:#7fd18f;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:transparent;color:var(--tx);font:13px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:0 14px 18px;overflow-x:hidden}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.28);border-radius:8px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+/* ---------- DASAR: judul atas (menempel saat digulir) ---------- */
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;margin:0 -14px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+html[data-mode="light"] .top{background:rgba(246,246,248,.82)}html[data-mode="dark"] .top{background:rgba(38,38,40,.86)}
+.top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back,.ib{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+.back{background:var(--fill)}.ib{color:var(--sub)}.ib:hover{background:var(--fill)}
+.back svg,.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- DASAR: kartu, judul kelompok, deskripsi ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.pad{padding:12px}
+.grp{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;margin:14px 4px 6px}
+.desc{color:var(--sub);font-size:12px;margin:0 2px 10px;line-height:1.45}
+.hint{font-size:11px;color:var(--mute);margin-top:2px}
+/* ---------- DASAR: tombol ---------- */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;border-radius:999px;font-weight:600;font-size:12.5px;background:var(--fill);color:var(--accent);white-space:nowrap;transition:transform .15s,background .15s}
+.pill:hover{background:var(--fill2)}.pill:active{transform:scale(.96)}
+.pill.pri{background:var(--accent);color:#fff}.pill.danger{background:var(--bad);color:#fff}
+.pill:disabled{opacity:.45;pointer-events:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.acts .pill{flex:1}
+/* ---------- DASAR: menu pilihan (kotak 2 kolom) ---------- */
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cat{display:flex;align-items:center;gap:9px;padding:8px 8px 8px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;min-width:0;transition:transform .15s,border-color .15s}
+.cat:hover{border-color:rgba(10,132,255,.35)}.cat:active{transform:scale(.98)}
+.cat .ce{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--fill);font-size:15px;flex:none}
+.cat b{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat .chev{color:var(--mute);font-size:15px}
+/* ---------- DASAR: isian ---------- */
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}.f.wide{grid-column:1/-1}
+.f label{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inp{display:flex;align-items:center;background:var(--fill);border-radius:9px;border:1px solid transparent;transition:border-color .15s,background .15s}
+.inp:focus-within{border-color:var(--accent);background:transparent}
+.inp input{flex:1;min-width:0;width:100%;border:0;background:transparent;padding:7px 4px 7px 9px;outline:0;font-variant-numeric:tabular-nums}
+.inp span{padding-right:9px;color:var(--mute);font-size:11.5px;white-space:nowrap}
+.f select,.txt{width:100%;border:1px solid transparent;background:var(--fill);border-radius:9px;padding:7px 9px;outline:0;font-size:12.5px}
+textarea.txt{min-height:70px;resize:vertical}
+.f select:focus,.txt:focus{border-color:var(--accent);background:transparent}
+.f select option{background:var(--card);color:var(--tx)}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{flex:1;min-width:max-content;padding:5px 8px;border-radius:7px;font-size:12px;font-weight:550;color:var(--sub);white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 2px;font-size:12.5px;cursor:pointer;user-select:none;grid-column:1/-1}
+.chk input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+/* ---------- DASAR: kotak hasil ---------- */
+.res{margin-top:12px;border-radius:14px;background:var(--res);border:1px solid var(--res-b);padding:12px}
+.res h3{margin:0 0 8px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--res-t);display:flex;justify-content:space-between;gap:8px}
+.big{font-size:26px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.big small{font-size:13px;font-weight:600;color:var(--sub);margin-left:3px}
+.r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--res-b)}.r:first-child{border-top:0;padding-top:2px}
+.r .rn{flex:1;min-width:0}.r .rn b{display:block;font-size:12.5px;font-weight:600;word-break:break-word}.r .rn small{display:block;font-size:11px;color:var(--sub)}
+.r .rq{text-align:right;flex:none;font-variant-numeric:tabular-nums}.r .rq b{font-size:17px;font-weight:700}.r .rq span{font-size:11.5px;color:var(--sub);margin-left:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{font-size:11px;padding:4px 8px;border-radius:999px;background:var(--fill);color:var(--sub)}.chip b{color:var(--tx);font-weight:600}
+.warn{margin-top:8px;font-size:11.5px;color:var(--warn)}
+.empty{color:var(--sub);font-size:12px;padding:6px 0}
+/* ---------- DASAR: daftar item ---------- */
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}.list .it:first-child{border-top:0}
+.it .itx{flex:1;min-width:0}.it .itx b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .itx small{display:block;font-size:11px;color:var(--mute)}
+/* ---------- DASAR: lembar konfirmasi (pengganti confirm/prompt) ---------- */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.25);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:fade .2s}
+.sheet .box{width:100%;max-width:420px;margin:10px;border-radius:16px;background:var(--card);padding:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.sheet h4{margin:0 0 10px;font-size:14px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(20px);opacity:0}}
+.view{animation:vin .28s cubic-bezier(.2,.8,.2,1)}@keyframes vin{from{opacity:0;transform:translateX(10px)}}
+.foot{margin-top:16px;text-align:center;color:var(--mute);font-size:10.5px;line-height:1.5}
+/* ---------- DASAR: responsif (ikuti lebar panel) ---------- */
+@media (max-width:340px){body{padding:0 10px 14px}.top{margin:0 -10px;padding-left:10px;padding-right:10px}.cats{grid-template-columns:1fr}.big{font-size:22px}}
+@media (min-width:560px){.cats{grid-template-columns:repeat(3,1fr)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.layout .res{margin-top:0;position:sticky;top:56px}}
+@media (min-width:860px){.cats{grid-template-columns:repeat(4,1fr)}}
+/* ================================================================
+   KHUSUS ALAT — Pemotong STA
+   ================================================================ */
+.wrap{display:flex;flex-direction:column;gap:12px}
+.map{position:relative;height:300px;border-radius:14px;overflow:hidden;background:#e9edf1;border:1px solid var(--line);touch-action:none;cursor:grab}
+html[data-mode="dark"] .map{background:#15181c}.map:active{cursor:grabbing}.map canvas{width:100%;height:100%;display:block}
+.mt{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}.mt button{width:32px;height:32px;border-radius:10px;background:var(--card);box-shadow:0 1px 5px rgba(0,0,0,.25);font-size:17px;line-height:1;display:grid;place-items:center}
+.mt svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mt .on{color:var(--accent)}
+.attr{position:absolute;right:0;bottom:0;font-size:9.5px;padding:1px 6px;background:rgba(255,255,255,.75);color:#333;border-top-left-radius:6px}
+.tip{position:absolute;left:8px;bottom:8px;font-size:11.5px;padding:5px 9px;border-radius:9px;background:rgba(0,0,0,.72);color:#fff;pointer-events:none}
+.drop{border:1.5px dashed var(--line);border-radius:16px;text-align:center;padding:34px 16px;background:var(--card)}.drop.over{border-color:var(--accent)}.drop b{font-size:15px}.drop p{color:var(--sub);margin:6px 0 14px;font-size:12.5px}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}.stat div{background:var(--fill);border-radius:12px;padding:9px 11px}.stat b{display:block;font-size:16px;font-variant-numeric:tabular-nums}.stat small{color:var(--sub);font-size:11px}
+.tb{max-height:260px;overflow:auto}.tb table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}.tb th{position:sticky;top:0;background:var(--card);text-align:left;color:var(--sub);font-weight:600;padding:7px 10px}.tb td{padding:6px 10px;border-top:1px solid var(--line);white-space:nowrap}.tb tr{cursor:pointer}.tb tr:hover td{background:var(--fill)}
+.ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}.ex .pill{border-radius:11px;padding:10px 8px;flex-direction:column;gap:1px}.ex small{font-weight:400;color:var(--sub);font-size:10.5px}
+.prof svg{width:100%;height:110px;display:block}
+@media(min-width:760px){.wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);align-items:start}.lf{position:sticky;top:56px}.map{height:min(62vh,560px)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+(function () {
+  /* ================================================================
+     DASAR: jembatan ke DeckCraft (window.SBX).
+     Saat dibuka langsung di browser untuk uji coba, dipakai cadangan
+     localStorage supaya alat tetap jalan.
+     ================================================================ */
+  const api = window.SBX || {
+    get: async (k) => { try { return JSON.parse(localStorage.getItem("dev:" + k)); } catch (_) { return null; } },
+    set: async (k, v) => localStorage.setItem("dev:" + k, JSON.stringify(v)),
+    toast: async (t) => console.log("[toast]", t),
+    copy: async (t) => navigator.clipboard && navigator.clipboard.writeText(t),
+    pdf: async (doc) => { console.log("[pdf]", doc); return "Laporan.pdf"; },
+    full: async () => { const r = document.documentElement; if (document.fullscreenElement) await document.exitFullscreen(); else await r.requestFullscreen(); return true; },
+    openUrl: async (u) => window.open(u), save: async (n) => n, badge: async () => {},
+    fetch: async (u, o) => { const r = await fetch(u); return { status: r.status, text: await r.text() }; },
+    open: async () => {}, reveal: async () => {}, removeBg: async (d) => d, info: async () => ({ version: "dev" }), onTheme: () => {},
+  };
+  if (!window.SBX && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.mode = "dark";
+  if (!document.documentElement.dataset.mode) document.documentElement.dataset.mode = "light";
+
+  /* ---------- DASAR: bantuan ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const fmt = (n, d = 2) => Number(n || 0).toLocaleString(EN ? "en-GB" : "id-ID", { maximumFractionDigits: d });
+  const app = $("#app");
+  function sheet(title, body, okLabel, onOk) {
+    const s = document.createElement("div");
+    s.className = "sheet";
+    s.innerHTML = `<div class="box"><h4>${esc(title)}</h4>${body}<div class="acts" style="margin-bottom:0"><button class="pill" data-x="no">${okLabel ? L("Batal", "Cancel") : L("Tutup", "Close")}</button>${okLabel ? `<button class="pill pri" data-x="ok">${esc(okLabel)}</button>` : ""}</div></div>`;
+    document.body.append(s);
+    s.addEventListener("click", (e) => {
+      if (e.target === s || e.target.dataset.x === "no") s.remove();
+      if (e.target.dataset.x === "ok") (onOk && onOk(), s.remove());
+    });
+    return s;
+  }
+
+  let EN = false;
+  const L = (id, en) => (EN ? en : id);
+  /* ================= ISI ALAT: Pemotong STA ================= */
+  const MAXPT = 60000;
+  let P = null; // { name, line:[[lon,lat,alt|null]…], start, step, mode, n, from, to, prefix, rev }
+  let cand = null; // garis-garis dari berkas yang baru dibuka, menunggu dipilih
+  let base = true, view = null, sel = -1, elevBusy = false, bmsg = "";
+  const DEF = { start: 0, step: 100, mode: "step", n: 10, from: "", to: "", prefix: "STA", rev: false };
+  const rad = Math.PI / 180;
+
+  /* ---------- Geodesi (WGS84) ---------- */
+  function dist(a, b) {
+    // Vincenty; untuk ruas sependek ini selalu konvergen, cadangannya haversine
+    const A = 6378137, f = 1 / 298.257223563, B = A * (1 - f);
+    const U1 = Math.atan((1 - f) * Math.tan(a[1] * rad)), U2 = Math.atan((1 - f) * Math.tan(b[1] * rad)), l = (b[0] - a[0]) * rad;
+    const s1 = Math.sin(U1), c1 = Math.cos(U1), s2 = Math.sin(U2), c2 = Math.cos(U2);
+    let lam = l, it = 0, ss, cs, sg, ca, c2m;
+    for (;;) {
+      const sl = Math.sin(lam), cl = Math.cos(lam);
+      ss = Math.hypot(c2 * sl, c1 * s2 - s1 * c2 * cl);
+      if (!ss) return 0;
+      cs = s1 * s2 + c1 * c2 * cl;
+      sg = Math.atan2(ss, cs);
+      const sa = (c1 * c2 * sl) / ss;
+      ca = 1 - sa * sa;
+      c2m = ca ? cs - (2 * s1 * s2) / ca : 0;
+      const C = (f / 16) * ca * (4 + f * (4 - 3 * ca)), prev = lam;
+      lam = l + (1 - C) * f * sa * (sg + C * ss * (c2m + C * cs * (2 * c2m * c2m - 1)));
+      if (Math.abs(lam - prev) < 1e-12) break;
+      if (++it > 60) { const h = Math.sin(((b[1] - a[1]) * rad) / 2) ** 2 + Math.cos(a[1] * rad) * Math.cos(b[1] * rad) * Math.sin(l / 2) ** 2; return 2 * 6371008.8 * Math.asin(Math.sqrt(h)); }
+    }
+    const u = (ca * (A * A - B * B)) / (B * B), AA = 1 + (u / 16384) * (4096 + u * (-768 + u * (320 - 175 * u))), BB = (u / 1024) * (256 + u * (-128 + u * (74 - 47 * u)));
+    const d = BB * ss * (c2m + (BB / 4) * (cs * (2 * c2m * c2m - 1) - (BB / 6) * c2m * (4 * ss * ss - 3) * (4 * c2m * c2m - 3)));
+    return B * AA * (sg - d);
+  }
+  function utm(lon, lat, zone) {
+    const a = 6378137, f = 1 / 298.257223563, k0 = 0.9996, e2 = f * (2 - f), ep = e2 / (1 - e2);
+    const z = zone || Math.min(60, Math.max(1, Math.floor((lon + 180) / 6) + 1)), l0 = (z * 6 - 183) * rad;
+    const p = lat * rad, s = Math.sin(p), c = Math.cos(p), t = Math.tan(p), N = a / Math.sqrt(1 - e2 * s * s), T = t * t, C = ep * c * c, A = c * (lon * rad - l0);
+    const M = a * ((1 - e2 / 4 - (3 * e2 ** 2) / 64 - (5 * e2 ** 3) / 256) * p - ((3 * e2) / 8 + (3 * e2 ** 2) / 32 + (45 * e2 ** 3) / 1024) * Math.sin(2 * p) + ((15 * e2 ** 2) / 256 + (45 * e2 ** 3) / 1024) * Math.sin(4 * p) - ((35 * e2 ** 3) / 3072) * Math.sin(6 * p));
+    const E = k0 * N * (A + ((1 - T + C) * A ** 3) / 6 + ((5 - 18 * T + T * T + 72 * C - 58 * ep) * A ** 5) / 120) + 500000;
+    const No = k0 * (M + N * t * ((A * A) / 2 + ((5 - T + 9 * C + 4 * C * C) * A ** 4) / 24 + ((61 - 58 * T + T * T + 600 * C - 330 * ep) * A ** 6) / 720)) + (lat < 0 ? 1e7 : 0);
+    return { z, s: lat < 0, e: E, n: No };
+  }
+
+  /* ---------- Membaca berkas ---------- */
+  const okC = (c) => Number.isFinite(c[0]) && Number.isFinite(c[1]) && Math.abs(c[0]) <= 180 && Math.abs(c[1]) <= 85;
+  const clean = (l) => l.filter(okC).filter((c, i, a) => !i || c[0] !== a[i - 1][0] || c[1] !== a[i - 1][1]).slice(0, MAXPT);
+  const alt = (v) => (v === undefined || v === "" || !Number.isFinite(+v) ? null : +v);
+  async function unzip(buf) {
+    // KMZ = zip berisi satu .kml
+    const d = new DataView(buf), u = new Uint8Array(buf);
+    let e = buf.byteLength - 22;
+    while (e >= 0 && d.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error(L("Berkas KMZ rusak", "The KMZ file is damaged"));
+    let p = d.getUint32(e + 16, true), best = null;
+    for (let i = d.getUint16(e + 10, true); i-- > 0 && d.getUint32(p, true) === 0x02014b50; ) {
+      const m = d.getUint16(p + 10, true), cs = d.getUint32(p + 20, true), nl = d.getUint16(p + 28, true), off = d.getUint32(p + 42, true);
+      const n = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl));
+      if (/\.kml$/i.test(n) && (!best || /doc\.kml$/i.test(n))) best = { m, cs, off };
+      p += 46 + nl + d.getUint16(p + 30, true) + d.getUint16(p + 32, true);
+    }
+    if (!best) throw new Error(L("Tidak ada KML di dalam KMZ ini", "There is no KML in this KMZ"));
+    const s = best.off + 30 + d.getUint16(best.off + 26, true) + d.getUint16(best.off + 28, true), raw = u.subarray(s, s + best.cs);
+    if (best.m === 0) return new TextDecoder().decode(raw);
+    return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+  }
+  const tags = (n, t) => [...n.getElementsByTagNameNS("*", t)];
+  function fromXml(text) {
+    const x = new DOMParser().parseFromString(text, "text/xml");
+    if (x.getElementsByTagName("parsererror").length) throw new Error(L("Isi berkas tidak terbaca", "The file could not be read"));
+    const lines = [], pts = [];
+    const nm = (n) => { while (n && n.localName !== "Placemark") n = n.parentElement; const t = n && [...n.children].find((c) => c.localName === "name"); return t ? t.textContent.trim() : ""; };
+    const cs = (n) => n.textContent.trim().split(/\s+/).map((s) => s.split(",")).map((c) => [+c[0], +c[1], alt(c[2])]);
+    for (const g of [...tags(x, "LineString"), ...tags(x, "LinearRing")]) { const c = tags(g, "coordinates")[0]; if (c) lines.push({ name: nm(g), pts: clean(cs(c)) }); }
+    for (const t of tags(x, "Track")) lines.push({ name: nm(t), pts: clean(tags(t, "coord").map((c) => c.textContent.trim().split(/\s+/)).map((c) => [+c[0], +c[1], alt(c[2])])) });
+    for (const p of tags(x, "Point")) { const c = tags(p, "coordinates")[0]; if (c) pts.push(cs(c)[0]); }
+    const gp = (n) => [+n.getAttribute("lon"), +n.getAttribute("lat"), alt((tags(n, "ele")[0] || {}).textContent)];
+    for (const s of tags(x, "trkseg")) lines.push({ name: "Track", pts: clean(tags(s, "trkpt").map(gp)) });
+    for (const s of tags(x, "rte")) lines.push({ name: "Route", pts: clean(tags(s, "rtept").map(gp)) });
+    pts.push(...tags(x, "wpt").map(gp));
+    return { lines, pts: clean(pts) };
+  }
+  function fromJson(text) {
+    const lines = [], pts = [];
+    const geo = (g, n) => {
+      if (!g) return;
+      const add = (c) => lines.push({ name: n, pts: clean(c.map((p) => [+p[0], +p[1], alt(p[2])])) });
+      if (g.type === "LineString") add(g.coordinates);
+      if (g.type === "MultiLineString" || g.type === "Polygon") g.coordinates.forEach(add);
+      if (g.type === "Point") pts.push([+g.coordinates[0], +g.coordinates[1], alt(g.coordinates[2])]);
+      if (g.type === "GeometryCollection") g.geometries.forEach((k) => geo(k, n));
+    };
+    const j = JSON.parse(text);
+    (j.features || [j]).forEach((f) => geo(f.geometry || f, (f.properties && (f.properties.name || f.properties.Name)) || ""));
+    return { lines, pts: clean(pts) };
+  }
+  /** CSV/tempelan: "lat, lon" per baris (seperti salinan Google Maps); urutan terbalik dikenali. */
+  function fromText(text) {
+    const rows = text.split(/\r?\n/).map((l) => (l.match(/-?\d+(?:\.\d+)?/g) || []).map(Number)).map((r) => (r.length > 3 && Number.isInteger(r[0]) && Math.abs(r[0]) > 0 && Math.abs(r[1]) <= 180 && Math.abs(r[2]) <= 180 ? r.slice(1) : r)).filter((r) => r.length >= 2);
+    const swap = rows.some((r) => Math.abs(r[0]) > 90);
+    return { lines: [{ name: "", pts: clean(rows.map((r) => (swap ? [r[0], r[1], alt(r[2])] : [r[1], r[0], alt(r[2])]))) }], pts: [] };
+  }
+  const len = (l) => { let s = 0; for (let i = 1; i < l.length; i++) s += dist(l[i - 1], l[i]); return s; };
+  function chain(ls) {
+    // sambung potongan garis dari ujung terdekat
+    const rest = ls.map((l) => l.pts.slice());
+    let out = rest.shift();
+    while (rest.length) {
+      let b = null;
+      rest.forEach((r, i) => [[out[out.length - 1], r[0], 0], [out[out.length - 1], r[r.length - 1], 1], [out[0], r[r.length - 1], 2], [out[0], r[0], 3]].forEach(([p, q, k]) => { const d = dist(p, q); if (!b || d < b.d) b = { d, i, k }; }));
+      const r = rest.splice(b.i, 1)[0];
+      if (b.k === 1 || b.k === 3) r.reverse();
+      out = b.k < 2 ? out.concat(r) : r.concat(out);
+    }
+    return clean(out);
+  }
+  async function open(f) {
+    try {
+      const buf = await f.arrayBuffer(), h = new Uint8Array(buf, 0, Math.min(4, buf.byteLength)), n = f.name.toLowerCase();
+      const text = h[0] === 0x50 && h[1] === 0x4b ? await unzip(buf) : new TextDecoder().decode(buf);
+      const t = text.trimStart();
+      take(t[0] === "<" ? fromXml(t.replace(/^\uFEFF/, "")) : t[0] === "{" ? fromJson(t) : fromText(t), f.name.replace(/\.[^.]+$/, ""));
+      void n;
+    } catch (e) { api.toast(String((e && e.message) || e)); }
+  }
+  function take(r, name) {
+    let ls = r.lines.filter((l) => l.pts.length > 1);
+    if (!ls.length && r.pts.length > 1) ls = [{ name: L("Titik disambung menjadi garis", "Points joined into a line"), pts: r.pts }];
+    if (!ls.length) return api.toast(L("Tidak ada garis di berkas ini", "There is no line in this file"));
+    ls.forEach((l) => (l.len = len(l.pts)));
+    ls.sort((a, b) => b.len - a.len);
+    if (ls.length === 1) return use(ls[0].pts, name || ls[0].name);
+    cand = { ls: ls.slice(0, 60), name };
+    const s = sheet(L("Pilih garisnya", "Choose the line"), `<div class="card list" style="max-height:46vh;overflow:auto">${cand.ls.map((l, i) => `<button class="it" data-l="${i}" style="width:100%;text-align:left"><span class="itx"><b data-raw>${esc(l.name || L("Garis", "Line") + " " + (i + 1))}</b><small>${m1(l.len)} · ${l.pts.length} ${L("titik", "points")}</small></span></button>`).join("")}</div><div class="acts"><button class="pill pri" data-l="all">${L("Sambung semuanya", "Join them all")}</button></div>`);
+    s.addEventListener("click", (e) => { const b = e.target.closest("[data-l]"); if (!b) return; s.remove(); b.dataset.l === "all" ? use(chain(cand.ls), name) : use(cand.ls[+b.dataset.l].pts, cand.ls[+b.dataset.l].name || name); });
+  }
+  function use(line, name) {
+    P = { ...DEF, ...(P ? { step: P.step, prefix: P.prefix, mode: P.mode, n: P.n } : {}), name: name || L("Tanpa nama", "Untitled"), line };
+    view = null; sel = -1;
+    save(); render();
+  }
+  let st = 0;
+  const save = () => { clearTimeout(st); st = setTimeout(() => api.set("p", P).catch(() => api.toast(L("Garis terlalu besar untuk disimpan otomatis", "The line is too large to save automatically"))), 500); };
+
+  /* ---------- Memotong ---------- */
+  const m1 = (v) => (v >= 1000 ? fmt(v / 1000, 3) + " km" : fmt(v, 1) + " m");
+  const staTxt = (v) => { const s = v < 0 ? "-" : "", a = Math.round(Math.abs(v) * 1000) / 1000, k = Math.floor(a / 1000), r = a - k * 1000, d = Math.abs(r - Math.round(r)) < 0.0005 ? 0 : 2; return `${P.prefix ? P.prefix + " " : ""}${s}${k}+${r.toFixed(d).padStart(d ? 6 : 3, "0")}`; };
+  /** "1+250", "1.250", "1250" → meter */
+  function staNum(s) { s = String(s ?? "").trim().replace(/^[a-z ]+/i, ""); if (!s) return null; const m = s.match(/^(-?\d+)\+(\d+(?:[.,]\d+)?)$/); const v = m ? +m[1] * 1000 + +m[2].replace(",", ".") : +s.replace(",", "."); return Number.isFinite(v) ? v : null; }
+  function calc() {
+    const line = P.rev ? P.line.slice().reverse() : P.line, cum = [0];
+    for (let i = 1; i < line.length; i++) cum.push(cum[i - 1] + dist(line[i - 1], line[i]));
+    const total = cum[cum.length - 1], s0 = P.start;
+    const a = Math.min(total, Math.max(0, (staNum(P.from) ?? s0) - s0)), bRaw = staNum(P.to), b = Math.min(total, Math.max(0, (bRaw ?? s0 + total) - s0));
+    const [lo, hi] = a < b ? [a, b] : [0, total];
+    const at = (d) => {
+      let l = 0, h = cum.length - 1;
+      while (h - l > 1) { const m = (l + h) >> 1; cum[m] <= d ? (l = m) : (h = m); }
+      const t = cum[h] === cum[l] ? 0 : (d - cum[l]) / (cum[h] - cum[l]), p = line[l], q = line[h];
+      return { c: [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] === null || q[2] === null ? null : p[2] + (q[2] - p[2]) * t], i: l };
+    };
+    let ds = [lo];
+    if (P.mode === "n") { const n = Math.max(1, Math.min(2000, Math.round(P.n) || 1)); for (let i = 1; i < n; i++) ds.push(lo + ((hi - lo) * i) / n); }
+    else { const s = Math.max(0.5, +P.step || 100); let k = Math.floor((s0 + lo) / s + 1e-9) + 1; while (k * s - s0 < hi - 0.05 && ds.length < 5000) ds.push(k++ * s - s0); }
+    ds.push(hi);
+    const st = ds.map((d) => { const r = at(d); return { d, sta: s0 + d, c: r.c, i: r.i }; });
+    const seg = [];
+    for (let i = 1; i < st.length; i++) seg.push([st[i - 1].c, ...line.slice(st[i - 1].i + 1, st[i].i + 1).filter((_, k) => cum[st[i - 1].i + 1 + k] < st[i].d - 1e-6), st[i].c]);
+    return { line, cum, total, lo, hi, st, seg };
+  }
+  let C = null;
+
+  /* ---------- Ekspor ---------- */
+  const enc = new TextEncoder();
+  const xe = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const cc = (p) => `${p[0].toFixed(8)},${p[1].toFixed(8)}${p[2] === null ? "" : "," + p[2].toFixed(2)}`;
+  function kml() {
+    const icon = "http://maps.google.com/mapfiles/kml/shapes/shaded_dot.png";
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xe(P.name)}</name>
+<Style id="t"><IconStyle><color>ff2b2bff</color><scale>0.45</scale><Icon><href>${icon}</href></Icon></IconStyle><LabelStyle><scale>0.75</scale></LabelStyle></Style>
+<Style id="a"><LineStyle><color>ffff840a</color><width>4</width></LineStyle></Style><Style id="b"><LineStyle><color>ff0a9fff</color><width>4</width></LineStyle></Style>
+<Folder><name>${L("Titik STA", "Stations")}</name>${C.st.map((s) => `<Placemark><name>${xe(staTxt(s.sta))}</name><styleUrl>#t</styleUrl><Point><coordinates>${cc(s.c)}</coordinates></Point></Placemark>`).join("")}</Folder>
+<Folder><name>${L("Potongan", "Segments")}</name>${C.seg.map((g, i) => `<Placemark><name>${xe(staTxt(C.st[i].sta))} – ${xe(staTxt(C.st[i + 1].sta))}</name><description>${(C.st[i + 1].d - C.st[i].d).toFixed(2)} m</description><styleUrl>#${i % 2 ? "b" : "a"}</styleUrl><LineString><tessellate>1</tessellate><coordinates>${g.map(cc).join(" ")}</coordinates></LineString></Placemark>`).join("")}</Folder></Document></kml>`;
+  }
+  function zip(name, data) {
+    let t = zip.t;
+    if (!t) { t = zip.t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; } }
+    let c = 0xffffffff;
+    for (const b of data) c = t[(c ^ b) & 255] ^ (c >>> 8);
+    c = (c ^ 0xffffffff) >>> 0;
+    const n = enc.encode(name), h = 30 + n.length, out = new Uint8Array(h + data.length + 46 + n.length + 22), v = new DataView(out.buffer);
+    const common = (o) => { v.setUint16(o, 20, true); v.setUint16(o + 6, 0, true); v.setUint16(o + 8, 0x5c21, true); v.setUint32(o + 10, c, true); v.setUint32(o + 14, data.length, true); v.setUint32(o + 18, data.length, true); v.setUint16(o + 22, n.length, true); };
+    v.setUint32(0, 0x04034b50, true); common(4); out.set(n, 30); out.set(data, h);
+    const q = h + data.length;
+    v.setUint32(q, 0x02014b50, true); v.setUint16(q + 4, 20, true); common(q + 6); out.set(n, q + 46);
+    v.setUint32(q + 46 + n.length, 0x06054b50, true); const e = q + 46 + n.length;
+    v.setUint16(e + 8, 1, true); v.setUint16(e + 10, 1, true); v.setUint32(e + 12, 46 + n.length, true); v.setUint32(e + 16, q, true);
+    return out;
+  }
+  const hasAlt = () => C.st.every((s) => s.c[2] !== null);
+  function csv() {
+    const z = utm(C.st[0].c[0], C.st[0].c[1]).z, al = hasAlt();
+    return "\uFEFF" + [["STA", L("Jarak (m)", "Distance (m)"), "Latitude", "Longitude", "UTM X", "UTM Y", L("Zona", "Zone"), ...(al ? [L("Elevasi (m)", "Elevation (m)")] : [])].join(","), ...C.st.map((s) => { const u = utm(s.c[0], s.c[1], z); return [staTxt(s.sta), s.d.toFixed(3), s.c[1].toFixed(8), s.c[0].toFixed(8), u.e.toFixed(3), u.n.toFixed(3), u.z + (u.s ? "S" : "N"), ...(al ? [s.c[2].toFixed(2)] : [])].join(","); })].join("\r\n");
+  }
+  const gpx = () => `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="DeckCraft" xmlns="http://www.topografix.com/GPX/1/1">${C.st.map((s) => `<wpt lat="${s.c[1].toFixed(8)}" lon="${s.c[0].toFixed(8)}">${s.c[2] === null ? "" : `<ele>${s.c[2].toFixed(2)}</ele>`}<name>${xe(staTxt(s.sta))}</name></wpt>`).join("")}<trk><name>${xe(P.name)}</name><trkseg>${C.seg.flatMap((g, i) => (i ? g.slice(1) : g)).map((p) => `<trkpt lat="${p[1].toFixed(8)}" lon="${p[0].toFixed(8)}">${p[2] === null ? "" : `<ele>${p[2].toFixed(2)}</ele>`}</trkpt>`).join("")}</trkseg></trk></gpx>`;
+  function dxf() {
+    // R12 (dibaca semua AutoCAD), satuan meter, koordinat UTM; teks tegak lurus garis
+    const z = utm(C.st[0].c[0], C.st[0].c[1]).z, o = ["0", "SECTION", "2", "ENTITIES"], g = (...a) => o.push(...a.map(String));
+    const xy = (p) => { const u = utm(p[0], p[1], z); return [u.e, u.n, p[2] || 0]; };
+    g(0, "POLYLINE", 8, "AS", 66, 1, 70, 0, 10, 0, 20, 0, 30, 0);
+    for (const p of C.seg.flatMap((s, i) => (i ? s.slice(1) : s))) { const c = xy(p); g(0, "VERTEX", 8, "AS", 10, c[0].toFixed(4), 20, c[1].toFixed(4), 30, 0); }
+    g(0, "SEQEND", 8, "AS");
+    const h = Math.max(1, Math.min(10, (C.hi - C.lo) / Math.max(1, C.seg.length) / 25));
+    C.st.forEach((s, i) => {
+      const c = xy(s.c), k = C.seg[Math.min(i, C.seg.length - 1)], a = xy(i < C.seg.length ? k[0] : k[k.length - 2]), b = xy(i < C.seg.length ? k[1] : k[k.length - 1]);
+      let r = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI + 90;
+      if (r > 90) r -= 180;
+      g(0, "CIRCLE", 8, "STA_TITIK", 10, c[0].toFixed(4), 20, c[1].toFixed(4), 30, 0, 40, (h * 0.35).toFixed(3));
+      g(0, "TEXT", 8, "STA_TEKS", 10, (c[0] + Math.cos(r * rad) * h).toFixed(4), 20, (c[1] + Math.sin(r * rad) * h).toFixed(4), 30, 0, 40, h.toFixed(3), 1, staTxt(s.sta), 50, r.toFixed(3));
+    });
+    g(0, "ENDSEC", 0, "EOF");
+    return o.join("\r\n");
+  }
+  const url64 = (mime, data) => { const b = typeof data === "string" ? enc.encode(data) : data; let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return `data:${mime};base64,${btoa(s)}`; };
+  async function out(kind) {
+    const n = (P.name || "sta").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 60) + " STA";
+    try {
+      if (kind === "pdf") {
+        const u = C.st.map((s) => utm(s.c[0], s.c[1], utm(C.st[0].c[0], C.st[0].c[1]).z)), al = hasAlt();
+        const p = await api.pdf({ title: L("Daftar STA", "Station list") + ": " + P.name, subtitle: `${staTxt(C.st[0].sta)} – ${staTxt(C.st[C.st.length - 1].sta)}`, meta: [[L("Panjang", "Length"), m1(C.hi - C.lo)], [L("Jumlah potongan", "Segments"), String(C.seg.length)], ["UTM", `${L("zona", "zone")} ${u[0].z}${u[0].s ? "S" : "N"} (WGS84)`]],
+          sections: [{ title: L("Titik", "Points"), head: ["STA", "Latitude", "Longitude", "X (m)", "Y (m)", ...(al ? ["Z (m)"] : [])], align: ["l", "r", "r", "r", "r", ...(al ? ["r"] : [])], rows: C.st.map((s, i) => [staTxt(s.sta), s.c[1].toFixed(6), s.c[0].toFixed(6), u[i].e.toFixed(2), u[i].n.toFixed(2), ...(al ? [s.c[2].toFixed(1)] : [])]) }], footer: "Pemotong STA · DeckCraft" });
+        return api.open(p);
+      }
+      const d = { kml: ["kml", "application/vnd.google-earth.kml+xml", kml], kmz: ["kmz", "application/vnd.google-earth.kmz", () => zip("doc.kml", enc.encode(kml()))], csv: ["csv", "text/csv", csv], gpx: ["gpx", "application/gpx+xml", gpx], dxf: ["dxf", "application/dxf", dxf] }[kind];
+      if (!api.save) throw new Error(L("Perbarui DeckCraft untuk menyimpan berkas", "Update DeckCraft to save files"));
+      const p = await api.save(`${n}.${d[0]}`, url64(d[1], d[2]()));
+      if (p) { api.toast(L("Tersimpan", "Saved")); api.reveal(p).catch(() => {}); }
+    } catch (e) { api.toast(String((e && e.message) || e)); }
+  }
+  /** Google Maps menerima paling banyak 9 titik antara per tautan: rute panjang dibagi beberapa bagian. */
+  function maps() {
+    const pts = C.st, links = [];
+    const every = Math.max(1, Math.ceil((pts.length - 1) / 50)), use = pts.filter((_, i) => i % every === 0 || i === pts.length - 1);
+    const q = (s) => `${s.c[1].toFixed(6)},${s.c[0].toFixed(6)}`;
+    for (let i = 0; i < use.length - 1; i += 10) { const g = use.slice(i, i + 11), mid = g.slice(1, -1); links.push([`${staTxt(g[0].sta)} – ${staTxt(g[g.length - 1].sta)}`, `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${q(g[0])}&destination=${q(g[g.length - 1])}${mid.length ? "&waypoints=" + encodeURIComponent(mid.map(q).join("|")) : ""}`]); }
+    const s = sheet("Google Maps", `<p class="desc">${L("Rute Google Maps mengikuti jalan di petanya, jadi bisa sedikit berbeda dari garis asli. Untuk garis yang persis, simpan KML lalu impor ke My Maps.", "Google Maps routes follow roads on its map, so they can differ slightly from your line. For the exact line, save the KML and import it into My Maps.")}</p><div class="card list" style="max-height:40vh;overflow:auto">${links.map(([t], i) => `<div class="it"><span class="itx"><b data-raw>${esc(t)}</b></span><button class="pill" data-c="${i}">${L("Salin", "Copy")}</button><button class="pill pri" data-o="${i}">${L("Buka", "Open")}</button></div>`).join("")}</div><div class="acts"><button class="pill" data-my>${L("Buka My Maps", "Open My Maps")}</button></div>`);
+    s.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.c) api.copy(links[+b.dataset.c][1]).then(() => api.toast(L("Tautan disalin", "Link copied"))); const u = b.dataset.o ? links[+b.dataset.o][1] : b.dataset.my !== undefined ? "https://www.google.com/maps/d/" : ""; if (u) (api.openUrl ? api.openUrl(u) : Promise.reject(new Error(L("Perbarui DeckCraft untuk membuka tautan", "Update DeckCraft to open links")))).catch((x) => api.toast(String(x.message || x))); });
+  }
+  async function elev() {
+    // perkiraan dari model permukaan Copernicus 90 m (Open-Meteo): untuk gambaran, bukan pengganti ukur lapangan
+    if (elevBusy) return;
+    elevBusy = true; render();
+    try {
+      const l = P.line, idx = [];
+      const every = Math.max(1, Math.ceil(l.length / 1000));
+      for (let i = 0; i < l.length; i += every) idx.push(i);
+      if (idx[idx.length - 1] !== l.length - 1) idx.push(l.length - 1);
+      const z = [];
+      for (let i = 0; i < idx.length; i += 100) {
+        const g = idx.slice(i, i + 100), r = await api.fetch(`https://api.open-meteo.com/v1/elevation?latitude=${g.map((k) => l[k][1].toFixed(5)).join(",")}&longitude=${g.map((k) => l[k][0].toFixed(5)).join(",")}`);
+        const j = r.status === 200 ? JSON.parse(r.text) : null;
+        if (!j || !Array.isArray(j.elevation) || j.elevation.length !== g.length) throw new Error(L("Elevasi belum bisa diambil. Coba lagi nanti.", "Elevation is unavailable. Try again later."));
+        z.push(...j.elevation.map(Number));
+      }
+      for (let k = 1; k < idx.length; k++) for (let i = idx[k - 1]; i <= idx[k]; i++) l[i] = [l[i][0], l[i][1], z[k - 1] + ((z[k] - z[k - 1]) * (i - idx[k - 1])) / Math.max(1, idx[k] - idx[k - 1])];
+      P.dem = true; save();
+    } catch (e) { api.toast(String((e && e.message) || e)); }
+    elevBusy = false; render();
+  }
+
+  /* ---------- Peta ---------- */
+  const mx = (lon) => (lon + 180) / 360, my = (lat) => (1 - Math.log(Math.tan(lat * rad) + 1 / Math.cos(lat * rad)) / Math.PI) / 2;
+  const tiles = new Map(); // "z/x/y" → Image | 0 (diminta) | null (gagal)
+  let tq = [], trun = 0, raf = 0;
+  function tile(z, x, y) {
+    const n = 2 ** z, k = `${z}/${((x % n) + n) % n}/${y}`;
+    if (y < 0 || y >= n) return null;
+    if (tiles.has(k)) { const t = tiles.get(k); if (t) { tiles.delete(k); tiles.set(k, t); } return t; }
+    if (!tq.includes(k)) { tq.push(k); if (tq.length > 40) tq.shift(); }
+    tpump();
+    return null;
+  }
+  async function tpump() {
+    while (trun < 2 && tq.length && base && api.fetch) {
+      const k = tq.pop();
+      trun++; tiles.set(k, 0);
+      api.fetch(`https://tile.openstreetmap.org/${k}.png`, { binary: true }).then(async (r) => { if (r.status !== 200 || !r.data) throw 0; const im = new Image(); im.src = r.data; await im.decode(); tiles.set(k, im); bmsg = ""; if (tiles.size > 160) tiles.delete(tiles.keys().next().value); draw(); })
+        .catch((e) => { tiles.set(k, null); if (e && /ditolak|denied|izin/i.test(String(e.message))) { base = false; bmsg = ""; draw(); } }).finally(() => { trun--; tpump(); });
+    }
+  }
+  function fit() {
+    const cv = $("#cv");
+    if (!cv || !C) return;
+    let a = [1, 1], b = [0, 0];
+    for (const p of C.line) { const x = mx(p[0]), y = my(p[1]); a = [Math.min(a[0], x), Math.min(a[1], y)]; b = [Math.max(b[0], x), Math.max(b[1], y)]; }
+    const w = cv.clientWidth || 400, h = cv.clientHeight || 300;
+    view = { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, s: Math.min((w - 60) / Math.max(1e-9, b[0] - a[0]), (h - 60) / Math.max(1e-9, b[1] - a[1]), 256 * 2 ** 18) };
+  }
+  const draw = () => { raf ||= requestAnimationFrame(paint); };
+  function paint() {
+    raf = 0;
+    const cv = $("#cv");
+    if (!cv || !C) return;
+    if (!view) fit();
+    const r = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight, g = cv.getContext("2d"), dark = document.documentElement.dataset.mode === "dark";
+    if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+    g.setTransform(r, 0, 0, r, 0, 0);
+    g.clearRect(0, 0, w, h);
+    const X = (x) => (x - view.x) * view.s + w / 2, Y = (y) => (y - view.y) * view.s + h / 2;
+    if (base) {
+      const z = Math.max(0, Math.min(19, Math.round(Math.log2(view.s / 256)))), n = 2 ** z, sz = view.s / n;
+      g.save();
+      if (dark) g.filter = "invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)";
+      for (let ty = Math.floor((view.y - h / 2 / view.s) * n); ty <= (view.y + h / 2 / view.s) * n; ty++) for (let tx = Math.floor((view.x - w / 2 / view.s) * n); tx <= (view.x + w / 2 / view.s) * n; tx++) { const t = tile(z, tx, ty); if (t) g.drawImage(t, X(tx / n), Y(ty / n), sz + 0.6, sz + 0.6); }
+      g.restore();
+    }
+    g.lineJoin = g.lineCap = "round";
+    const path = (l) => { g.beginPath(); let lx = 1e9, ly = 1e9; l.forEach((p, i) => { const x = X(mx(p[0])), y = Y(my(p[1])); if (!i) g.moveTo(x, y); else if (i === l.length - 1 || Math.abs(x - lx) + Math.abs(y - ly) > 1.2) g.lineTo(x, y); else return; lx = x; ly = y; }); };
+    path(C.line); g.strokeStyle = dark ? "rgba(255,255,255,.35)" : "rgba(0,0,0,.28)"; g.lineWidth = 7; g.stroke();
+    C.seg.forEach((s, i) => { path(s); g.strokeStyle = i === sel ? "#34c759" : i % 2 ? "#ff9f0a" : "#0a84ff"; g.lineWidth = i === sel ? 6 : 4; g.stroke(); });
+    let last = null;
+    g.font = "600 10.5px 'Segoe UI',system-ui,sans-serif";
+    C.st.forEach((s, i) => {
+      const x = X(mx(s.c[0])), y = Y(my(s.c[1]));
+      if (x < -60 || y < -30 || x > w + 60 || y > h + 30) return;
+      g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 1.6; g.strokeStyle = "#ff3b30"; g.stroke();
+      const end = i === 0 || i === C.st.length - 1;
+      if (!end && last && Math.hypot(x - last[0], y - last[1]) < 58) return;
+      if (end && i && last && Math.hypot(x - last[0], y - last[1]) < 30) return;
+      last = [x, y];
+      const t = staTxt(s.sta);
+      g.lineWidth = 3.5; g.strokeStyle = dark ? "rgba(0,0,0,.85)" : "rgba(255,255,255,.92)"; g.strokeText(t, x + 7, y - 6); g.fillStyle = dark ? "#fff" : "#1d1d1f"; g.fillText(t, x + 7, y - 6);
+    });
+  }
+  function bindMap() {
+    const m = $(".map"), cv = $("#cv");
+    if (!m) return;
+    const pts = new Map();
+    let moved = 0, d0 = 0;
+    const zoom = (k, x, y) => { const w = cv.clientWidth / 2, h = cv.clientHeight / 2, s = Math.max(300, Math.min(256 * 2 ** 21, view.s * k)); view.x += (x - w) / view.s - (x - w) / s; view.y += (y - h) / view.s - (y - h) / s; view.s = s; draw(); };
+    cv.addEventListener("pointerdown", (e) => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.offsetX, e.offsetY]); moved = 0; d0 = 0; });
+    cv.addEventListener("pointermove", (e) => {
+      const p = pts.get(e.pointerId);
+      if (!p) return;
+      const q = [e.offsetX, e.offsetY];
+      if (pts.size === 1) { view.x -= (q[0] - p[0]) / view.s; view.y -= (q[1] - p[1]) / view.s; }
+      moved += Math.abs(q[0] - p[0]) + Math.abs(q[1] - p[1]);
+      pts.set(e.pointerId, q);
+      if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d0) zoom(d / d0, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); d0 = d; }
+      draw();
+    });
+    const up = (e) => {
+      if (pts.delete(e.pointerId) && e.type === "pointerup" && moved < 6) {
+        // ketuk: pilih potongan terdekat
+        let b = [-1, 18];
+        const w = cv.clientWidth / 2, h = cv.clientHeight / 2;
+        C.seg.forEach((s, i) => { for (let k = 1; k < s.length; k++) { const A = [(mx(s[k - 1][0]) - view.x) * view.s + w, (my(s[k - 1][1]) - view.y) * view.s + h], B = [(mx(s[k][0]) - view.x) * view.s + w, (my(s[k][1]) - view.y) * view.s + h], dx = B[0] - A[0], dy = B[1] - A[1], t = Math.max(0, Math.min(1, ((e.offsetX - A[0]) * dx + (e.offsetY - A[1]) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(e.offsetX - A[0] - t * dx, e.offsetY - A[1] - t * dy); if (d < b[1]) b = [i, d]; } });
+        sel = b[0]; tip(); draw();
+      }
+      d0 = 0;
+    };
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    cv.addEventListener("wheel", (e) => { e.preventDefault(); zoom(Math.exp(-e.deltaY * 0.0016), e.offsetX, e.offsetY); }, { passive: false });
+    $("#z1").onclick = () => zoom(1.6, cv.clientWidth / 2, cv.clientHeight / 2);
+    $("#z0").onclick = () => zoom(1 / 1.6, cv.clientWidth / 2, cv.clientHeight / 2);
+    $("#zf").onclick = () => { fit(); draw(); };
+    $("#zb").onclick = () => { base = !base; api.set("base", base); $("#zb").classList.toggle("on", base); $(".attr").style.display = base ? "" : "none"; draw(); };
+    new ResizeObserver(draw).observe(m);
+  }
+  function tip() {
+    const t = $(".tip");
+    if (!t) return;
+    t.style.display = sel < 0 ? "none" : "";
+    if (sel >= 0) t.textContent = `${staTxt(C.st[sel].sta)} – ${staTxt(C.st[sel + 1].sta)} · ${fmt(C.st[sel + 1].d - C.st[sel].d, 2)} m`;
+  }
+  function profile() {
+    if (!hasAlt()) return "";
+    const n = 240, pts = [];
+    for (let i = 0; i < C.line.length; i += Math.max(1, Math.floor(C.line.length / n))) pts.push([C.cum[i], C.line[i][2]]);
+    pts.push([C.total, C.line[C.line.length - 1][2]]);
+    const lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1])), r = Math.max(1, hi - lo);
+    const xy = pts.map((p) => `${((p[0] / C.total) * 600).toFixed(1)},${(98 - ((p[1] - lo) / r) * 84).toFixed(1)}`).join(" ");
+    const g = C.st.slice(1).map((s, i) => Math.abs(((s.c[2] - C.st[i].c[2]) / Math.max(0.01, s.d - C.st[i].d)) * 100));
+    return `<div class="grp">${L("Profil memanjang", "Elevation profile")}</div><div class="card pad prof"><svg viewBox="0 0 600 110" preserveAspectRatio="none"><polygon points="0,110 ${xy} 600,110" fill="var(--accent)" opacity=".15"/><polyline points="${xy}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="hint">${L("Terendah", "Lowest")} ${fmt(lo, 1)} m · ${L("Tertinggi", "Highest")} ${fmt(hi, 1)} m · ${L("Kemiringan terbesar antar STA", "Steepest between stations")} ${fmt(Math.max(...g), 1)}%${P.dem ? "<br>" + L("Elevasi perkiraan dari satelit (grid ±90 m), bukan hasil ukur.", "Elevation estimated from satellite data (±90 m grid), not surveyed.") : ""}</div></div>`;
+  }
+
+  /* ---------- Tampilan ---------- */
+  const filePick = `<input type="file" id="fi" accept=".kml,.kmz,.gpx,.geojson,.json,.csv,.txt" style="display:none">`;
+  function render() {
+    if (!P) {
+      app.innerHTML = `<div class="top"><h1>Pemotong STA</h1></div><div class="drop"><b>${L("Buka garis jalan, saluran, atau pipa", "Open a road, channel, or pipeline")}</b><p>${L("KML, KMZ, GPX, GeoJSON, atau CSV koordinat. Garisnya dipotong per STA, lalu diekspor ke Google Earth, AutoCAD, atau Excel.", "KML, KMZ, GPX, GeoJSON, or a CSV of coordinates. The line is cut into stations, then exported to Google Earth, AutoCAD, or Excel.")}</p><button class="pill pri" data-a="file">${L("Pilih berkas", "Choose file")}</button> <button class="pill" data-a="paste">${L("Tempel koordinat", "Paste coordinates")}</button> <button class="pill" data-a="demo">${L("Contoh", "Example")}</button></div>${filePick}`;
+      return bindFile();
+    }
+    C = calc();
+    const u = utm(C.st[0].c[0], C.st[0].c[1]);
+    const f = (k, l, unit, w) => `<div class="f${w ? " wide" : ""}"><label for="i-${k}">${l}</label><div class="inp"><input id="i-${k}" data-k="${k}" value="${esc(P[k] ?? "")}" autocomplete="off">${unit ? `<span>${unit}</span>` : ""}</div></div>`;
+    app.innerHTML = `<div class="top"><h1 data-raw>${esc(P.name)}</h1><button class="pill" data-a="new">${L("Buka lain", "Open another")}</button></div><div class="wrap"><div class="lf">
+      <div class="map"><canvas id="cv"></canvas><div class="mt"><button id="z1" title="${L("Perbesar", "Zoom in")}">+</button><button id="z0" title="${L("Perkecil", "Zoom out")}">−</button><button id="zf" title="${L("Paskan", "Fit")}"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="zb" class="${base ? "on" : ""}" title="${L("Peta dasar", "Base map")}"><svg viewBox="0 0 24 24"><path d="M9 4L3 6.500v13L9 17l6 2.500 6-2.500V4l-6 2.500zM9 4v13M15 6.500v13"/></svg></button></div><div class="tip" style="display:none"></div><div class="attr" style="${base ? "" : "display:none"}">© OpenStreetMap contributors</div></div>
+      ${profile()}</div><div>
+      <div class="stat"><div><b>${m1(C.total)}</b><small>${L("Panjang garis", "Line length")}</small></div><div><b>${C.seg.length}</b><small>${L("Potongan", "Segments")}</small></div><div><b>${u.z}${u.s ? "S" : "N"}</b><small>${L("Zona UTM", "UTM zone")}</small></div></div>
+      <div class="grp">${L("Potong", "Cut")}</div><div class="card pad"><div class="seg" style="margin-bottom:10px"><button data-m="step" class="${P.mode === "step" ? "on" : ""}">${L("Tiap jarak", "Every distance")}</button><button data-m="n" class="${P.mode === "n" ? "on" : ""}">${L("Bagi rata", "Equal parts")}</button></div>
+      <div class="fg">${P.mode === "n" ? f("n", L("Jumlah bagian", "Parts"), "") : f("step", L("Jarak", "Distance"), "m")}${f("start", L("STA awal", "Start station"), "")}${f("prefix", L("Awalan", "Prefix"), "")}${f("from", L("Dari STA", "From station"), "")}${f("to", L("Sampai STA", "To station"), "")}</div>
+      <label class="chk"><input type="checkbox" data-k="rev" ${P.rev ? "checked" : ""}>${L("Balik arah", "Reverse direction")}</label></div>
+      <div class="grp">${L("Ekspor", "Export")}</div><div class="ex">${[["kmz", "KMZ", "Google Earth"], ["kml", "KML", "My Maps"], ["dxf", "DXF", "AutoCAD · UTM"], ["csv", "CSV", "Excel"], ["gpx", "GPX", "GPS"], ["pdf", "PDF", L("Daftar STA", "Station list")]].map(([k, n, d]) => `<button class="pill" data-x2="${k}">${n}<small>${d}</small></button>`).join("")}</div>
+      <div class="acts"><button class="pill pri" data-a="maps">${L("Bagikan ke Google Maps", "Share to Google Maps")}</button><button class="pill" data-a="elev" ${elevBusy ? "disabled" : ""}>${elevBusy ? L("Mengambil…", "Fetching…") : L("Ambil elevasi", "Get elevation")}</button></div>
+      <div class="card tb"><table><thead><tr><th>STA</th><th>Lat, Lon</th>${hasAlt() ? "<th>Z</th>" : ""}</tr></thead><tbody data-raw>${C.st.slice(0, 600).map((s, i) => `<tr data-s="${i}"><td>${esc(staTxt(s.sta))}</td><td>${s.c[1].toFixed(6)}, ${s.c[0].toFixed(6)}</td>${s.c[2] !== null && hasAlt() ? `<td>${fmt(s.c[2], 1)}</td>` : ""}</tr>`).join("")}</tbody></table></div>
+      </div></div>${filePick}`;
+    bindFile(); bindMap(); tip(); draw();
+  }
+  function bindFile() {
+    const i = $("#fi");
+    i.addEventListener("change", () => i.files[0] && open(i.files[0]));
+  }
+  function paste() {
+    const s = sheet(L("Tempel koordinat", "Paste coordinates"), `<p class="desc">${L("Satu titik per baris: lintang, bujur. Bisa disalin dari Google Maps atau Excel.", "One point per line: latitude, longitude. Copy from Google Maps or Excel.")}</p><textarea class="txt" id="pt" style="min-height:140px" placeholder="-7.98230, 112.63040"></textarea>`, L("Pakai", "Use"), () => take(fromText($("#pt", s).value), L("Koordinat", "Coordinates")));
+    setTimeout(() => $("#pt", s).focus(), 50);
+  }
+  app.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-a],[data-m],[data-x2],[data-s]");
+    if (!b) return;
+    if (b.dataset.m) { P.mode = b.dataset.m; sel = -1; save(); render(); }
+    if (b.dataset.x2) out(b.dataset.x2);
+    if (b.dataset.s) { const p = C.st[+b.dataset.s]; sel = Math.min(+b.dataset.s, C.seg.length - 1); view.x = mx(p.c[0]); view.y = my(p.c[1]); view.s = Math.max(view.s, 256 * 2 ** 16); tip(); draw(); }
+    const a = b.dataset.a;
+    if (a === "file") $("#fi").click();
+    if (a === "new") { sheet(L("Buka garis lain?", "Open another line?"), `<p class="desc">${L("Garis yang sekarang diganti. Ekspor dulu bila masih dibutuhkan.", "The current line is replaced. Export it first if you still need it.")}</p>`, L("Lanjut", "Continue"), () => { P = null; render(); }); }
+    if (a === "paste") paste();
+    if (a === "maps") maps();
+    if (a === "elev") elev();
+    if (a === "demo") use(Array.from({ length: 80 }, (_, i) => [112.6304 + i * 0.00021 + Math.sin(i / 9) * 0.0007, -7.9823 + i * 0.00016 + Math.cos(i / 7) * 0.0006, null]), L("Contoh ruas jalan", "Example road"));
+  });
+  app.addEventListener("change", (e) => {
+    const k = e.target.dataset && e.target.dataset.k;
+    if (!k) return;
+    if (k === "rev") P.rev = e.target.checked;
+    else if (k === "step" || k === "n") { const v = +String(e.target.value).replace(",", "."); P[k] = v > 0 ? v : DEF[k]; }
+    else if (k === "start") P.start = staNum(e.target.value) ?? 0;
+    else P[k] = String(e.target.value).slice(0, 20);
+    sel = -1; save(); render();
+  });
+  app.addEventListener("keydown", (e) => e.key === "Enter" && e.target.dataset.k && e.target.blur());
+  addEventListener("dragover", (e) => { e.preventDefault(); const d = $(".drop"); d && d.classList.add("over"); });
+  addEventListener("dragleave", () => { const d = $(".drop"); d && d.classList.remove("over"); });
+  addEventListener("drop", (e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) open(f); });
+  api.onTheme && api.onTheme((m) => { document.documentElement.dataset.mode = (m && m.mode) || "light"; draw(); });
+  window.__t = { dist, utm, fromXml, fromText, fromJson, unzip, zip, get C() { return C; }, get P() { return P; }, use, kml, dxf, csv, gpx, staNum, chain, take, open };
+  (async () => { try { EN = (await api.info()).lang === "en"; } catch (_) {} document.documentElement.lang = EN ? "en" : "id"; P = await api.get("p"); if (P && !(Array.isArray(P.line) && P.line.length > 1)) P = null; const b = await api.get("base"); base = b !== false; render(); })();
+})();
+</script>
+</body>
+</html>

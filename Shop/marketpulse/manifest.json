@@ -1,0 +1,23 @@
+{
+  "id": "marketpulse",
+  "name": "MarketPulse",
+  "short": "MarketPulse",
+  "subtitle": "Kurs, emas, dan kripto sekilas",
+  "kategori": "Keuangan",
+  "desc": "Pantau kurs mata uang, emas, dan kripto pilihan Anda lengkap dengan grafik 7 hari, plus konversi cepat antar mata uang. Data dari CoinGecko dan ExchangeRate-API, tanpa akun. Hanya informasi, bukan saran investasi. Tersedia dalam bahasa Indonesia dan Inggris.",
+  "version": "1.0.0",
+  "min_app": "0.23.0",
+  "author": "XYZ Institut",
+  "g": [
+    "#34d399",
+    "#047857"
+  ],
+  "platform": [
+    "pc"
+  ],
+  "wide": false,
+  "net": [
+    "api.coingecko.com",
+    "open.er-api.com"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "pemotong-sta",
+  "name": "Pemotong STA",
+  "short": "Potong STA",
+  "subtitle": "Potong KML/KMZ per STA",
+  "kategori": "Bangunan",
+  "desc": "Buka garis jalan, saluran, atau pipa dari KML, KMZ, GPX, GeoJSON, atau CSV, lalu potong per STA. Ekspor ke Google Earth, AutoCAD (DXF UTM), Excel, GPS, PDF, atau bagikan ke Google Maps. Lengkap dengan peta, profil memanjang, dan mode gelap.",
+  "version": "1.0.0",
+  "min_app": "0.24.0",
+  "author": "XYZ Institut",
+  "g": [
+    "#34d399",
+    "#0f766e"
+  ],
+  "platform": [
+    "pc",
+    "hp"
+  ],
+  "wide": true,
+  "net": [
+    "tile.openstreetmap.org",
+    "api.open-meteo.com"
+  ]
+}

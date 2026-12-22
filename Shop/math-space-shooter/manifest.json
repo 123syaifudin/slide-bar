@@ -5,7 +5,7 @@
   "subtitle": "Tembak jawaban matematika",
   "kategori": "Pendidikan",
   "desc": "Game arcade edukasi: tembak asteroid yang berisi jawaban benar. Tiga tingkat kesulitan, enam zona galaksi, combo, dan power-up. Soal yang meleset diulas di akhir misi.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "min_app": "0.16.1",
   "author": "XYZ Institut",
   "g": ["#38bdf8", "#6366f1"],

@@ -1,6 +1,47 @@
 <!doctype html>
 <html lang="id">
 <head>
+<script id="sb-bahasa">(function(D){
+var X=new Map(),P=[],memo=new Map(),on=false;
+for(var k in D){if(k.indexOf("{}")<0)X.set(k,D[k]);else P.push([k,D[k],null,k.split("{}")[0],k.slice(k.lastIndexOf("{}")+2)]);}
+P.sort(function(a,b){return b[0].length-a[0].length});
+// teks utuh atau teks tanpa ikon/tanda baca di tepinya; pola pendek ("{} ke {}") tidak boleh mendahuluinya
+var TEPI=/^([^A-Za-z0-9"“(@+]*)([\s\S]*?)([\s:…·.✓›!?↗]*)$/;
+function look(t){
+if(X.has(t))return X.get(t);
+var q=t.match(TEPI);if(q&&(q[1]||q[3])&&X.has(q[2]))return q[1]+X.get(q[2])+q[3];
+if(memo.has(t))return memo.get(t);
+var o=null;
+if(t.length<500)for(var i=0;i<P.length;i++){var p=P[i];if(!t.startsWith(p[3])||!t.endsWith(p[4])||(p[0].length<13&&t.length>26))continue;p[2]=p[2]||new RegExp("^"+p[0].split("{}").map(function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join("([\\s\\S]*?)")+"$");var m=t.match(p[2]);if(!m)continue;var n=1;o=p[1].replace(/\{\}/g,function(){var x=m[n++]||"";return look(x.trim())||x});break;}
+if(memo.size>500)memo.clear();
+memo.set(t,o);return o;
+}
+function tr(s){
+if(!on||typeof s!=="string")return s;
+var t=s.replace(/\s+/g," ").trim();if(!/[A-Za-z]{2}/.test(t))return s;
+var r=look(t);
+if(r==null){var m=t.match(TEPI);if(m&&(m[1]||m[3])){var c=look(m[2]);if(c!=null)r=m[1]+c+m[3];}}
+return r==null?s:s.match(/^\s*/)[0]+r+s.match(/\s*$/)[0];
+}
+var SKIP="[data-raw],script,style,textarea,[contenteditable=true],[contenteditable=plaintext-only]",AT=["title","placeholder","aria-label"];
+function text(n){if(n.parentElement&&n.parentElement.closest(SKIP))return;var r=tr(n.nodeValue);if(r!==n.nodeValue)n.nodeValue=r;}
+function attr(e){AT.forEach(function(a){var v=e.getAttribute(a);if(v){var r=v.indexOf("<")<0?tr(v):v.replace(/[^<>]+(?=<|$)/g,tr);if(r!==v)e.setAttribute(a,r);}});}
+function walk(r){
+if(r.nodeType===3)return text(r);
+if(r.nodeType!==1||r.closest("[data-raw],script,style"))return;
+attr(r);r.querySelectorAll("[title],[placeholder],[aria-label]").forEach(attr);
+var w=document.createTreeWalker(r,4),l=[];while(w.nextNode())l.push(w.currentNode);l.forEach(text);
+}
+function start(){
+on=true;document.documentElement.lang="en";
+var F=CanvasRenderingContext2D.prototype;["fillText","strokeText","measureText"].forEach(function(k){var f=F[k];F[k]=function(){var a=[].slice.call(arguments);a[0]=tr(String(a[0]));return f.apply(this,a);};});
+if(window.SBX&&SBX.toast){var T=SBX.toast;SBX.toast=function(t){return T(tr(String(t)));};}
+walk(document.body);
+new MutationObserver(function(l){l.forEach(function(m){if(m.type==="attributes")attr(m.target);else if(m.type==="characterData")text(m.target);else m.addedNodes.forEach(walk);});}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT});
+}
+function go(){if(window.SBX&&SBX.info)SBX.info().then(function(i){if(i&&i.lang==="en")start();}).catch(function(){});}
+document.body?go():addEventListener("DOMContentLoaded",go);
+})({"Tampilan daftar":"List view","{} aset":"{} assets","Lepas label":"Remove label","Butir":"Item","Hapus butir":"Delete item","Tambah butir":"Add item","Tulis catatan":"Write a note","Judul":"Title","Hapus permanen":"Delete forever","Ingatkan saya":"Remind me","Label":"Labels","Salin isi":"Copy contents","Pindahkan ke sampah":"Move to bin","mis. Proyek, Ide, Belanja":"e.g. Projects, Ideas, Shopping","Ubah label":"Edit label","Cari catatan":"Search notes","Salin semua (JSON)":"Copy all (JSON)","Catatan baru":"New note","Polos":"Plain","Merah":"Red","Oranye":"Orange","Kuning":"Yellow","Hijau":"Green","Tosca":"Teal","Biru muda":"Light blue","Biru":"Blue","Ungu":"Purple","Cokelat":"Brown","Gagal menyimpan":"Could not save","Pengingat gagal":"Reminder failed","{} selesai":"{} done","Belum ada label":"No labels yet","Tanpa label":"No label","Label baru":"New label","Nanti 1 jam":"In 1 hour","Hari ini 17.00":"Today 17:00","Senin depan 09.00":"Next Monday 09:00","Ubah jadi teks":"Change to text","Ubah jadi daftar centang":"Change to checklist","Keluarkan dari arsip":"Unarchive","Arsipkan":"Archive","Nama label":"Label name","Buat":"Create","Dipindahkan ke arsip":"Moved to archive","Dikeluarkan dari arsip":"Unarchived","Dipindahkan ke sampah (dihapus otomatis setelah 30 hari)":"Moved to bin (deleted after 30 days)","Dipindahkan ke sampah":"Moved to bin","Catatan dipulihkan":"Note restored","“{}” tidak bisa dikembalikan":"“{}” cannot be restored","HARI INI":"TODAY","Arsip":"Archive","Sampah":"Bin","{} catatan":"{} notes","+ {} butir lagi":"+ {} more items","Catatan yang Anda tambahkan muncul di sini":"Notes you add appear here","Sematkan catatan penting agar selalu di atas":"Pin important notes to keep them on top","Belum ada catatan dengan pengingat":"No notes with reminders yet","Catatan yang diarsipkan muncul di sini":"Archived notes appear here","Sampah kosong. Catatan di sini dihapus otomatis setelah 30 hari":"The bin is empty. Notes here are deleted after 30 days","Belum ada catatan dengan label ini":"No notes with this label yet","Tidak ada catatan yang cocok":"No notes match","{} terlambat":"{} overdue","Catatan aktif":"Active notes","{} disematkan":"{} pinned","Butir daftar centang":"Checklist items","dari {} selesai":"of {} done","Properti":"Properties","Jumlah catatan":"Notes","Terakhir diubah":"Last edited","Arsip / sampah":"Archive / bin","Tampilan kartu":"Card view","Kosongkan sampah":"Empty bin","Catatan {} · {} catatan · tersinkron PC ↔ HP":"Notes {} · {} notes · synced PC ↔ phone","Hapus label":"Delete label","Layar penuh tidak tersedia":"Full screen is not available","{} catatan dihapus permanen":"{} notes deleted forever","Semua catatan disalin sebagai JSON":"All notes copied as JSON","{} orang":"{} people","Tanpa":"None","Laporan {} · {}":"Report {} · {}","Lainnya ({})":"Other ({})","Belum ada catatan {}":"No {} records yet","Ikon":"Icon","{} ke {}":"{} to {}","Warna {}":"Colour {}","Hapus “{}”":"Delete “{}”","Belum":"Not yet","{} / {} hari":"{} / {} days","{} lagi":"{} to go","Pilih":"Select","dari":"from","Hapus {} item":"Delete {} items","{} dihapus":"{} deleted","{} Januari {}":"{} January {}","Januari {}":"January {}","{} Januari":"{} January","{} Februari {}":"{} February {}","Februari {}":"February {}","{} Februari":"{} February","{} Maret {}":"{} March {}","Maret {}":"March {}","{} Maret":"{} March","{} Mei {}":"{} May {}","Mei {}":"May {}","{} Mei":"{} May","{} Juni {}":"{} June {}","Juni {}":"June {}","{} Juni":"{} June","{} Juli {}":"{} July {}","Juli {}":"July {}","{} Juli":"{} July","{} Agustus {}":"{} August {}","Agustus {}":"August {}","{} Agustus":"{} August","{} Oktober {}":"{} October {}","Oktober {}":"October {}","{} Oktober":"{} October","{} Desember {}":"{} December {}","Desember {}":"December {}","{} Desember":"{} December","selesai":"done","{} hari":"{} days","Terakhir diubah {}":"Last edited {}","Kosong":"Empty","Pengingat":"Reminder","Catatan":"Notes","Mei":"May","Agu":"Aug","Okt":"Oct","Des":"Dec","Sen":"Mon","Sel":"Tue","Kam":"Thu","Jum":"Fri","Min":"Sun","Batal":"Cancel","Besok {}":"Tomorrow {}","Pilih waktu yang akan datang":"Choose a time in the future","Layar penuh":"Full screen","Simpan":"Save","Selesai":"Done","Disalin":"Copied","Sematkan":"Pin","Hapus":"Delete","+ Tambah":"+ Add","Kosongkan":"Clear","Selesai ✓":"Done ✓","Tanpa judul":"Untitled","Lepas sematan":"Unpin","Disematkan":"Pinned","Januari":"January","Februari":"February","Maret":"March","Juni":"June","Juli":"July","Agustus":"August","Oktober":"October","Desember":"December","Rab":"Wed","Sab":"Sat","Hari ini":"Today","Warna":"Colour","Besok":"Tomorrow","Pulihkan":"Restore","Tampilan":"Appearance","📌 Disematkan":"📌 Pinned","Disalin ✓":"Copied ✓","Selesai ({})":"Done ({})","Pengingat: {}":"Reminder: {}","Besok 09.00":"Tomorrow 09:00","Hapus pengingat":"Remove reminder","Jam":"Time","Lainnya":"Other","Gagal menyimpan: {}":"Could not save: {}"});</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Catatan</title>

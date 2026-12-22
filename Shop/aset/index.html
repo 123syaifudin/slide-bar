@@ -1,6 +1,47 @@
 <!doctype html>
 <html lang="id">
 <head>
+<script id="sb-bahasa">(function(D){
+var X=new Map(),P=[],memo=new Map(),on=false;
+for(var k in D){if(k.indexOf("{}")<0)X.set(k,D[k]);else P.push([k,D[k],null,k.split("{}")[0],k.slice(k.lastIndexOf("{}")+2)]);}
+P.sort(function(a,b){return b[0].length-a[0].length});
+// teks utuh atau teks tanpa ikon/tanda baca di tepinya; pola pendek ("{} ke {}") tidak boleh mendahuluinya
+var TEPI=/^([^A-Za-z0-9"“(@+]*)([\s\S]*?)([\s:…·.✓›!?↗]*)$/;
+function look(t){
+if(X.has(t))return X.get(t);
+var q=t.match(TEPI);if(q&&(q[1]||q[3])&&X.has(q[2]))return q[1]+X.get(q[2])+q[3];
+if(memo.has(t))return memo.get(t);
+var o=null;
+if(t.length<500)for(var i=0;i<P.length;i++){var p=P[i];if(!t.startsWith(p[3])||!t.endsWith(p[4])||(p[0].length<13&&t.length>26))continue;p[2]=p[2]||new RegExp("^"+p[0].split("{}").map(function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join("([\\s\\S]*?)")+"$");var m=t.match(p[2]);if(!m)continue;var n=1;o=p[1].replace(/\{\}/g,function(){var x=m[n++]||"";return look(x.trim())||x});break;}
+if(memo.size>500)memo.clear();
+memo.set(t,o);return o;
+}
+function tr(s){
+if(!on||typeof s!=="string")return s;
+var t=s.replace(/\s+/g," ").trim();if(!/[A-Za-z]{2}/.test(t))return s;
+var r=look(t);
+if(r==null){var m=t.match(TEPI);if(m&&(m[1]||m[3])){var c=look(m[2]);if(c!=null)r=m[1]+c+m[3];}}
+return r==null?s:s.match(/^\s*/)[0]+r+s.match(/\s*$/)[0];
+}
+var SKIP="[data-raw],script,style,textarea,[contenteditable=true],[contenteditable=plaintext-only]",AT=["title","placeholder","aria-label"];
+function text(n){if(n.parentElement&&n.parentElement.closest(SKIP))return;var r=tr(n.nodeValue);if(r!==n.nodeValue)n.nodeValue=r;}
+function attr(e){AT.forEach(function(a){var v=e.getAttribute(a);if(v){var r=v.indexOf("<")<0?tr(v):v.replace(/[^<>]+(?=<|$)/g,tr);if(r!==v)e.setAttribute(a,r);}});}
+function walk(r){
+if(r.nodeType===3)return text(r);
+if(r.nodeType!==1||r.closest("[data-raw],script,style"))return;
+attr(r);r.querySelectorAll("[title],[placeholder],[aria-label]").forEach(attr);
+var w=document.createTreeWalker(r,4),l=[];while(w.nextNode())l.push(w.currentNode);l.forEach(text);
+}
+function start(){
+on=true;document.documentElement.lang="en";
+var F=CanvasRenderingContext2D.prototype;["fillText","strokeText","measureText"].forEach(function(k){var f=F[k];F[k]=function(){var a=[].slice.call(arguments);a[0]=tr(String(a[0]));return f.apply(this,a);};});
+if(window.SBX&&SBX.toast){var T=SBX.toast;SBX.toast=function(t){return T(tr(String(t)));};}
+walk(document.body);
+new MutationObserver(function(l){l.forEach(function(m){if(m.type==="attributes")attr(m.target);else if(m.type==="characterData")text(m.target);else m.addedNodes.forEach(walk);});}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT});
+}
+function go(){if(window.SBX&&SBX.info)SBX.info().then(function(i){if(i&&i.lang==="en")start();}).catch(function(){});}
+document.body?go():addEventListener("DOMContentLoaded",go);
+})({"Sudah diunduh":"Downloaded","Cari di Aset":"Search assets","Buka folder Aset di komputer":"Open the Assets folder on this PC","Muat ulang daftar":"Reload list","Tampilan kisi":"Grid view","Tampilan daftar":"List view","Diunduh":"Downloaded","Versi baru":"New version","Di cloud":"In the cloud","Skrip ini bisa mengubah pengaturan Windows. Baca isinya dulu. Slide Bar tidak pernah menjalankannya otomatis":"This script can change Windows settings. Read it first. DeckCraft never runs it automatically","Jenis":"Type","{} dari {} aset sudah diunduh":"{} of {} assets downloaded","Aset":"Assets","Daftar aset belum bisa dimuat":"The asset list could not be loaded","{} aset":"{} assets","Semua berkas":"All files","Belum ada aset":"No assets yet","Coba kata lain":"Try another word","Daftar ini diambil dari folder":"This list comes from the folder","di GitHub Slide Bar":"on DeckCraft's GitHub","Folder ini masih kosong":"This folder is empty","{} diunduh — periksa isinya sebelum dijalankan":"{} downloaded — check it before running","{} diunduh":"{} downloaded","Ini skrip yang bisa mengubah pengaturan Windows. Baca isinya dulu. Slide Bar tidak pernah menjalankan skrip secara otomatis — setelah diunduh, jalankan sendiri dari folder bila sudah yakin.":"This script can change Windows settings. Read it first. DeckCraft never runs scripts automatically — once downloaded, run it yourself from the folder when you are sure.","Folder Aset dibuat setelah unduhan pertama":"The Assets folder is created after the first download","Aset {} · tersimpan di {} · klik dua kali untuk membuka":"Assets {} · saved in {} · double-click to open","Arsip ZIP":"ZIP archive","Arsip RAR":"RAR archive","Arsip 7z":"7z archive","Vektor":"Vector","Label":"Labels","Arsip":"Archive","{} · {} foto":"{} · {} photos","{} laporan":"{} reports","{} foto":"{} photos","terakhir":"last","{} kategori":"{} categories","Ikon":"Icon","{} ke {}":"{} to {}","Muat":"Load","Contoh":"Example","Belum":"Not yet","{} lagi":"{} to go","{} kata":"{} words","Hasil":"Result","Tampilkan {} lagi":"Show {} more","dari":"from","Teks":"Text","Ada versi baru":"A new version is available","Perbarui ›":"Update ›","Beranda":"Home","Buka":"Open","Tutup":"Close","Perbarui":"Update","Catatan":"Notes","{} file":"{} files","+ Tambah":"+ Add","Nama":"Name","Folder":"Folders","File":"Files","Buka {}":"Open {}","Tidak ditemukan: {}":"Not found: {}","Lihat isi":"See contents","Gambar":"Images","Tampilkan di folder":"Show in folder","Unduh":"Download","Gagal mengunduh":"Download failed","Tidak ditemukan":"Not found","Coba lagi":"Try again","Mengunduh…":"Downloading…","Hasil untuk “{}”":"Results for “{}”","Kategori":"Category","Ukuran":"Size","Mengunduh… {}%":"Downloading… {}%"});</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aset</title>

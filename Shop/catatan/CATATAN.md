@@ -1,3 +1,6 @@
+## 1.2.1
+- Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.
+
 ## 1.2.0
 - Tampilan dirancang ulang: panel samping, kartu catatan lembut dengan tanggal, dan panel Info di layar lebar
 - Label kini tampil sebagai kartu folder di halaman utama (folder terpilih berwarna biru, isi catatan terbaru mengintip)

@@ -1,3 +1,6 @@
+## 1.0.1
+- Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.
+
 ## 1.0.0
 - Rilis pertama: game duel tarik tambang untuk anak SD dengan tampilan arkade retro.
 - Mode 1 pemain melawan robot (santai, biasa, jago) dan mode 2 pemain satu layar.

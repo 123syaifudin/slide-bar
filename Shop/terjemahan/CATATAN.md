@@ -1,3 +1,6 @@
+## 1.1.1
+- Tersedia dalam bahasa Inggris, mengikuti bahasa DeckCraft.
+
 ## 1.1.0
 - Tampilan baru ala Google Terjemahan dan DeepL: dua kolom besar, teks asal di kiri dan hasil di kanan
 - Tab bahasa di atas tiap kolom, bahasa yang terakhir dipakai muncul otomatis di tab
