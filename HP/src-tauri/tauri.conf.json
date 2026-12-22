@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Slide Bar Lite",
-  "version": "0.8.0",
+  "version": "0.10.0",
   "identifier": "id.web.misterx.slidebarlite",
   "build": {
     "frontendDist": "../src"

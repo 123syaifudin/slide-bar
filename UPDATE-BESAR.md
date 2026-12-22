@@ -78,3 +78,28 @@ Belum teruji di perangkat nyata: seluruh jaringan (Telegram, LAN), `win.rs`, `do
 ### Rilis PC
 - `PC/skrip/make_release.py` (dibuat ulang): membuat `latest.json` bertanda tangan Ed25519 dengan pesan yang sama persis seperti `update.rs`. Diuji dengan kunci sementara.
 - `PC/packaging/rilis-pc.workflow.yml`: templat workflow pembangun installer Windows tanpa secret. Tidak aktif sampai disalin ke `.github/workflows/`. Belum pernah dijalankan.
+
+## 0.25.0 — tahap 0.19 sampai 0.25 dalam satu rilis
+Rincian untuk pengguna ada di `CATATAN-RILIS-0.25.0.md`, status tiap rencana di `RENCANA-PENGEMBANGAN.md`.
+
+Urutan unggah:
+1. Unggah isi `DeckCraft-0.25.0.zip` ke repo (termasuk folder `Model/`).
+2. Actions → "Bangun installer PC" → Run workflow, lalu pasang dan coba di laptop Anda.
+3. Tanda tangani: `python PC/skrip/make_release.py Slide-Bar-Setup-0.25.0.exe 0.25.0 slidebar-update-private.key CATATAN-RILIS-0.25.0.md`
+4. Terbitkan rilis `v0.25.0` berisi installer dan `latest.json`.
+5. Unggah isi `HP-0.10.0.zip` (termasuk `.github/workflows/lite-android.yml`). APK langsung dibangun dan dirilis otomatis.
+6. Terakhir unggah isi `Shop-0.25.0.zip`.
+
+HP versi 0.8.0 ke bawah hanya mencari rilis bertag `lite-v`, sedangkan workflow memberi tag `hp-v`. Agar HP lama mendapat pemberitahuan, ubah tag rilisnya menjadi `lite-v0.10.0` di GitHub. Mulai 0.9.0 kedua tag dikenali.
+
+### Indeks Telegram versi 2
+- Berkas `indeks.rs` sama persis di PC dan HP; ubah keduanya bersamaan.
+- Indeks di bawah 200 KB tetap versi 1, jadi DeckCraft lama masih bisa membacanya. Di atas itu, indeks dipecah saat perubahan berikutnya, dan indeks lama ditinggal di grup sebagai `tecloud-index-lama.json`.
+- DeckCraft lama (PC 0.24 / HP 0.9 ke bawah) tidak melihat isi indeks yang sudah dipecah. Data yang ditulisnya tidak hilang: digabungkan lagi oleh versi baru.
+- Kembali ke PC 0.24 ke bawah: masuk ulang ke Google dan Telegram, karena versi lama tidak mengenal `secrets.dat`.
+
+### Yang sudah dijalankan
+- Aplikasi PC asli di Linux (WebKit): pemindahan token, CSP di semua jendela, alat yang tetap berjalan saat panel ditutup, unggah terenkripsi dari halaman HP.
+- Dua inti (PC dan HP) menulis bersamaan ke server Telegram tiruan.
+- `MainActivity.kt` dikompilasi terhadap pustaka Android 34, dan `pasang.py` dijalankan pada proyek hasil `cargo tauri android init`.
+- Belum: Windows asli (WebView2, notifikasi, OCR, rekam layar, Dock), APK dan HP Android asli, dan layanan internet sungguhan.

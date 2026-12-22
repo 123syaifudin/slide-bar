@@ -1,0 +1,8 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "identifier": "mobile",
+  "description": "Sidik jari untuk kunci aplikasi",
+  "windows": ["*"],
+  "platforms": ["android", "iOS"],
+  "permissions": ["biometric:default"]
+}

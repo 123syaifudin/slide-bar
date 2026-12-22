@@ -13,7 +13,9 @@ galeri foto di Telegram, sampai toko alat yang terus bertambah, semuanya sekali 
 [![Total unduhan](https://img.shields.io/github/downloads/123syaifudin/slide-bar/total?label=unduhan&color=34c759&style=flat-square)](https://github.com/123syaifudin/slide-bar/releases)
 ![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4?style=flat-square)
 ![Gratis](https://img.shields.io/badge/harga-gratis-ff9500?style=flat-square)
-![Bahasa Indonesia](https://img.shields.io/badge/bahasa-Indonesia-ff3b30?style=flat-square)
+![Bahasa](https://img.shields.io/badge/bahasa-Indonesia%20%7C%20English-ff3b30?style=flat-square)
+
+**Bahasa Indonesia** · [English](README.en.md)
 
 ### [⬇️ Unduh Slide Bar untuk Windows](https://github.com/123syaifudin/slide-bar/releases/latest)
 
@@ -232,7 +234,7 @@ Kebalikannya juga bisa. Seret foto dari laptop ke TeCloud, maka foto itu langsun
 - Biarkan DeckCraft menyala. Telegram hanya menyimpan pesan yang belum diambil bot selama sekitar 24 jam.
 - Batas dari Telegram: file **maks 20 MB** untuk dibuka di laptop dan **maks 50 MB** untuk diunggah. File yang lebih besar tetap bisa dibuka langsung di Telegram.
 - Saat menghapus, pesan baru (kurang dari ±48 jam) ikut dihapus dari grup. Yang lebih lama hanya disembunyikan dari TeCloud.
-- Token disimpan di **Windows Credential Manager** (brankas bawaan Windows), dan TeCloud hanya menghubungi server resmi Telegram.
+- Token hanya disimpan di laptop Anda (folder data DeckCraft), tidak ikut disinkronkan, dan TeCloud hanya menghubungi server resmi Telegram.
 
 ---
 
@@ -342,12 +344,32 @@ Saya ingin Anda tenang memakai DeckCraft, jadi berikut janjinya:
 
 - **Semua diproses di laptop Anda.** PDF, gambar, kuitansi, dan kiriman dari HP tidak pernah diunggah ke internet.
 - **Tidak ada iklan, tidak ada pelacakan.**
-- **Login Google** memakai jendela resmi Google. Kuncinya disimpan di Windows Credential Manager, bukan di file biasa.
-- **Clipboard** tidak merekam teks dari aplikasi pengelola kata sandi.
+- **Login Google** memakai jendela resmi Google. Kuncinya hanya disimpan di laptop Anda, terenkripsi dengan akun Windows Anda.
+- **Clipboard** tidak merekam teks yang ditandai rahasia oleh pengelola kata sandi atau peramban.
+- **Berbagi di jaringan** terenkripsi antar DeckCraft 0.23 (Noise XX), dengan kode keamanan 12 angka yang bisa dicocokkan.
+- **Alat Shop** hanya bisa memakai internet ke alamat yang didaftarkan, setelah Anda izinkan.
 - **Pembersih disk** hanya menghapus file sampah. File pribadi dipindah ke Recycle Bin, selalu dengan konfirmasi.
-- **Sambung HP**: hanya HP yang memindai kode QR (berisi kode rahasia acak) yang bisa tersambung.
+- **Sambung HP**: hanya HP yang memindai kode QR (berisi kode rahasia acak) yang bisa tersambung, dan semua kiriman terenkripsi.
 - **TeCloud** memakai bot dan grup milik Anda sendiri. Tidak ada server perantara selain Telegram.
 - **Pembaruan** dicek dengan tanda tangan digital sebelum dipasang, sehingga tidak bisa dipalsukan orang lain.
+
+---
+
+## 🆕 Baru di 0.25
+
+- **Lebih aman**: token dienkripsi di laptop, dan kiriman HP lewat WiFi terenkripsi.
+- **Alat Shop bisa berjalan di latar** setelah Anda izinkan.
+- **HP membuka berkas dari WhatsApp**, dan sinkron besar lebih hemat data.
+- **Asisten AI** dengan model di laptop (Ollama, LM Studio) atau kunci API Anda sendiri.
+- **Otomasi**: rapikan Downloads, buka workspace pada jam tertentu, hemat baterai, dan lainnya.
+- **Remote dari HP** untuk musik, volume, dan slide presentasi.
+- **Alat baru**: ClearCut, Pemotong STA, Galeri Repo, Logo Hub, dan MarketPulse. Alat Shop bisa diberi ulasan.
+- **Dua bahasa**: Indonesia dan English, ganti di Pengaturan.
+- **Lebih ringan**: jendela yang ditutup dilepas dari memori, inti Rust menunggu kejadian (bukan memeriksa terus-menerus), dan ada Mode hemat.
+- **LiteCap**: gunting layar, salin teks dari layar (OCR), rekam layar. `Ctrl+Alt+G` dan `Ctrl+Alt+T`.
+- **Berbagi gaya Telegram**: obrolan, grup, foto profil, pratinjau file, sambungan terenkripsi.
+- **Notifikasi Windows asli**, pintasan keyboard yang bisa diubah, dan laporan diagnostik.
+- **TeCloud** lebih cepat dengan pilih-sapu, **Catatan Lapangan** dengan templat dan pratinjau yang sama persis dengan PDF.
 
 ---
 
@@ -375,6 +397,7 @@ DeckCraft terbuka untuk siapa saja yang ingin menyumbang alat. Cukup bisa HTML &
 | `katalog/` | ⚙️ Otomatis — katalog alat bertanda tangan hasil GitHub Actions. Jangan diubah manual |
 | `aset/` | Isi alat **Aset** (skrip, template, dll. yang bisa diunduh pengguna) |
 | `Donasi/` | Profil developer (`profil.json`, boleh diubah) & `donatur.json` (⚙️ otomatis dari Trakteer tiap 30 menit) |
+| `Model/` | Model AI penghapus latar (2,3 MB), diunduh aplikasi saat pertama dipakai |
 | `Panduan/` | Panduan membuat alat & gambar dokumentasi |
 | `alat/` | Katalog lama untuk DeckCraft ≤ 0.16.0 (dibekukan, akan dihapus) |
 </details>
@@ -389,9 +412,9 @@ DeckCraft terbuka untuk siapa saja yang ingin menyumbang alat. Cukup bisa HTML &
 | Tampilan | HTML, CSS, JavaScript (tanpa framework) di WebView2 |
 | Windows | AppBar API, DWM (pratinjau jendela), Shell, WinRT (media, PDF) |
 | PDF & gambar | `lopdf`, `image`, Windows.Data.Pdf |
-| Jaringan lokal | UDP discovery + TCP (Berbagi), server HTTP lokal (Sambung HP) |
+| Jaringan lokal | UDP discovery + TCP terenkripsi Noise XX (Berbagi), server HTTP lokal (Sambung HP) |
 | Shop | Katalog GitHub bertanda tangan, alat berjalan di iframe *sandbox* dengan CSP ketat |
-| TeCloud | Telegram Bot API, token di Windows Credential Manager |
+| TeCloud | Telegram Bot API, token hanya di laptop Anda |
 | Pembaruan | GitHub Releases + Ed25519 (`ed25519-dalek`) |
 </details>
 
@@ -401,7 +424,7 @@ DeckCraft terbuka untuk siapa saja yang ingin menyumbang alat. Cukup bisa HTML &
 ```bash
 # Kebutuhan: Rust (stable). Node tidak diperlukan.
 git clone https://github.com/123syaifudin/slide-bar.git
-cd slide-bar/src-tauri
+cd slide-bar/PC/src-tauri
 cargo run                 # mode pengembangan
 cargo build --release     # aplikasi siap pakai
 cargo test                # uji otomatis
@@ -411,16 +434,16 @@ Tampilan juga bisa dicoba di browser (mode demo dengan data contoh) dari folder 
 
 ```bash
 python -m http.server 8765
-# buka http://localhost:8765/src/index.html  (tambahkan ?taskbar untuk mode taskbar)
+# buka http://localhost:8765/PC/src/index.html  (tambahkan ?taskbar untuk mode taskbar)
 ```
 
-Installer dibuat dengan NSIS dari `packaging/setup.nsi`.
+Installer dibuat dengan NSIS dari `PC/packaging/setup.nsi`. Dari Linux, kode khusus Windows bisa diperiksa dengan `PC/skrip/cek-windows.sh`.
 </details>
 
 <details>
 <summary><b>Merilis versi baru (pengelola)</b></summary>
 
-1. Naikkan versi di `PC/src/common.js`, `PC/src-tauri/Cargo.toml`, `PC/src-tauri/tauri.conf.json`, dan `PC/packaging/setup.nsi`, lalu build installer (otomatis: salin `PC/packaging/rilis-pc.workflow.yml` ke `.github/workflows/rilis-pc.yml`, jalankan dari tab Actions, unduh artefak installer).
+1. Naikkan versi di `PC/src/common.js`, `PC/src-tauri/Cargo.toml`, `PC/src-tauri/tauri.conf.json`, dan `PC/packaging/setup.nsi` (baris `VER`), lalu build installer (otomatis: salin `PC/packaging/rilis-pc.workflow.yml` ke `.github/workflows/rilis-pc.yml`, jalankan dari tab Actions, unduh artefak installer).
 2. Buat `latest.json` bertanda tangan (di komputermu, kunci privat tidak pernah ke GitHub):
    ```bash
    pip install cryptography
@@ -438,7 +461,7 @@ Installer dibuat dengan NSIS dari `packaging/setup.nsi`.
 
 **Alat Shop:** satu alat = satu folder `Shop/<id>/`. Ubah alatnya, naikkan `version` di `manifest.json`, tulis catatan di `CATATAN.md`, lalu **unggah foldernya saja**. GitHub Actions **Terbitkan alat Shop** memeriksa, menandatangani katalog (kunci di Secret `SLIDEBAR_KATALOG_KEY`), dan memperbarui folder `katalog/` otomatis. Semua pengguna PC & HP mendapat alat baru atau pembaruannya tanpa memperbarui aplikasi.
 
-**Aplikasi HP:** unggah folder `HP/` — APK dibangun, ditandatangani, dan dirilis (`lite-vX.Y.Z`) otomatis.
+**Aplikasi HP:** unggah folder `HP/` — APK dibangun, ditandatangani, dan dirilis (`hp-vX.Y.Z`) otomatis.
 </details>
 
 ---

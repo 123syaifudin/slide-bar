@@ -56,3 +56,8 @@ Alat baru dari Shop otomatis memakai `Icon/<id-alat>.png`. Cukup tambahkan filen
 
 ## Nama lain yang ikut memakai folder ini
 `home.png`, `notes.png`, `scan.png`, `send.png`, `tools.png`, `gallery.png`, `shop.png` (menu di aplikasi HP).
+
+## Foto profil Berbagi (`Icon/profil/`)
+Taruh gambar persegi (PNG/JPG/WebP, saran 256×256, di bawah 200 KB) di `Icon/profil/`, lalu daftarkan namanya di `Icon/profil/daftar.json`, misalnya `["rubah.png", "panda.png"]`. Daftar ini tampil di Berbagi › Profil saya.
+
+Ikon LiteCap memakai nama `cap.png`.

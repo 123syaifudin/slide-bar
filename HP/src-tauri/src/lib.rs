@@ -9,11 +9,12 @@
 
 mod report;
 mod crypt;
+mod indeks;
 use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Manager, State};
 
@@ -263,61 +264,119 @@ fn need(app: &AppHandle, st: &Lite) -> Result<Pair, String> {
 
 /* ---------------- Indeks TeCloud ---------------- */
 
-/// Salinan indeks terakhir yang diunduh, dengan file_unique_id-nya.
-static INDEX_CACHE: Mutex<Option<(String, Value)>> = Mutex::new(None);
+/// Salinan indeks terakhir, dengan file_unique_id-nya.
+static INDEX_CACHE: Mutex<Option<(String, Arc<Value>)>> = Mutex::new(None);
+static PARTS: std::sync::LazyLock<indeks::Cache> = std::sync::LazyLock::new(indeks::Cache::default);
+/// Perangkat lain menulis indeks di saat yang sama: baca ulang lalu terapkan lagi.
+const CLASH: &str = "Perangkat lain sedang menyimpan. Coba lagi sebentar.";
 
-/// Ambil indeks yang di-pin bot: (id pesan, isi). Bila belum ada → (0, {}).
-fn read_index(p: &Pair) -> Result<(i64, Value), String> {
+/// (pesan yang di-pin, file_unique_id, file_id). Pesan 0 = belum ada indeks.
+fn pinned(p: &Pair) -> Result<(i64, String, String), String> {
     let c = call(&p.token, "getChat", json!({ "chat_id": p.chat }))?;
     let pin = &c["pinned_message"];
     let doc = &pin["document"];
     let mine = p.bot_id == 0 || pin["from"]["id"].as_i64() == Some(p.bot_id);
     if doc["file_name"].as_str() != Some(INDEX_NAME) || !mine {
-        return Ok((0, json!({ "tecloud": 1, "chat": p.chat, "items": [], "folders": [] })));
+        return Ok((0, String::new(), String::new()));
     }
-    let id = pin["message_id"].as_i64().unwrap_or(0);
+    Ok((pin["message_id"].as_i64().unwrap_or(0), doc["file_unique_id"].as_str().unwrap_or("").into(), doc["file_id"].as_str().unwrap_or("").into()))
+}
+
+fn read_full(p: &Pair) -> Result<(i64, String, Arc<Value>), String> {
+    let (id, uniq, file) = pinned(p)?;
+    if id == 0 {
+        return Ok((0, uniq, Arc::new(json!({ "tecloud": 1, "chat": p.chat, "items": [], "folders": [] }))));
+    }
     // Indeks yang sama (file_unique_id tidak berubah) tidak diunduh ulang → sinkron jauh lebih cepat dan hemat data.
-    let uniq = doc["file_unique_id"].as_str().unwrap_or("").to_string();
     if !uniq.is_empty() {
         if let Some((u, v)) = INDEX_CACHE.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
             if *u == uniq {
-                return Ok((id, v.clone()));
+                return Ok((id, uniq, v.clone()));
             }
         }
     }
-    let bytes = download(&p.token, doc["file_id"].as_str().unwrap_or(""))?;
-    let v: Value = serde_json::from_slice(&bytes).map_err(|_| "Indeks TeCloud rusak — buka Slide Bar di PC sekali untuk memperbaikinya".to_string())?;
+    let head: Value = serde_json::from_slice(&download(&p.token, &file)?).map_err(|_| "Indeks TeCloud rusak — buka Slide Bar di PC sekali untuk memperbaikinya".to_string())?;
+    let get = |_: &str, hash: &str, f: &str| match PARTS.get(hash) {
+        Some(b) => Ok(b),
+        None => download(&p.token, f).inspect(|b| PARTS.put(hash, b)),
+    };
+    let v = Arc::new(indeks::join(head, get, |d, s| sb_merge(d, s, now_ms()))?);
+    PARTS.prune(&v["parts"]);
     if !uniq.is_empty() {
-        *INDEX_CACHE.lock().unwrap_or_else(|e| e.into_inner()) = Some((uniq, v.clone()));
+        *INDEX_CACHE.lock().unwrap_or_else(|e| e.into_inner()) = Some((uniq.clone(), v.clone()));
     }
-    Ok((id, v))
+    Ok((id, uniq, v))
 }
 
-fn write_index(p: &Pair, msg: i64, v: &Value) -> Result<(), String> {
-    let body = serde_json::to_vec(v).map_err(|e| e.to_string())?;
-    let file = vec![("idx".to_string(), INDEX_NAME.to_string(), body.clone())];
+/// Ambil indeks yang di-pin bot: (id pesan, isi). Bila belum ada → (0, kosong).
+fn read_index(p: &Pair) -> Result<(i64, Arc<Value>), String> {
+    read_full(p).map(|(id, _, v)| (id, v))
+}
+
+/// Ganti isi berkas di pesan `msg`; bila tidak bisa (terhapus) atau belum ada, kirim pesan baru.
+fn put_doc(p: &Pair, msg: i64, name: &str, caption: &str, body: Vec<u8>) -> Result<Value, String> {
     if msg != 0 {
-        let media = json!({ "type": "document", "media": "attach://idx", "caption": "TeCloud — daftar folder (jangan dihapus)" }).to_string();
-        if upload(&p.token, "editMessageMedia", &[("chat_id", p.chat.to_string()), ("message_id", msg.to_string()), ("media", media)], &file).is_ok() {
-            return Ok(());
+        let media = json!({ "type": "document", "media": "attach://idx", "caption": caption }).to_string();
+        match upload(&p.token, "editMessageMedia", &[("chat_id", p.chat.to_string()), ("message_id", msg.to_string()), ("media", media)], &[("idx".into(), name.into(), body.clone())]) {
+            Ok(m) => return Ok(m),
+            Err(e) if e.starts_with("OFFLINE") => return Err(e),
+            Err(_) => {}
         }
     }
-    let file = vec![("document".to_string(), INDEX_NAME.to_string(), body)];
-    let m = upload(&p.token, "sendDocument", &[("chat_id", p.chat.to_string()), ("disable_notification", "true".into()), ("caption", "TeCloud — daftar folder (jangan dihapus)".into())], &file)?;
-    let id = m["message_id"].as_i64().unwrap_or(0);
-    let _ = call(&p.token, "pinChatMessage", json!({ "chat_id": p.chat, "message_id": id, "disable_notification": true }));
+    upload(&p.token, "sendDocument", &[("chat_id", p.chat.to_string()), ("disable_notification", "true".into()), ("caption", caption.into())], &[("document".into(), name.into(), body)])
+}
+
+fn write_index(p: &Pair, msg: i64, uniq: &str, v: &mut Value) -> Result<(), String> {
+    *INDEX_CACHE.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    let had = v["parts"].is_object();
+    let mut body = if had { Vec::new() } else { serde_json::to_vec(v).map_err(|e| e.to_string())? };
+    if indeks::wants_split(v, body.len()) {
+        let (mut head, parts) = indeks::split(v)?;
+        if !had {
+            // sekali saja: indeks lama yang utuh ditinggal di grup sebagai cadangan
+            let m = put_doc(p, 0, "tecloud-index-lama.json", "Cadangan indeks TeCloud sebelum dipecah (boleh dihapus nanti)", std::mem::take(&mut body))?;
+            head["lama"] = json!({ "m": m["message_id"], "f": m["document"]["file_id"], "at": now_ms() });
+        }
+        for x in parts {
+            let before = &v["parts"][&x.name];
+            let m = put_doc(p, before["m"].as_i64().unwrap_or(0), &indeks::file_name(&x.name), "TeCloud — bagian daftar (jangan dihapus)", x.gz.clone())?;
+            let f = m["document"]["file_id"].as_str().ok_or("Telegram tidak menerima bagian indeks")?;
+            head["parts"][&x.name] = indeks::entry(m["message_id"].as_i64().unwrap_or(0), f, &x.hash, before);
+            PARTS.put(&x.hash, &x.gz);
+        }
+        body = serde_json::to_vec(&head).map_err(|e| e.to_string())?;
+        v["parts"] = head["parts"].take();
+        v["lama"] = head["lama"].take();
+        v["tecloud"] = json!(2);
+    }
+    if msg != 0 && pinned(p)?.1 != uniq {
+        return Err(CLASH.into());
+    }
+    let m = put_doc(p, msg, INDEX_NAME, "TeCloud — daftar folder (jangan dihapus)", body)?;
+    let id = m["message_id"].as_i64().unwrap_or(msg);
+    if id != msg {
+        let _ = call(&p.token, "pinChatMessage", json!({ "chat_id": p.chat, "message_id": id, "disable_notification": true }));
+    }
+    if let Some(u) = m["document"]["file_unique_id"].as_str().filter(|u| !u.is_empty()) {
+        *INDEX_CACHE.lock().unwrap_or_else(|e| e.into_inner()) = Some((u.into(), Arc::new(v.clone())));
+    }
     Ok(())
 }
 
-/// Ubah indeks (baca terbaru → ubah → tulis). Dicoba ulang sekali bila PC menulis di saat yang sama.
+/// Ubah indeks (baca terbaru → ubah → tulis). Diulang bila perangkat lain menulis di saat yang sama.
 fn edit_index(st: &Lite, p: &Pair, f: impl Fn(&mut Value)) -> Result<Value, String> {
     let _g = st.write.lock().unwrap_or_else(|e| e.into_inner());
     let mut last = Err(String::new());
-    for _ in 0..2 {
-        let (msg, mut v) = read_index(p)?;
+    for n in 0..4u64 {
+        if n > 0 {
+            std::thread::sleep(Duration::from_millis(300 * n + now_ms() as u64 % 400));
+        }
+        let (msg, uniq, arc) = read_full(p)?;
+        let mut v = Arc::unwrap_or_clone(arc);
         f(&mut v);
-        match write_index(p, msg, &v) {
+        match write_index(p, msg, &uniq, &mut v) {
             Ok(()) => return Ok(v),
+            Err(e) if e.starts_with("OFFLINE") => return Err(e),
             Err(e) => last = Err(e),
         }
     }
@@ -776,12 +835,152 @@ fn lite_tool_pdf(app: AppHandle, st: State<'_, Lite>, doc: Value, tool: String) 
     Ok(json!({ "bytes": pdf.len(), "name": name }))
 }
 
+/// Berkas buatan alat (SBX.save) → grup, masuk TeCloud di PC (folder "Dari HP").
+#[tauri::command(async)]
+fn lite_tool_file(app: AppHandle, st: State<'_, Lite>, name: String, data: String, tool: String) -> Result<Value, String> {
+    let p = need(&app, &st)?;
+    let b = b64(&data)?;
+    if b.len() > MAX_FILE {
+        return Err(format!("“{name}” terlalu besar (maks. 48 MB)"));
+    }
+    let clean = |x: &str| x.chars().map(|c| if r#"\/:*?"<>|"#.contains(c) || c.is_control() { '-' } else { c }).collect::<String>().trim().chars().take(100).collect::<String>();
+    let name = clean(&name);
+    if !name.contains('.') {
+        return Err("Nama berkas harus berakhiran, mis. laporan.csv".into());
+    }
+    let caption = format!("#Dari_HP {}", clean(&tool));
+    let mut m = upload(&p.token, "sendDocument", &[("chat_id", p.chat.to_string()), ("caption", caption.clone())], &[("document".into(), name.clone(), b)])?;
+    if m["caption"].as_str().unwrap_or("").is_empty() {
+        m["caption"] = json!(caption);
+    }
+    deposit(&st, &p, &[m])?;
+    Ok(json!({ "name": name }))
+}
+
+/* ---------------- Berkas dari aplikasi lain (WhatsApp, Files, …) ---------------- */
+
+/// Folder tempat `MainActivity.kt` menaruh berkas yang dibuka atau dibagikan ke DeckCraft.
+fn shared_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    Ok(app.path().app_data_dir().map_err(|e| e.to_string())?.join("masuk"))
+}
+
+/// Isi folder masuk, terlama dulu. Berkas yang masih ditulis (`.part`) dilewati.
+fn shared_list(dir: &std::path::Path) -> Vec<(String, u64)> {
+    let mut l: Vec<_> = std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| {
+            let m = e.metadata().ok().filter(|m| m.is_file())?;
+            let n = e.file_name().into_string().ok().filter(|n| !n.ends_with(".part"))?;
+            Some((n, m.len()))
+        })
+        .collect();
+    l.sort(); // namanya diawali waktu
+    l
+}
+
+/// Hanya nama berkas di folder itu sendiri, tidak pernah alamat lain.
+fn shared_path(dir: &std::path::Path, name: &str) -> Result<PathBuf, String> {
+    if !shared_list(dir).iter().any(|(n, _)| n == name) {
+        return Err("Berkas sudah tidak ada".into());
+    }
+    Ok(dir.join(name))
+}
+
+#[tauri::command(async)]
+fn lite_shared(app: AppHandle) -> Result<Value, String> {
+    Ok(json!(shared_list(&shared_dir(&app)?).iter().map(|(n, s)| json!({ "file": n, "name": n.split_once('~').map_or(n.as_str(), |x| x.1), "size": s })).collect::<Vec<_>>()))
+}
+
+#[tauri::command(async)]
+fn lite_shared_read(app: AppHandle, file: String) -> Result<tauri::ipc::Response, String> {
+    let p = shared_path(&shared_dir(&app)?, &file)?;
+    std::fs::read(p).map(tauri::ipc::Response::new).map_err(|_| "Berkas tidak bisa dibaca".into())
+}
+
+#[tauri::command(async)]
+fn lite_shared_done(app: AppHandle, file: String) -> Result<bool, String> {
+    let p = shared_path(&shared_dir(&app)?, &file)?;
+    Ok(std::fs::remove_file(p).is_ok())
+}
+
+/// Nama host dari alamat https yang sah (sama dengan `net.rs` di PC): tanpa port, tanpa "user@", bukan IP.
+fn host_of(url: &str) -> Option<String> {
+    if url.len() > 4000 || url.chars().any(|c| c.is_control() || c.is_whitespace()) {
+        return None;
+    }
+    let auth = url.strip_prefix("https://")?.split(['/', '?', '#', '\\']).next()?;
+    if auth.is_empty() || auth.contains(['@', ':']) {
+        return None;
+    }
+    let h = auth.trim_end_matches('.').to_lowercase();
+    let ok = h.contains('.') && h.len() <= 253 && h.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '.');
+    let ip = h.chars().all(|c| c.is_ascii_digit() || c == '.');
+    (ok && !ip && !h.ends_with(".local") && !h.ends_with(".internal") && !h.ends_with(".localhost")).then_some(h)
+}
+
+fn host_ok(url: &str, allow: &[String]) -> bool {
+    let Some(h) = host_of(url) else { return false };
+    allow.iter().any(|p| match p.strip_prefix("*.") {
+        Some(b) if b.contains('.') => h.ends_with(&format!(".{}", b.to_lowercase())),
+        _ => h == p.to_lowercase(),
+    })
+}
+
+/// Internet untuk alat Shop: hanya ke alamat yang didaftarkan alat dan sudah diizinkan pengguna.
+#[tauri::command(async)]
+fn lite_fetch(url: String, allow: Vec<String>, method: Option<String>, body: Option<String>, binary: Option<bool>) -> Result<Value, String> {
+    let method = method.unwrap_or_else(|| "GET".into()).to_uppercase();
+    if !matches!(method.as_str(), "GET" | "POST") {
+        return Err("Hanya GET dan POST".into());
+    }
+    let ag = ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(10)).timeout(Duration::from_secs(30)).redirects(0).https_only(true).build();
+    let mut at = url;
+    for _ in 0..4 {
+        if !host_ok(&at, &allow) {
+            return Err("Alat ini tidak mendaftarkan alamat itu".into());
+        }
+        let r = ag.request(&method, &at).set("User-Agent", "DeckCraft-Lite");
+        let r = match &body {
+            Some(t) if method == "POST" => r.set("Content-Type", "application/json").send_string(t),
+            _ => r.call(),
+        };
+        let r = match r {
+            Ok(r) | Err(ureq::Error::Status(_, r)) => r,
+            Err(_) => return Err("OFFLINE: Tidak bisa menghubungi internet".into()),
+        };
+        if (300..400).contains(&r.status()) {
+            let to = r.header("Location").unwrap_or("").to_string();
+            at = if to.starts_with('/') && !to.starts_with("//") { format!("https://{}{to}", host_of(&at).unwrap_or_default()) } else { to };
+            continue;
+        }
+        let (status, ct) = (r.status(), r.content_type().to_string());
+        let mut buf = Vec::new();
+        r.into_reader().take(8 * 1024 * 1024 + 1).read_to_end(&mut buf).map_err(|_| "Koneksi terputus".to_string())?;
+        if buf.len() > 8 * 1024 * 1024 {
+            return Err("Jawaban lebih dari 8 MB".into());
+        }
+        if binary.unwrap_or(false) || ct.starts_with("image/") {
+            return Ok(json!({ "status": status, "type": ct, "data": format!("data:{ct};base64,{}", base64::engine::general_purpose::STANDARD.encode(&buf)) }));
+        }
+        return Ok(json!({ "status": status, "type": ct, "text": String::from_utf8_lossy(&buf) }));
+    }
+    Err("Terlalu banyak pengalihan".into())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let b = tauri::Builder::default().manage(Lite::default()).plugin(tauri_plugin_opener::init()).plugin(tauri_plugin_notification::init());
     #[cfg(mobile)]
     let b = b.plugin(tauri_plugin_barcode_scanner::init()).plugin(tauri_plugin_biometric::init());
-    b.invoke_handler(tauri::generate_handler![lite_pair, lite_enc_unlock, lite_status, lite_unpair, lite_pull, lite_push, lite_send, lite_redeposit, lite_scan_pdf, lite_tool_pdf, lite_folder_add, lite_gallery, lite_thumbs, lite_photo])
+    b.setup(|app| {
+        if let Ok(d) = app.path().app_cache_dir() {
+            PARTS.at(d.join("indeks"));
+        }
+        Ok(())
+    })
+    .invoke_handler(tauri::generate_handler![lite_pair, lite_enc_unlock, lite_status, lite_unpair, lite_pull, lite_push, lite_send, lite_redeposit, lite_scan_pdf, lite_tool_pdf, lite_folder_add, lite_gallery, lite_thumbs, lite_photo, lite_tool_file, lite_fetch, lite_shared, lite_shared_read, lite_shared_done])
         .run(tauri::generate_context!())
         .expect("Slide Bar Lite gagal dijalankan");
 }
@@ -803,6 +1002,30 @@ mod tests {
         assert!(t.starts_with("%PDF-1.4") && t.trim_end().ends_with("%%EOF"));
         assert!(t.contains("/Count 3") || t.contains("/Count 2"));
         assert!(t.contains("Halaman 1 dari"));
+    }
+
+    #[test]
+    fn alamat_alat() {
+        let a = vec!["api.github.com".to_string(), "*.coingecko.com".to_string()];
+        assert!(host_ok("https://API.github.com/x", &a) && host_ok("https://api.coingecko.com/", &a));
+        for u in ["http://api.github.com/", "https://api.github.com@evil.com/", "https://api.github.com:81/", "https://evil.com/api.github.com", "https://coingecko.com/", "https://192.168.1.1/", "https://evil.com\\@api.github.com"] {
+            assert!(!host_ok(u, &a), "{u}");
+        }
+    }
+
+    #[test]
+    fn berkas_dari_aplikasi_lain() {
+        let d = std::env::temp_dir().join("dc-masuk-uji");
+        let _ = std::fs::remove_dir_all(&d);
+        assert!(shared_list(&d).is_empty(), "folder belum ada");
+        std::fs::create_dir_all(d.join("sub")).unwrap();
+        std::fs::write(d.join("1~Laporan ~ akhir.pdf"), b"%PDF").unwrap();
+        std::fs::write(d.join("2~x.pdf.part"), b"x").unwrap();
+        assert_eq!(shared_list(&d), [("1~Laporan ~ akhir.pdf".to_string(), 4)]);
+        assert!(shared_path(&d, "1~Laporan ~ akhir.pdf").is_ok());
+        for n in ["../pair.json", "sub", "2~x.pdf.part", "", "/etc/passwd"] {
+            assert!(shared_path(&d, n).is_err(), "{n}");
+        }
     }
 
     #[test]
@@ -869,6 +1092,23 @@ mod tests {
         // titip ulang tidak menggandakan
         deposit(&st, &p, inbox).unwrap();
         assert_eq!(read_index(&p).unwrap().1["inbox"].as_array().unwrap().len(), 3);
+    }
+
+    /// Pasangan tes `awan_tiruan` di PC: menulis bersamaan ke indeks yang sudah dipecah.
+    #[test]
+    fn bersamaan_dengan_pc() {
+        if std::env::var("SB_PERAN").as_deref() != Ok("hp") {
+            return;
+        }
+        let p = Pair { token: "8012345678:AAHfiqksKZ8WmR2zSjiQ7_v4TMAKdiHm9T0".into(), chat: -1001234567890, ..Default::default() };
+        for i in 0..15 {
+            edit_index(&Lite::default(), &p, |v| {
+                sb_merge(&mut v["sb"], &json!({ "u": { format!("hp#{i}"): { "at": i, "h": "y", "v": 1 } } }), 20);
+            })
+            .unwrap();
+        }
+        let (_, v) = read_index(&p).unwrap();
+        assert_eq!(v["items"].as_array().unwrap().len(), 6000);
     }
 
     #[test]

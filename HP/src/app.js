@@ -3,7 +3,9 @@
    Data lokal disimpan di HP (localStorage), disinkronkan per unit dengan SyncLogic (sync.js,
    salinan persis dari DeckCraft PC) — jadi aturan gabungnya sama di PC dan HP. */
 
-const VERSION = "0.8.0";
+const VERSION = "0.10.0";
+const LANG = window.SB_LANG_ID || "id"; // ditentukan di bahasa.js sebelum halaman tampil
+const LOC = LANG === "en" ? "en-GB" : "id-ID";
 const T = window.__TAURI__;
 const DEMO = !T;
 const $ = (s, r = document) => r.querySelector(s);
@@ -397,7 +399,7 @@ function progOf(p) {
 }
 function renderHome() {
   const d = new Date();
-  $("#today").textContent = d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
+  $("#today").textContent = d.toLocaleDateString(LOC, { weekday: "long", day: "numeric", month: "long" });
   const h = d.getHours();
   $("#greet").textContent = h < 11 ? "Selamat pagi" : h < 15 ? "Selamat siang" : h < 18 ? "Selamat sore" : "Selamat malam";
   renderStatus();
@@ -467,7 +469,7 @@ function lastVisit(date) {
   const t = n <= 0 ? " · dikunjungi hari ini" : n === 1 ? " · terakhir kemarin" : ` · terakhir ${n} hari lalu`;
   return mk("span", { class: n > 7 ? "late" : "" }, t);
 }
-const fmtDay = (s) => dayOf(s).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const fmtDay = (s) => dayOf(s).toLocaleDateString(LOC, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 const WXS = [["Cerah", "☀️"], ["Berawan", "⛅"], ["Hujan", "🌧"], ["Hujan lebat", "⛈"]];
 let RP = null; // proyek yang sedang dibuka
 let V = null; // laporan yang sedang diubah
@@ -507,7 +509,7 @@ function renderReport() {
           return mk(
             "button",
             { class: "rep", onclick: () => openVisit(r.id) },
-            mk("span", { class: "dt" }, mk("b", {}, String(d.getDate())), mk("small", {}, d.toLocaleDateString("id-ID", { month: "short" }))),
+            mk("span", { class: "dt" }, mk("b", {}, String(d.getDate())), mk("small", {}, d.toLocaleDateString(LOC, { month: "short" }))),
             mk(
               "span",
               { class: "bd" },
@@ -885,7 +887,7 @@ function renderNotes() {
   const done = all.filter((t) => t.done).slice(-10).reverse();
   const g = $("#todo-groups");
   const row = (t) => {
-    const r = todoRow(t, t.remindAt ? "🔔 " + new Date(t.remindAt).toLocaleString("id-ID", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
+    const r = todoRow(t, t.remindAt ? "🔔 " + new Date(t.remindAt).toLocaleString(LOC, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
     r.append(mk("button", { class: "del", "aria-label": "Hapus " + t.text, onclick: (e) => (e.preventDefault(), deleteTodo(t.id)) }, svg('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>')));
     return r;
   };
@@ -922,7 +924,7 @@ async function copyText(t) {
 }
 
 /* ---------------- Lembar isian (pengganti prompt) ---------------- */
-function ask(title, fields, okText, extra) {
+function ask(title, fields, okText, extra, note) {
   return new Promise((done) => {
     const bg = $("#sheet");
     $("#sheet-t").textContent = title;
@@ -938,9 +940,10 @@ function ask(title, fields, okText, extra) {
         return mk("label", {}, f.label, inp, f.hint ? mk("small", {}, f.hint) : null);
       })
     );
+    if (note) box.append(mk("p", { class: "muted small", style: "overflow-wrap:anywhere;white-space:pre-wrap;max-height:40vh;overflow:auto", "data-raw": "" }, LANG === "en" ? note.replace(/^Hanya ke: /, "Only to: ") : note));
     const row = $("#sheet-form .row2");
     row.querySelectorAll(".extra").forEach((x) => x.remove());
-    if (extra) row.insertBefore(mk("button", { type: "button", class: "pill red extra", onclick: () => close("__extra") }, extra), $("#sheet-ok"));
+    if (extra) row.insertBefore(mk("button", { type: "button", class: "pill extra " + (/^(Hapus|Buang)/.test(extra) ? "red" : "ghost"), onclick: () => close("__extra") }, extra), $("#sheet-ok"));
     bg.classList.remove("hidden");
     setTimeout(() => {
       const first = box.querySelector("input");
@@ -1625,7 +1628,7 @@ async function loadCatalog(force) {
     const r = await fetch(CATALOG, { cache: "no-cache" });
     if (!r.ok) throw 0;
     const c = await r.json();
-    const keep = ["id", "name", "short", "subtitle", "kategori", "desc", "version", "author", "g", "svg", "notes", "file", "sha256", "size", "perms", "platform", "shots"];
+    const keep = ["id", "name", "short", "subtitle", "kategori", "desc", "version", "author", "g", "svg", "notes", "file", "sha256", "size", "perms", "platform", "shots", "net"];
     const tools = (c.tools || [])
       .filter((t) => /^[a-z0-9][a-z0-9-]{1,40}$/.test(String(t.id || "")) && !String(t.id).startsWith("dev-"))
       .map((t) => Object.fromEntries(keep.map((k) => [k, t[k] ?? null])));
@@ -1656,6 +1659,7 @@ function removeTool(t) {
   delete all[t.id];
   L.set("installed", all);
   for (const k of Object.keys(localStorage)) if (k.startsWith(`lite:tool:${t.id}@`)) localStorage.removeItem(k);
+  ToolDb.del(t.id);
   toast(`${t.name} dihapus dari HP · datanya tetap tersimpan`);
   renderAll();
 }
@@ -1817,7 +1821,7 @@ function renderDetail() {
 /* ---- Developer & donatur (sama dengan alat Developer di PC) ---- */
 const DONASI = DEMO ? "/Donasi/donatur.json" : "https://raw.githubusercontent.com/123syaifudin/slide-bar/HEAD/Donasi/donatur.json";
 let devBusy = false;
-const rp = (n) => "Rp" + Math.round(Number(n) || 0).toLocaleString("id-ID");
+const rp = (n) => "Rp" + Math.round(Number(n) || 0).toLocaleString(LOC);
 const okUrl = (u) => /^https:\/\/[^\s"<>\\]+$/.test(String(u || "")) ? String(u) : "";
 async function loadDev(force) {
   const old = L.get("donatur", null);
@@ -1865,7 +1869,7 @@ function renderDev() {
   const go2 = mk("button", { class: "big grad warm", onclick: () => p.donasi && openUrl(p.donasi) }, p.donasi ? "Traktir lewat Trakteer ↗" : "Halaman donasi segera hadir");
   go2.disabled = !p.donasi;
   parts.push(mk("div", { class: "card dv-don" }, mk("div", { class: "dv-don-t" }, mk("span", { class: "dv-heart" }, "♥"), mk("b", {}, "Dukung DeckCraft")), mk("p", {}, p.ajakan || "DeckCraft gratis. Dukunganmu membantu pengembangan terus berjalan."), go2));
-  parts.push(mk("div", { class: "dv-stats" }, mk("div", {}, mk("b", {}, rp(d && d.total)), mk("span", {}, "terkumpul")), mk("div", {}, mk("b", {}, ((d && d.donatur) || 0).toLocaleString("id-ID")), mk("span", {}, "donatur"))));
+  parts.push(mk("div", { class: "dv-stats" }, mk("div", {}, mk("b", {}, rp(d && d.total)), mk("span", {}, "terkumpul")), mk("div", {}, mk("b", {}, ((d && d.donatur) || 0).toLocaleString(LOC)), mk("span", {}, "donatur"))));
   parts.push(mk("div", { class: "card-h" }, mk("h2", {}, "Top donatur"), mk("button", { class: "link", onclick: () => loadDev(true) }, devBusy ? "Memuat…" : "Muat ulang")));
   const top = (d && d.top) || [];
   const list = mk("div", { class: "card list" });
@@ -1877,7 +1881,7 @@ function renderDev() {
   parts.push(list);
   if (d && d.terbaru && d.terbaru.length) {
     parts.push(mk("h2", { class: "gh" }, "Dukungan terbaru"));
-    parts.push(mk("div", { class: "card list" }, ...d.terbaru.slice(0, 5).map((x) => mk("div", { class: "dv-row" }, mk("span", { class: "tx" }, mk("b", {}, x.nama), mk("small", {}, x.tanggal ? new Date(x.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "")), mk("span", { class: "amt" }, rp(x.total))))));
+    parts.push(mk("div", { class: "card list" }, ...d.terbaru.slice(0, 5).map((x) => mk("div", { class: "dv-row" }, mk("span", { class: "tx" }, mk("b", {}, x.nama), mk("small", {}, x.tanggal ? new Date(x.tanggal).toLocaleDateString(LOC, { day: "numeric", month: "short", year: "numeric" }) : "")), mk("span", { class: "amt" }, rp(x.total))))));
   }
   parts.push(mk("p", { class: "muted small", style: "text-align:center" }, "Daftar donatur diperbarui otomatis dari Trakteer."));
   $("#dev-body").replaceChildren(...parts);
@@ -1898,13 +1902,21 @@ const TOOL_BRIDGE = `(function(){
     else if (d.sbxEvent) (evFns[d.sbxEvent] || []).forEach((f) => { try { f(d.data); } catch (_) {} });
   });
   const call = (m, a) => new Promise((res, rej) => { const id = ++n; wait.set(id, { res, rej }); parent.postMessage({ sbx: id, m, a: a || {} }, "*"); });
+  const log = (msg, at) => { try { parent.postMessage({ sbxLog: 1, msg: String(msg).slice(0, 400), at: at || "" }, "*"); } catch (_) {} };
+  addEventListener("error", (e) => log(e.message || "Error", e.lineno ? "baris " + e.lineno : ""));
+  addEventListener("unhandledrejection", (e) => log("Promise gagal: " + ((e.reason && e.reason.message) || e.reason)));
+  addEventListener("securitypolicyviolation", (e) => log("Diblokir (" + e.violatedDirective.split("-")[0] + "): " + (e.blockedURI || "kode inline")));
   const pcOnly = () => Promise.reject(new Error("Fitur ini hanya ada di DeckCraft PC"));
   window.SBX = {
     get: (k) => call("get", { k }), set: (k, v) => call("set", { k, v }),
     toast: (t) => call("toast", { t: String(t) }), copy: (t) => call("copy", { t: String(t) }),
     remind: (id, text, at) => call("remind", { id: String(id), text: String(text || ""), at: Number(at) || 0 }),
     info: () => call("info"), full: () => Promise.resolve(false), onTheme: (f) => themeFns.push(f),
-    pdf: (doc) => call("pdf", { doc }), open: (p) => call("open", { p }), reveal: (p) => call("open", { p }), photo: () => call("photo"), assets: pcOnly, download: pcOnly, preview: pcOnly, translate: pcOnly, tg: pcOnly, lap: pcOnly,
+    pdf: (doc) => call("pdf", { doc }), open: (p) => call("open", { p }), reveal: (p) => call("open", { p }), photo: () => call("photo"), assets: pcOnly, download: pcOnly, preview: pcOnly, translate: pcOnly, tg: pcOnly, lap: pcOnly, ocr: pcOnly,
+    badge: (n) => call("badge", { n: Number(n) || 0 }), openUrl: (u) => call("openUrl", { url: String(u) }), save: (n, d) => call("save", { name: String(n), data: String(d) }),
+    fetch: (u, o) => call("fetch", { url: String(u), o: o || {} }),
+    pickFile: (accept) => call("pickFile", { accept: String(accept || "") }),
+    opened: () => call("opened"), background: () => Promise.reject(new Error("Di HP, alat berhenti saat ditutup")), notify: pcOnly,
     on: (name, f) => (evFns[name] = evFns[name] || []).push(f),
   };
 })();`;
@@ -1934,20 +1946,63 @@ function pickPhotoForTool() {
     inp.click();
   });
 }
+/** Berkas untuk alat (SBX.pickFile): { name, size, data: ArrayBuffer }. */
+function pickFileForTool(accept) {
+  return new Promise((res, rej) => {
+    const inp = mk("input", { type: "file", accept: accept || false, hidden: true });
+    document.body.append(inp);
+    inp.addEventListener("change", async () => {
+      const f = inp.files && inp.files[0];
+      inp.remove();
+      if (!f) return rej(new Error("Batal"));
+      if (f.size > 40e6) return rej(new Error("Berkas lebih dari 40 MB"));
+      res({ name: f.name, size: f.size, data: await f.arrayBuffer() });
+    });
+    inp.addEventListener("cancel", () => (inp.remove(), rej(new Error("Batal"))));
+    inp.click();
+  });
+}
 async function sha256hex(text) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
+/* Isi alat disimpan di IndexedDB: localStorage hanya ±5 MB, alat seperti Penampil Dokumen tidak muat. */
+const ToolDb = (() => {
+  let p = null;
+  const db = () => (p ||= new Promise((ok, no) => {
+    const r = indexedDB.open("deckcraft-alat", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("t");
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => ((p = null), no(r.error));
+  }));
+  const tx = async (mode, fn) => {
+    const d = await db();
+    return new Promise((ok, no) => {
+      const t = d.transaction("t", mode), q = fn(t.objectStore("t"));
+      t.oncomplete = () => ok(q && q.result);
+      t.onerror = t.onabort = () => no(t.error);
+    });
+  };
+  return {
+    get: (id) => tx("readonly", (s) => s.get(id)).catch(() => null),
+    put: (id, v) => tx("readwrite", (s) => s.put(v, id)),
+    del: (id) => tx("readwrite", (s) => s.delete(id)).catch(() => {}),
+  };
+})();
 async function toolHtml(t) {
-  const key = `tool:${t.id}@${t.version}`;
-  const cached = L.get(key, null);
-  if (cached) return cached;
+  const saved = await ToolDb.get(t.id);
+  if (saved && saved.version === t.version) return saved.html;
+  const old = L.get(`tool:${t.id}@${t.version}`, null); // pindahan dari versi 0.8 ke bawah
+  if (old) {
+    await ToolDb.put(t.id, { version: t.version, html: old }).then(() => localStorage.removeItem(`lite:tool:${t.id}@${t.version}`)).catch(() => {});
+    return old;
+  }
   const r = await fetch(ALAT + t.file, { cache: "no-cache" });
   if (!r.ok) throw new Error("Alat belum bisa diunduh — periksa internet");
   const html = await r.text();
   if (crypto.subtle && (await sha256hex(html)) !== String(t.sha256).toLowerCase()) throw new Error("File alat tidak cocok dengan katalog — dibatalkan demi keamanan");
   for (const k of Object.keys(localStorage)) if (k.startsWith(`lite:tool:${t.id}@`)) localStorage.removeItem(k); // versi lama
-  L.set(key, html);
+  await ToolDb.put(t.id, { version: t.version, html }).catch(() => { throw new Error("Memori HP penuh — hapus beberapa data"); });
   return html;
 }
 const darkNow = () => {
@@ -1963,6 +2018,7 @@ function buildTool(html) {
 let toolNow = null;
 let toolPushT = 0;
 const toolDirty = {};
+const netDenied = new Set(), netAsk = {};
 function toolData(id) {
   const out = {};
   const pre = `ext:${id}#`;
@@ -1980,6 +2036,8 @@ function toolSet(id, k, v) {
   toolPushT = setTimeout(pushToolData, 700);
 }
 async function pushToolData() {
+  // data alat uji coba tidak pernah dikirim ke PC
+  for (const k of Object.keys(toolDirty)) if (k.startsWith("ext:dev-")) delete toolDirty[k];
   const u = { ...toolDirty };
   if (!Object.keys(u).length || !pair.paired) return;
   if (L.get("toolSync", true) === false) return; // mode lokal: progres alat hanya di HP
@@ -1999,20 +2057,21 @@ document.addEventListener("click", (e) => {
 });
 /* Tombol kembali Android menutup alat dulu, bukan keluar aplikasi */
 addEventListener("popstate", () => { if (page === "tool") go("tools"); });
-async function openTool(t) {
+async function openTool(t, open) {
   go("tool");
   try { history.pushState({ tool: 1 }, ""); } catch (_) {}
   $("#tool-title").textContent = t.name;
+  $("#tool-dev").classList.toggle("hidden", !t.dev);
   const box = $("#tool-box");
   box.replaceChildren(mk("p", { class: "empty" }, "Memuat alat…"));
   let html;
   try {
-    html = await toolHtml(t);
+    html = t.dev || (await toolHtml(t));
   } catch (e) {
     return void box.replaceChildren(mk("p", { class: "empty" }, errText(e)));
   }
   const f = mk("iframe", { sandbox: "allow-scripts", title: t.name });
-  toolNow = { t, f };
+  toolNow = { t, f, open };
   f.srcdoc = buildTool(html);
   f.addEventListener("load", () => f.contentWindow && f.contentWindow.postMessage({ sbxEvent: "theme", mode: darkNow() ? "dark" : "light", accent: "#0a84ff" }, "*"));
   box.replaceChildren(f);
@@ -2020,6 +2079,7 @@ async function openTool(t) {
 addEventListener("message", async (e) => {
   if (!toolNow || e.source !== toolNow.f.contentWindow) return;
   const d = e.data || {};
+  if (d.sbxLog) return toolNow.t.dev && devLog(String(d.msg || "").slice(0, 400), String(d.at || "").slice(0, 40));
   if (!d.sbx) return;
   const id = toolNow.t.id;
   const reply = (ok, v, err) => toolNow && toolNow.f.contentWindow && toolNow.f.contentWindow.postMessage({ sbxr: d.sbx, ok, v, err }, "*");
@@ -2062,8 +2122,46 @@ addEventListener("message", async (e) => {
       case "copy":
         await navigator.clipboard.writeText(String(a.t || ""));
         return reply(true, true);
+      case "badge":
+        return reply(true, true);
+      case "openUrl": {
+        const url = String(a.url || "");
+        if (!/^https:\/\/[^\s"<>\\]+$/.test(url)) return reply(false, null, "Alamat harus https:// yang sah");
+        if (!(await ask("Buka tautan di browser?", [], "Buka", null, url))) return reply(false, null, "Dibatalkan");
+        openUrl(url);
+        return reply(true, true);
+      }
+      case "pickFile":
+        return reply(true, await pickFileForTool(a.accept));
+      case "opened": {
+        const o = toolNow.open; // berkas yang dibuka dari aplikasi lain, diberikan sekali saja
+        toolNow.open = null;
+        return reply(true, o || null);
+      }
+      case "save": {
+        if (!pair.paired) return reply(false, null, "Sambungkan HP ke PC dulu — berkas dikirim ke TeCloud");
+        const m = String(a.data || "").match(/^data:[^,]*;base64,([\s\S]+)$/);
+        if (!m) return reply(false, null, "Data berkas tidak valid");
+        toast("Mengirim berkas…");
+        const r = await invoke("lite_tool_file", { name: String(a.name || ""), data: m[1], tool: toolNow.t.name });
+        toast("Berkas terkirim ke TeCloud › Dari HP");
+        return reply(true, "TeCloud › Dari HP › " + r.name);
+      }
+      case "fetch": {
+        const net = (toolNow.t.net || []).filter((x) => typeof x === "string").slice(0, 12);
+        if (!net.length) return reply(false, null, "Alat ini tidak mendaftarkan alamat internet");
+        const g = L.get("netGrants", {});
+        if (String(g[id] || "") !== String(net)) {
+          if (netDenied.has(id)) return reply(false, null, "Izin internet ditolak");
+          netAsk[id] ||= ask("Izinkan alat ini memakai internet?", [], "Izinkan", null, "Hanya ke: " + net.join(", ")).finally(() => delete netAsk[id]);
+          if (!(await netAsk[id])) { netDenied.add(id); return reply(false, null, "Izin internet ditolak"); }
+          L.set("netGrants", { ...L.get("netGrants", {}), [id]: net });
+        }
+        const o = a.o && typeof a.o === "object" ? a.o : {};
+        return reply(true, await invoke("lite_fetch", { url: String(a.url || ""), allow: net, method: o.method || null, body: o.body == null ? null : String(o.body), binary: !!o.binary }));
+      }
       case "info":
-        return reply(true, { app: "DeckCraft Lite", version: VERSION, mobile: true, platform: "hp", full: false, canFull: false });
+        return reply(true, { app: "DeckCraft Lite", lang: LANG, version: VERSION, mobile: true, platform: "hp", full: false, canFull: false });
       case "pdf": {
         if (!pair.paired) return reply(false, null, "Sambungkan HP ke PC dulu — PDF dikirim ke TeCloud");
         toast("Membuat PDF…");
@@ -2086,6 +2184,85 @@ addEventListener("message", async (e) => {
   }
 });
 
+/* ---------------- Coba alat dari berkas (untuk pembuat alat) ----------------
+   Sama dengan "Mode pengembang" di PC: index.html dijalankan di kotak pasir yang sama, hanya di HP
+   ini, tidak masuk Shop. Datanya memakai id "dev-…" dan tidak dikirim ke PC. */
+const devLogs = [];
+function devLog(msg, at) {
+  devLogs.push((at ? at + ": " : "") + msg);
+  devLogs.splice(0, devLogs.length - 50);
+  $("#tool-dev-n").textContent = `${devLogs.length} error`;
+}
+async function devRun(files) {
+  const all = [...files], main = all.find((f) => /\.html?$/i.test(f.name));
+  if (!main) return toast("Pilih index.html alat Anda");
+  if (main.size > 6e6) return toast("index.html lebih dari 6 MB");
+  let m = {};
+  const mf = all.find((f) => /\.json$/i.test(f.name));
+  try { if (mf) m = JSON.parse(await mf.text()) || {}; } catch (_) { return toast("manifest.json tidak bisa dibaca"); }
+  const str = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
+  const id = "dev-" + (str(m.id, 40).toLowerCase().replace(/[^a-z0-9-]/g, "") || "uji");
+  devLogs.length = 0;
+  $("#tool-dev-n").textContent = "Tidak ada error";
+  openTool({ id, name: str(m.name, 60) || main.name, version: str(m.version, 12) || "0", net: Array.isArray(m.net) ? m.net : [], dev: await main.text() });
+}
+$("#dev-try").addEventListener("click", () => {
+  const inp = mk("input", { type: "file", accept: ".html,.htm,.json", multiple: true, hidden: true });
+  document.body.append(inp);
+  inp.addEventListener("change", () => (devRun(inp.files), inp.remove()));
+  inp.addEventListener("cancel", () => inp.remove());
+  inp.click();
+});
+$("#tool-dev-n").addEventListener("click", async () => {
+  const t = devLogs.join("\n");
+  if ((await ask("Error dari alat", [], "Salin", null, t || "—")) && t) copyText(t);
+});
+
+/* ---------------- Berkas dari aplikasi lain (WhatsApp, Files, …) ----------------
+   Android menyalin berkasnya ke folder aplikasi (MainActivity.kt); di sini pengguna memilih tujuannya. */
+const VIEWER = "penampil-dokumen", VIEWABLE = /\.(pdf|docx|pptx|xlsx?|xlsm|csv|txt)$/i;
+let sharedBusy = false;
+async function checkShared() {
+  if (sharedBusy || locked || DEMO) return;
+  sharedBusy = true;
+  const cloud = [];
+  try {
+    const list = await invoke("lite_shared");
+    for (const s of list) {
+      const type = (s.name.match(/\.(jpe?g|png|webp)$/i) || [])[1];
+      const f = new File([await invoke("lite_shared_read", { file: s.file })], s.name, { type: type ? "image/" + type.toLowerCase().replace("jpg", "jpeg") : "" });
+      await invoke("lite_shared_done", { file: s.file });
+      if (list.length === 1 && VIEWABLE.test(s.name)) {
+        const y = await ask("Buka berkas ini?", [], "Buka", "Kirim ke TeCloud", s.name);
+        if (!y) return;
+        if (y !== "__extra") return void (await openShared(f));
+      }
+      cloud.push(f);
+    }
+  } catch (_) {
+  } finally {
+    sharedBusy = false;
+    if (cloud.length) {
+      go("send", "cloud");
+      addFiles(cloud);
+    }
+  }
+}
+async function openShared(f) {
+  const find = () => catTools().find((x) => x.id === VIEWER && canRun(x));
+  if (!find()) await loadCatalog(true);
+  const t = find();
+  if (!t) return toast("Penampil Dokumen belum bisa diunduh — periksa internet");
+  if (!installed()[t.id]) {
+    toast("Memasang Penampil Dokumen…");
+    try { await installTool(t, true); } catch (e) { return toast(errText(e)); }
+  }
+  openTool(t, { name: f.name, size: f.size, data: await f.arrayBuffer() });
+}
+/** Berkas besar disalin Android di latar, jadi diperiksa beberapa kali setelah aplikasi tampil. */
+const watchShared = () => [200, 1200, 3500, 9000].forEach((ms) => setTimeout(() => document.visibilityState === "visible" && checkShared(), ms));
+document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && watchShared());
+
 /* ---------------- Panduan lengkap ---------------- */
 const REL = "https://github.com/123syaifudin/slide-bar/releases";
 function linkBtns(url, label) {
@@ -2103,7 +2280,7 @@ function renderGuide() {
       mk("p", {}, "DeckCraft adalah bilah samping untuk Windows: to-do, catatan, pin aplikasi, dan alat seperti Catatan Lapangan & TeCloud. DeckCraft Lite (aplikasi ini) adalah temannya di HP — kirim foto proyek, isi to-do, scan dokumen, dan lihat progres."),
       mk("p", {}, "Keduanya tersambung lewat bot Telegram milik Anda sendiri. Gratis, tanpa akun baru, dan data hanya ada di grup Telegram Anda.")),
     step(2, "pc", "Pasang DeckCraft di PC (Windows 10/11)",
-      mk("ol", {}, li("Di PC, buka halaman rilis GitHub: ", code("github.com/123syaifudin/slide-bar/releases")), li("Pilih rilis paling atas yang ", b("bukan"), " berawalan “lite-v”, lalu di bagian ", b("Assets"), " unduh ", code("Slide-Bar-Setup-x.x.x.exe"), "."), li("Buka file-nya dan ikuti langkah pasang. Slide Bar muncul di sisi layar.")),
+      mk("ol", {}, li("Di PC, buka halaman rilis GitHub: ", code("github.com/123syaifudin/slide-bar/releases")), li("Pilih rilis paling atas yang ", b("bukan"), " berawalan “hp-v”, lalu di bagian ", b("Assets"), " unduh ", code("Slide-Bar-Setup-x.x.x.exe"), "."), li("Buka file-nya dan ikuti langkah pasang. Slide Bar muncul di sisi layar.")),
       mk("div", { class: "tip" }, "Muncul layar biru “Windows protected your PC”? Klik ", b("More info"), " › ", b("Run anyway"), ". Ini wajar untuk aplikasi yang belum bersertifikat berbayar."),
       linkBtns(REL, "Buka halaman unduhan"),
       mark("pc")),
@@ -2189,6 +2366,7 @@ function unlock() {
   locked = false;
   pinBuf = "";
   $("#lock").classList.add("hidden");
+  checkShared();
 }
 $("#bio-btn").addEventListener("click", bioAuth);
 document.addEventListener("keydown", (e) => {
@@ -2244,6 +2422,10 @@ $("#set-company").addEventListener("input", (e) => L.set("company", e.target.val
 $("#set-remind").addEventListener("change", (e) => {
   L.set("remind", e.target.checked);
   if (e.target.checked) scheduleReminders().then(() => toast("Pengingat to-do aktif"));
+});
+$$("#lang-seg button").forEach((b) => {
+  b.classList.toggle("on", b.dataset.v === LANG);
+  b.addEventListener("click", () => { if (b.dataset.v === LANG) return; L.set("lang", b.dataset.v); location.reload(); });
 });
 function renderSettings() {
   if (document.activeElement !== $("#set-company")) $("#set-company").value = L.get("company", "");
@@ -2422,7 +2604,7 @@ async function showViewer() {
   if (!it) return;
   const img = $("#v-img");
   img.src = thumbCache.get(it.m) || "";
-  const when = new Date((it.d || 0) * 1000).toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const when = new Date((it.d || 0) * 1000).toLocaleString(LOC, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   $("#v-cap").replaceChildren(mk("b", {}, it.cap || it.n), mk("small", {}, [it.dir || "Tanpa folder", it.ex && it.ex !== "-" ? "diambil " + it.ex : "dikirim " + when, it.from].filter(Boolean).join(" · ")));
   $("#v-prev").classList.toggle("hidden", vIdx <= 0);
   $("#v-next").classList.toggle("hidden", vIdx >= vList.length - 1);
@@ -2496,10 +2678,10 @@ async function checkUpdate(manual) {
     if (!r.ok) return;
     const list = await r.json();
     const lite = list
-      .filter((x) => /^lite-v\d/.test(x.tag_name || "") && !x.draft)
+      .filter((x) => /^(lite|hp)-v\d/.test(x.tag_name || "") && !x.draft)
       .map((x) => {
         const apk = (x.assets || []).find((a) => /\.apk$/i.test(a.name || ""));
-        return { v: x.tag_name.replace(/^lite-v/, ""), url: x.html_url, apk: apk ? apk.browser_download_url : "", size: apk ? apk.size : 0 };
+        return { v: x.tag_name.replace(/^(lite|hp)-v/, ""), url: x.html_url, apk: apk ? apk.browser_download_url : "", size: apk ? apk.size : 0 };
       })
       .filter((x) => x.apk);
     const best = lite.sort((a, b) => (newer(a.v, b.v) ? -1 : 1))[0];
@@ -2581,6 +2763,7 @@ $("#onb-skip").addEventListener("click", () => (L.set("onboarded", true), $("#on
   renderPages();
   if (pair.paired) sync(false);
   onboarding();
+  watchShared();
   refreshQueue().then(() => pair.paired && flushQueue(false));
   setInterval(() => pair.paired && navigator.onLine !== false && flushQueue(false), 45e3);
   addEventListener("online", () => pair.paired && flushQueue(false));

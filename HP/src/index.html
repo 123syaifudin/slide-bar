@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="light dark" />
   <title>DeckCraft Lite</title>
   <link rel="stylesheet" href="app.css" />
+  <script src="bahasa.js"></script>
 </head>
 <body>
   <div class="app">
@@ -156,6 +157,7 @@
       <!-- Alat yang berjalan di HP -->
       <section class="page" id="p-tool">
         <header class="head"><div><small>Alat</small><h1 id="tool-title">Alat</h1></div><div class="hd-btns"><button class="round" id="tool-full" aria-label="Layar penuh"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4h4v4M8 20H4v-4M20 4l-6 6M4 20l6-6"/></svg></button><button class="round" data-go="tools" aria-label="Kembali ke daftar alat"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button></div></header>
+        <div class="tool-dev hidden" id="tool-dev"><b>UJI COBA</b><span>Hanya di HP ini</span><button class="link" id="tool-dev-n">Tidak ada error</button></div>
         <div class="toolframe" id="tool-box"></div>
         <button class="tool-fs" id="tool-fs" aria-label="Tampilkan bilah atas"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg></button>
       </section>
@@ -166,6 +168,7 @@
         <div class="appgrid" id="app-grid"></div>
         <button class="shop-banner" data-go="shop"><span class="sb-ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5l1.2-4.2A1.5 1.5 0 0 1 7.1 4.2h9.8a1.5 1.5 0 0 1 1.4 1.1l1.2 4.2"/><path d="M4.5 9.5a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0"/><path d="M5.5 12v6.3a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V12M10 19.8v-4.3h4v4.3"/></svg></span><span class="tx"><b>Shop</b><small id="shop-sub">Pasang alat baru — gratis, tanpa update aplikasi</small></span><span class="sb-go">Buka</span></button>
         <div class="card" id="cl-box"></div>
+        <button class="link devtry" id="dev-try" type="button">Coba alat buatan sendiri dari berkas…</button>
       </section>
 
       <!-- Shop -->
@@ -203,6 +206,7 @@
           <div class="frow"><span>Antrean kiriman</span><span class="muted" id="set-queue">—</span></div>
         </div>
         <div class="card list">
+          <div class="frow"><span data-raw>Bahasa / Language</span><div class="seg mini" id="lang-seg" data-raw><button data-v="id">Indonesia</button><button data-v="en">English</button></div></div>
           <div class="frow"><span>Tema</span><div class="seg mini" id="theme-seg"><button data-v="auto">Otomatis</button><button data-v="light">Terang</button><button data-v="dark">Gelap</button></div></div>
           <div class="frow"><span>Versi</span><span class="muted" id="ver"></span></div>
           <button class="frow linkrow" data-go="dev"><span>Developer &amp; donatur</span><span>›</span></button>

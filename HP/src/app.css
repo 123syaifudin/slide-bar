@@ -530,6 +530,12 @@ button:active:not(:disabled) { transform: scale(0.96); }
 #p-tool .toolframe { flex: 1; min-height: 0; border-radius: 0; }
 #p-tool .toolframe iframe { min-height: 0; height: 100%; }
 #p-tool.full .head { display: none; }
+.tool-dev { display: flex; align-items: center; gap: 10px; padding: 4px 14px; font-size: 13px; background: color-mix(in srgb, #ff9500 14%, transparent); }
+.tool-dev.hidden { display: none; }
+.tool-dev b { font-size: 11px; letter-spacing: 0.4px; }
+.tool-dev span { flex: 1; color: var(--text-2); }
+.tool-dev .link { min-height: 40px; }
+.devtry { align-self: center; min-height: 44px; }
 #p-tool .tool-fs { position: absolute; right: 10px; bottom: calc(14px + var(--safe-b, 0px)); width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--card) 88%, transparent); border: 1px solid var(--line, rgba(128,128,128,.25)); box-shadow: 0 4px 14px rgba(0,0,0,.22); z-index: 2; display: none; align-items: center; justify-content: center; }
 #p-tool.full .tool-fs { display: flex; }
 body.tool-open .tabs, body.tool-open .side { display: none !important; }

@@ -1,6 +1,6 @@
 [package]
 name = "slide-bar-lite"
-version = "0.8.0"
+version = "0.10.0"
 authors = ["XYZ Institut <https://www.misterx.web.id>"]
 homepage = "https://www.misterx.web.id"
 description = "Slide Bar Lite - teman HP untuk Slide Bar"
@@ -19,6 +19,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 base64 = "0.22"
 sha2 = "0.10"
+flate2 = "1"
 getrandom = "0.2"
 aes-gcm = "0.10"
 pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
