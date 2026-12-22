@@ -288,8 +288,21 @@ mod tests {
         let port = l.local_addr().unwrap().port();
         std::thread::spawn(move || {
             let (mut s, _) = l.accept().unwrap();
-            let mut b = [0u8; 8192];
-            let _ = s.read(&mut b);
+            // baca permintaan sampai habis: menutup sambungan dengan sisa data membuat sistem
+            // mengirim "connection reset", dan jawabannya bisa hilang di tengah jalan
+            let (mut req, mut b) = (Vec::new(), [0u8; 1024]);
+            loop {
+                let n = s.read(&mut b).unwrap();
+                req.extend_from_slice(&b[..n]);
+                let t = String::from_utf8_lossy(&req).to_lowercase();
+                let done = t.split_once("\r\n\r\n").is_some_and(|(h, isi)| {
+                    let len = h.lines().find_map(|l| l.strip_prefix("content-length:")).and_then(|v| v.trim().parse().ok()).unwrap_or(0);
+                    isi.len() >= len
+                });
+                if n == 0 || done {
+                    break;
+                }
+            }
             let _ = s.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n");
             for w in ["Satu", " dua", " tiga"] {
                 let _ = s.write_all(format!("data: {{\"choices\":[{{\"delta\":{{\"content\":\"{w}\"}}}}]}}\n\n").as_bytes());
