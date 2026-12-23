@@ -1,6 +1,6 @@
 [package]
 name = "slide-bar"
-version = "0.25.0"
+version = "0.25.1"
 authors = ["XYZ Institut <https://www.misterx.web.id>"]
 homepage = "https://www.misterx.web.id"
 description = "Slide Bar - sidebar desktop bergaya Apple"
@@ -21,6 +21,7 @@ sysinfo = { version = "0.37", default-features = false, features = ["system", "d
 base64 = "0.22"
 png = "0.17"
 arboard = { version = "3", default-features = false, features = ["image-data"] }
+tokio = { version = "1", default-features = false, features = ["rt-multi-thread"] }
 ureq = { version = "2", default-features = false, features = ["json", "native-tls"] }
 native-tls = "0.2"
 sha2 = "0.10"

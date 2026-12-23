@@ -2,10 +2,11 @@
 //! catatan galat terakhir. Tidak memuat isi data pengguna (hanya nama kunci dan ukurannya).
 
 use std::{
+    collections::VecDeque,
     fs,
     io::Write,
-    sync::{Arc, OnceLock},
-    time::Instant,
+    sync::{Arc, Mutex, OnceLock},
+    time::{Duration, Instant},
 };
 
 use serde_json::{json, Value};
@@ -34,6 +35,44 @@ pub fn init(app: &AppHandle) {
         old(i);
     }));
     log(&format!("mulai {}", app.package_info().version));
+}
+
+/// Perintah terakhir dari tampilan, untuk mencari penyebab macet (hanya namanya, bukan isinya).
+static LAST: Mutex<VecDeque<String>> = Mutex::new(VecDeque::new());
+
+pub fn note(cmd: &str) {
+    let mut l = LAST.lock().unwrap_or_else(|e| e.into_inner());
+    if l.back().is_some_and(|x| x == cmd) {
+        return;
+    }
+    if l.len() >= 8 {
+        l.pop_front();
+    }
+    l.push_back(cmd.into());
+}
+
+/// Periksa tiap 10 detik apakah thread utama dan pekerja masih menjawab. Bila tidak, catat perintah
+/// terakhirnya di `deckcraft.log`, supaya macet di laptop pengguna bisa ditelusuri.
+pub fn watch(app: AppHandle) {
+    let _ = std::thread::Builder::new().name("dc-jaga".into()).stack_size(256 * 1024).spawn(move || loop {
+        std::thread::sleep(Duration::from_secs(10));
+        for part in ["thread utama", "pekerja"] {
+            let (tx, rx) = std::sync::mpsc::channel::<()>();
+            let t0 = Instant::now();
+            if part == "pekerja" {
+                tauri::async_runtime::spawn(async move { let _ = tx.send(()); });
+            } else {
+                let _ = app.run_on_main_thread(move || { let _ = tx.send(()); });
+            }
+            if rx.recv_timeout(Duration::from_secs(6)).is_err() {
+                let l = LAST.lock().unwrap_or_else(|e| e.into_inner()).iter().cloned().collect::<Vec<_>>().join(", ");
+                log(&format!("MACET: {part} tidak menjawab. Perintah terakhir: {l}"));
+                if rx.recv().is_ok() {
+                    log(&format!("pulih setelah {} detik", t0.elapsed().as_secs()));
+                }
+            }
+        }
+    });
 }
 
 pub fn log(msg: &str) {

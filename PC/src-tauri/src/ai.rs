@@ -85,11 +85,10 @@ pub fn ai_status(app: AppHandle) -> Value {
 
 /* ---------------- Permintaan ---------------- */
 
-fn agent(local: bool) -> ureq::Agent {
+fn agent(local: bool, wait: u64) -> ureq::Agent {
     let mut b = ureq::AgentBuilder::new()
         .timeout_connect(Duration::from_secs(if local { 2 } else { 12 }))
-        // model lokal bisa lama memuat sebelum kata pertama keluar
-        .timeout_read(Duration::from_secs(if local { 300 } else { 90 }))
+        .timeout_read(Duration::from_secs(wait))
         .redirects(0);
     if !local {
         b = b.https_only(true);
@@ -131,14 +130,24 @@ fn explain(e: ureq::Error, id: &str, key: &str) -> String {
 }
 
 /// Daftar model yang bisa dipakai akun ini, langsung dari layanannya (jadi tidak pernah usang).
-#[tauri::command(async)]
-pub fn ai_models(app: AppHandle, provider_id: String) -> Result<Vec<String>, String> {
+#[tauri::command]
+pub async fn ai_models(app: AppHandle, provider_id: String) -> Result<Vec<String>, String> {
+    aside(move || models_now(app, provider_id)).await
+}
+
+/// Menunggu layanan AI bisa lama. Jalankan di thread tersendiri supaya pekerja runtime, yang juga
+/// membuka panel dan Pengaturan, tidak pernah ikut tertahan.
+async fn aside<T: Send + 'static>(f: impl FnOnce() -> Result<T, String> + Send + 'static) -> Result<T, String> {
+    tauri::async_runtime::spawn_blocking(f).await.map_err(|e| e.to_string())?
+}
+
+fn models_now(app: AppHandle, provider_id: String) -> Result<Vec<String>, String> {
     let (base, need) = provider(&provider_id)?;
     let key = keys(&app).remove(&provider_id).unwrap_or_default();
     if need && key.is_empty() {
         return Err("Isi kunci API dulu".into());
     }
-    let r = auth(agent(!need).get(&format!("{base}/models{}", if provider_id == "anthropic" { "?limit=100" } else { "" })), &provider_id, &key);
+    let r = auth(agent(!need, 15).get(&format!("{base}/models{}", if provider_id == "anthropic" { "?limit=100" } else { "" })), &provider_id, &key);
     let v: Value = r.call().map_err(|e| explain(e, &provider_id, &key))?.into_json().map_err(|_| "Jawaban layanan AI tidak terbaca".to_string())?;
     Ok(model_ids(&v))
 }
@@ -200,8 +209,12 @@ fn delta(line: &str) -> Result<Option<String>, String> {
 }
 
 /// Kirim percakapan; potongan jawaban mengalir lewat `on`. Mengembalikan `true` bila selesai utuh.
-#[tauri::command(async)]
-pub fn ai_chat(app: AppHandle, req: u64, provider_id: String, model: String, system: String, messages: Vec<Value>, on: Channel<String>) -> Result<bool, String> {
+#[tauri::command]
+pub async fn ai_chat(app: AppHandle, req: u64, provider_id: String, model: String, system: String, messages: Vec<Value>, on: Channel<String>) -> Result<bool, String> {
+    aside(move || chat_now(app, req, provider_id, model, system, messages, on)).await
+}
+
+fn chat_now(app: AppHandle, req: u64, provider_id: String, model: String, system: String, messages: Vec<Value>, on: Channel<String>) -> Result<bool, String> {
     let (base, need) = provider(&provider_id)?;
     let key = keys(&app).remove(&provider_id).unwrap_or_default();
     if need && key.is_empty() {
@@ -211,7 +224,8 @@ pub fn ai_chat(app: AppHandle, req: u64, provider_id: String, model: String, sys
         return Err("Pilih model dulu".into());
     }
     let path = if provider_id == "anthropic" { "messages" } else { "chat/completions" };
-    let r = auth(agent(!need).post(&format!("{base}/{path}")), &provider_id, &key);
+    // model lokal bisa lama memuat sebelum kata pertama keluar
+    let r = auth(agent(!need, if need { 90 } else { 300 }).post(&format!("{base}/{path}")), &provider_id, &key);
     let resp = r.send_json(body(&provider_id, &model, &system, &messages)).map_err(|e| explain(e, &provider_id, &key))?;
     let mut rd = BufReader::new(resp.into_reader().take(16 * 1024 * 1024));
     let mut line = Vec::new();
@@ -311,7 +325,7 @@ mod tests {
             }
             let _ = s.write_all(b"data: [DONE]\n\n");
         });
-        let r = agent(true).post(&format!("http://127.0.0.1:{port}/v1/chat/completions")).send_json(body("ollama", "m", "s", &[json!({"role":"user","text":"x"})])).unwrap();
+        let r = agent(true, 5).post(&format!("http://127.0.0.1:{port}/v1/chat/completions")).send_json(body("ollama", "m", "s", &[json!({"role":"user","text":"x"})])).unwrap();
         let mut out = String::new();
         for l in BufReader::new(r.into_reader()).lines() {
             if let Some(t) = delta(&l.unwrap()).unwrap() {

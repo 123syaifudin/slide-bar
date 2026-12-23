@@ -368,16 +368,9 @@ fn app_usage(state: State<AppState>) -> Value {
 
 /// Pengguna sedang aktif (dipanggil halaman, dibatasi).
 #[tauri::command]
-fn mem_touch(app: AppHandle) {
+fn mem_touch() {
     mem::touch();
-    // baru dipakai lagi setelah didiamkan: kembalikan performa normal
-    if IDLE_LOW.swap(false, Ordering::SeqCst) {
-        mem::set_all_low(&app, false, true);
-    }
 }
-
-/// Jendela yang tampil sedang diturunkan memorinya karena didiamkan.
-static IDLE_LOW: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Daftar proses DeckCraft (inti + WebView2), disegarkan paling sering tiap 60 detik.
 fn own_pids(app: &AppHandle) -> Vec<u32> {
@@ -394,7 +387,7 @@ fn own_pids(app: &AppHandle) -> Vec<u32> {
     cache.1.iter().map(|p| p.as_u32()).collect()
 }
 
-/// Saat DeckCraft didiamkan: WebView2 diminta memakai memori rendah, lalu working set semua
+/// Saat DeckCraft didiamkan: working set semua
 /// prosesnya dikembalikan ke Windows (sekali per masa diam).
 fn start_idle_trim(app: AppHandle) {
     mem::touch();
@@ -406,9 +399,8 @@ fn start_idle_trim(app: AppHandle) {
                 trimmed = false;
             } else if !trimmed {
                 trimmed = true;
-                IDLE_LOW.store(true, Ordering::SeqCst);
-                mem::set_all_low(&app, true, true);
-                std::thread::sleep(Duration::from_secs(2)); // beri waktu WebView2 membuang cache-nya
+                // Jendela tersembunyi sudah diturunkan oleh mem::hidden. Yang sedang tampil dibiarkan normal
+                // supaya tidak tersendat saat dipakai lagi.
                 mem::trim_pids(&own_pids(&app));
             }
         }
@@ -1445,169 +1437,22 @@ fn tr<'a>(s: &Value, id: &'a str, en: &'a str) -> &'a str {
     }
 }
 
+/// Banyak perintah menunggu jaringan (AI, Telegram, LAN) di pekerja runtime. Bawaannya hanya sebanyak
+/// inti prosesor: beberapa permintaan yang macet sudah cukup membuat semua jendela tidak bisa dibuka.
+/// Pekerja yang menganggur hanya tidur, jadi jumlahnya dibuat longgar.
+fn start_runtime() {
+    match tokio::runtime::Builder::new_multi_thread().worker_threads(32).thread_name("dc-kerja").enable_all().build() {
+        Ok(rt) => {
+            tauri::async_runtime::set(rt.handle().clone());
+            std::mem::forget(rt); // hidup selama aplikasi berjalan
+        }
+        Err(e) => eprintln!("runtime: {e}"), // pakai bawaan Tauri
+    }
+}
+
 fn main() {
-    let app = tauri::Builder::default()
-        // Cegah dua DeckCraft berjalan bersamaan; buka lagi = tampilkan yang sudah ada.
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            set_visible(app, Some(true));
-        }))
-        .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, None))
-        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        .manage(AppState {
-            sys: Mutex::new(System::new()),
-            procs: Mutex::new(System::new()),
-            own_cache: Mutex::new((Instant::now(), Vec::new())),
-            dock: Mutex::new(Dock { side: Side::Right, reserve: true, visible: true, size: 320.0 }),
-            screen_sig: Mutex::new(String::new()),
-            alarm_gen: AtomicU64::new(0),
-            panel: Mutex::new(PanelState::default()),
-            reminders: Mutex::new(Vec::new()),
-            fired: Mutex::new(std::collections::HashSet::new()),
-            capture: Mutex::new(None),
-            icons: cache::Lru::new(6 << 20),
-            bar_rect: Mutex::new((0, 0, 0, 0)),
-            keys: Mutex::new(String::new()),
-            remind_bell: std::sync::Condvar::new(),
-            settings_from: Mutex::new(None),
-        })
-        .manage(google::Google::default())
-        .manage(dock::DockState::default())
-        .manage(mem::MemState::default())
-        .manage(cap::Cap::default())
-        .manage(Arc::new(lan::Lan::default()))
-        .manage(Arc::new(phone::Phone::default()))
-        .manage(Arc::new(ext::Ext::default()))
-        .manage(Arc::new(aset::Aset::default()))
-        .manage(Arc::new(tg::Tg::default()))
-        .manage(Arc::new(donasi::Donasi::default()))
-        .setup(|app| {
-            let handle = app.handle().clone();
-            diag::init(&handle);
-            start_idle_trim(handle.clone());
-            let store = Store::load(&handle);
-            let settings = store.get("settings");
-            app.manage(store);
-            tg::autostart(&handle, app.state::<Arc<tg::Tg>>().inner().clone());
-            *app.state::<AppState>().dock.lock().unwrap_or_else(|e| e.into_inner()) = saved_dock(&settings);
-
-            // Efek kaca buram (Acrylic) khas Windows 10/11.
-            apply_blur(&handle, settings["blur"].as_bool().unwrap_or(true));
-
-            // Ikon di system tray.
-            let toggle = MenuItem::with_id(app, "toggle", tr(&settings, "Tampilkan / Sembunyikan  (Ctrl+Alt+B)", "Show / Hide  (Ctrl+Alt+B)"), true, None::<&str>)?;
-            let search_item = MenuItem::with_id(app, "search", tr(&settings, "Cari…  (Ctrl+Alt+Spasi)", "Search…  (Ctrl+Alt+Space)"), true, None::<&str>)?;
-            let settings_item = MenuItem::with_id(app, "settings", tr(&settings, "Pengaturan…", "Settings…"), true, None::<&str>)?;
-            let about = MenuItem::with_id(app, "about", tr(&settings, "Tentang DeckCraft", "About DeckCraft"), true, None::<&str>)?;
-            let quit = MenuItem::with_id(app, "quit", tr(&settings, "Keluar", "Quit"), true, None::<&str>)?;
-            let sep = tauri::menu::PredefinedMenuItem::separator(app)?;
-            let menu = Menu::with_items(app, &[&toggle, &search_item, &settings_item, &sep, &about, &quit])?;
-            let mut tray = TrayIconBuilder::with_id("main")
-                .tooltip("DeckCraft")
-                .menu(&menu)
-                .show_menu_on_left_click(false)
-                .on_menu_event(|app, e| match e.id.as_ref() {
-                    "toggle" => set_visible(app, None),
-                    "settings" | "about" => {
-                        let h = app.clone();
-                        let about = e.id.as_ref() == "about";
-                        tauri::async_runtime::spawn(async move {
-                            let _ = open_settings(h.clone(), None, None).await;
-                            if about {
-                                std::thread::sleep(Duration::from_millis(400));
-                                let _ = h.emit_to("settings", "settings-goto", "about");
-                            }
-                        });
-                    }
-                    "search" => {
-                        let h = app.clone();
-                        tauri::async_runtime::spawn(async move {
-                            let _ = open_search_inner(&h);
-                        });
-                    }
-                    "quit" => quit_app(app.clone()),
-                    _ => {}
-                })
-                .on_tray_icon_event(|tray, e| {
-                    if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = e {
-                        set_visible(tray.app_handle(), None);
-                    }
-                });
-            if let Some(icon) = app.default_window_icon() {
-                tray = tray.icon(icon.clone());
-            }
-            tray.build(app)?;
-
-            #[cfg(not(windows))]
-            clip::start(handle.clone());
-            #[cfg(windows)]
-            {
-                let (h, h2) = (handle.clone(), handle.clone());
-                dockwin::watch_events(
-                    move || clip::check(&h),
-                    move || {
-                        auto::on_foreground(&h2);
-                        *FG_REV.0.lock().unwrap_or_else(|e| e.into_inner()) += 1;
-                        FG_REV.1.notify_all();
-                    },
-                );
-            }
-            {
-                let h = handle.clone();
-                std::thread::spawn(move || {
-                    notify::register(&h);
-                    cache::disk_prune(&h);
-                });
-            }
-            start_reminder_thread(handle.clone());
-
-            // Pintasan keyboard global (bisa diubah di Pengaturan).
-            bind_keys(&handle, &settings);
-            apply_dock(&handle);
-
-            // Windows dimatikan / keluar akun: simpan semua pengaturan saat itu juga.
-            #[cfg(windows)]
-            {
-                let h = handle.clone();
-                dockwin::on_session_end(move || {
-                    if let Some(store) = h.try_state::<Arc<Store>>() {
-                        store.flush_now();
-                    }
-                });
-            }
-            // Berbagi di jaringan yang sama (aktif hanya bila dinyalakan pengguna).
-            start_services(handle.clone());
-            ext::start(handle.clone());
-
-            // Dock melayang (opsional). Saat mati, jendelanya tidak dibuat sama sekali.
-            dock::start(handle.clone());
-            bar_layer_watch(handle.clone());
-            let d = &settings["dock"];
-            if d["enabled"].as_bool().unwrap_or(false) {
-                let _ = dock::dock_config(
-                    handle.clone(),
-                    handle.state::<dock::DockState>(),
-                    true,
-                    d["mode"].as_str() != Some("always"),
-                    d["pos"].as_str().unwrap_or("auto").to_string(),
-                );
-            }
-            Ok(())
-        })
-        .on_window_event(|window, event| match event {
-            WindowEvent::ScaleFactorChanged { .. } if window.label() == "main" => apply_dock(window.app_handle()),
-            // Jendela panel tidak benar-benar ditutup, hanya disembunyikan.
-            WindowEvent::CloseRequested { api, .. } if window.label() == "main" => {
-                api.prevent_close();
-                set_visible(window.app_handle(), Some(false));
-            }
-            WindowEvent::CloseRequested { api, .. } if matches!(window.label(), "panel" | "search" | "picker" | "settings" | "dock") => {
-                api.prevent_close();
-                let _ = window.hide();
-            }
-            _ => {}
-        })
-        .invoke_handler(tauri::generate_handler![
+    start_runtime();
+    let handler: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::generate_handler![
             store::state_get,
             store::state_get_key,
             notify::notify_show,
@@ -1778,7 +1623,173 @@ fn main() {
             update::update_install_version,
             update::update_releases,
             update::update_releases_hp
-        ])
+    ];
+    let app = tauri::Builder::default()
+        // Cegah dua DeckCraft berjalan bersamaan; buka lagi = tampilkan yang sudah ada.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            set_visible(app, Some(true));
+        }))
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, None))
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .manage(AppState {
+            sys: Mutex::new(System::new()),
+            procs: Mutex::new(System::new()),
+            own_cache: Mutex::new((Instant::now(), Vec::new())),
+            dock: Mutex::new(Dock { side: Side::Right, reserve: true, visible: true, size: 320.0 }),
+            screen_sig: Mutex::new(String::new()),
+            alarm_gen: AtomicU64::new(0),
+            panel: Mutex::new(PanelState::default()),
+            reminders: Mutex::new(Vec::new()),
+            fired: Mutex::new(std::collections::HashSet::new()),
+            capture: Mutex::new(None),
+            icons: cache::Lru::new(6 << 20),
+            bar_rect: Mutex::new((0, 0, 0, 0)),
+            keys: Mutex::new(String::new()),
+            remind_bell: std::sync::Condvar::new(),
+            settings_from: Mutex::new(None),
+        })
+        .manage(google::Google::default())
+        .manage(dock::DockState::default())
+        .manage(mem::MemState::default())
+        .manage(cap::Cap::default())
+        .manage(Arc::new(lan::Lan::default()))
+        .manage(Arc::new(phone::Phone::default()))
+        .manage(Arc::new(ext::Ext::default()))
+        .manage(Arc::new(aset::Aset::default()))
+        .manage(Arc::new(tg::Tg::default()))
+        .manage(Arc::new(donasi::Donasi::default()))
+        .setup(|app| {
+            let handle = app.handle().clone();
+            diag::init(&handle);
+            diag::watch(handle.clone());
+            start_idle_trim(handle.clone());
+            let store = Store::load(&handle);
+            let settings = store.get("settings");
+            app.manage(store);
+            tg::autostart(&handle, app.state::<Arc<tg::Tg>>().inner().clone());
+            *app.state::<AppState>().dock.lock().unwrap_or_else(|e| e.into_inner()) = saved_dock(&settings);
+
+            // Efek kaca buram (Acrylic) khas Windows 10/11.
+            apply_blur(&handle, settings["blur"].as_bool().unwrap_or(true));
+
+            // Ikon di system tray.
+            let toggle = MenuItem::with_id(app, "toggle", tr(&settings, "Tampilkan / Sembunyikan  (Ctrl+Alt+B)", "Show / Hide  (Ctrl+Alt+B)"), true, None::<&str>)?;
+            let search_item = MenuItem::with_id(app, "search", tr(&settings, "Cari…  (Ctrl+Alt+Spasi)", "Search…  (Ctrl+Alt+Space)"), true, None::<&str>)?;
+            let settings_item = MenuItem::with_id(app, "settings", tr(&settings, "Pengaturan…", "Settings…"), true, None::<&str>)?;
+            let about = MenuItem::with_id(app, "about", tr(&settings, "Tentang DeckCraft", "About DeckCraft"), true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", tr(&settings, "Keluar", "Quit"), true, None::<&str>)?;
+            let sep = tauri::menu::PredefinedMenuItem::separator(app)?;
+            let menu = Menu::with_items(app, &[&toggle, &search_item, &settings_item, &sep, &about, &quit])?;
+            let mut tray = TrayIconBuilder::with_id("main")
+                .tooltip("DeckCraft")
+                .menu(&menu)
+                .show_menu_on_left_click(false)
+                .on_menu_event(|app, e| match e.id.as_ref() {
+                    "toggle" => set_visible(app, None),
+                    "settings" | "about" => {
+                        let h = app.clone();
+                        let about = e.id.as_ref() == "about";
+                        tauri::async_runtime::spawn(async move {
+                            let _ = open_settings(h.clone(), None, None).await;
+                            if about {
+                                std::thread::sleep(Duration::from_millis(400));
+                                let _ = h.emit_to("settings", "settings-goto", "about");
+                            }
+                        });
+                    }
+                    "search" => {
+                        let h = app.clone();
+                        tauri::async_runtime::spawn(async move {
+                            let _ = open_search_inner(&h);
+                        });
+                    }
+                    "quit" => quit_app(app.clone()),
+                    _ => {}
+                })
+                .on_tray_icon_event(|tray, e| {
+                    if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = e {
+                        set_visible(tray.app_handle(), None);
+                    }
+                });
+            if let Some(icon) = app.default_window_icon() {
+                tray = tray.icon(icon.clone());
+            }
+            tray.build(app)?;
+
+            #[cfg(not(windows))]
+            clip::start(handle.clone());
+            #[cfg(windows)]
+            {
+                let (h, h2) = (handle.clone(), handle.clone());
+                dockwin::watch_events(
+                    move || clip::check(&h),
+                    move || {
+                        auto::on_foreground(&h2);
+                        *FG_REV.0.lock().unwrap_or_else(|e| e.into_inner()) += 1;
+                        FG_REV.1.notify_all();
+                    },
+                );
+            }
+            {
+                let h = handle.clone();
+                std::thread::spawn(move || {
+                    notify::register(&h);
+                    cache::disk_prune(&h);
+                });
+            }
+            start_reminder_thread(handle.clone());
+
+            // Pintasan keyboard global (bisa diubah di Pengaturan).
+            bind_keys(&handle, &settings);
+            apply_dock(&handle);
+
+            // Windows dimatikan / keluar akun: simpan semua pengaturan saat itu juga.
+            #[cfg(windows)]
+            {
+                let h = handle.clone();
+                dockwin::on_session_end(move || {
+                    if let Some(store) = h.try_state::<Arc<Store>>() {
+                        store.flush_now();
+                    }
+                });
+            }
+            // Berbagi di jaringan yang sama (aktif hanya bila dinyalakan pengguna).
+            start_services(handle.clone());
+            ext::start(handle.clone());
+
+            // Dock melayang (opsional). Saat mati, jendelanya tidak dibuat sama sekali.
+            dock::start(handle.clone());
+            bar_layer_watch(handle.clone());
+            let d = &settings["dock"];
+            if d["enabled"].as_bool().unwrap_or(false) {
+                let _ = dock::dock_config(
+                    handle.clone(),
+                    handle.state::<dock::DockState>(),
+                    true,
+                    d["mode"].as_str() != Some("always"),
+                    d["pos"].as_str().unwrap_or("auto").to_string(),
+                );
+            }
+            Ok(())
+        })
+        .on_window_event(|window, event| match event {
+            WindowEvent::ScaleFactorChanged { .. } if window.label() == "main" => apply_dock(window.app_handle()),
+            // Jendela panel tidak benar-benar ditutup, hanya disembunyikan.
+            WindowEvent::CloseRequested { api, .. } if window.label() == "main" => {
+                api.prevent_close();
+                set_visible(window.app_handle(), Some(false));
+            }
+            WindowEvent::CloseRequested { api, .. } if matches!(window.label(), "panel" | "search" | "picker" | "settings" | "dock") => {
+                api.prevent_close();
+                let _ = window.hide();
+            }
+            _ => {}
+        })
+        .invoke_handler(move |i| {
+            diag::note(i.message.command());
+            handler(i)
+        })
         .build(tauri::generate_context!())
         .expect("gagal menjalankan DeckCraft");
 

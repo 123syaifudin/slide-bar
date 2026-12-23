@@ -27,7 +27,7 @@ async function start() {
   }
   hint.innerHTML = "Klik untuk mengambil warna · <kbd>Esc</kbd> batal";
   const url = await invoke("picker_data").catch(() => null);
-  if (!url) return;
+  if (!url) return finish(); // tidak ada yang ditampilkan: jangan menutupi layar
   const img = new Image();
   img.onload = () => {
     cv.width = img.naturalWidth;

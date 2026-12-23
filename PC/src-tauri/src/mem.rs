@@ -25,8 +25,8 @@ use tauri::{AppHandle, Manager, WebviewWindow};
 ///
 /// `--renderer-process-limit=1`   satu proses tampilan untuk semua jendela
 /// `BackForwardCache` dkk. mati   fitur peramban yang tidak pernah dipakai aplikasi ini
-/// `--js-flags=--optimize-for-size`   mesin JavaScript memilih hemat memori daripada kecepatan
-pub const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Translate,MediaRouter,OptimizationHints,BackForwardCache,SpareRendererForSitePerProcess --renderer-process-limit=1 --disable-background-networking --js-flags=--optimize-for-size";
+/// Jangan tambahkan `--js-flags=--optimize-for-size`: menghemat sedikit RAM, tetapi JavaScript jadi ±2,4× lebih lambat.
+pub const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Translate,MediaRouter,OptimizationHints,BackForwardCache,SpareRendererForSitePerProcess --renderer-process-limit=1 --disable-background-networking";
 
 #[derive(Default)]
 struct Sched {
@@ -118,21 +118,6 @@ pub fn set_low(window: &WebviewWindow, low: bool) {
     }
     #[cfg(not(windows))]
     let _ = (window, low);
-}
-
-/// Turunkan/kembalikan semua jendela sekaligus (dipakai saat DeckCraft didiamkan).
-/// Jendela yang sedang tampil hanya diturunkan bila `include_visible`.
-pub fn set_all_low(app: &AppHandle, low: bool, include_visible: bool) {
-    for w in app.webview_windows().into_values() {
-        let vis = w.is_visible().unwrap_or(true);
-        if low && vis && !include_visible {
-            continue;
-        }
-        if !low && !vis {
-            continue;
-        }
-        set_low(&w, low);
-    }
 }
 
 /// Memori pribadi (byte) satu proses, seperti kolom "Memory" di Task Manager.

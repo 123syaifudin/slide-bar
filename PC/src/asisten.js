@@ -19,7 +19,7 @@ const AsistenTool = (() => {
   const S = (p) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const IC = { set: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', neu: '<path d="M12 5v14M5 12h14"/>', clip: '<rect x="8" y="4" width="8" height="4" rx="1"/><path d="M16 6h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2"/>', scr: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 10h8M8 14h5"/>', img: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 16l4.500-4.500L20 20M15 9h.01"/>', send: '<path d="M12 19V5M6 11l6-6 6 6"/>', stop: '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>' };
   const cfg = () => ({ provider: "", model: "", ...(settings().ai || {}) });
-  let page = "chat", req = 0, busy = false, attach = null, msgs = null, live = "", status = {}, models = [];
+  let page = "chat", req = 0, busy = false, loading = 0, halt = null, attach = null, msgs = null, live = "", status = {}, models = [];
 
   const load = () => (msgs ||= (Store.get("aiChat", []) || []).slice(-40));
   const save = () => Store.set("aiChat", msgs.slice(-40).map(({ role, text, img }) => ({ role, text: text.slice(0, 16000), ...(img ? { img: true } : {}) })));
@@ -221,7 +221,9 @@ Leave out "at" when no time was given. To suggest a web page use {"do":"open","u
     send(prompt);
   }
   function stop() {
-    if (busy) invoke("ai_cancel", { req }).catch(() => {});
+    if (!busy) return;
+    invoke("ai_cancel", { req }).catch(() => {});
+    if (halt) halt(); // jangan menunggu layanan yang tidak menjawab
   }
   async function send(text) {
     text = String(text || "").trim();
@@ -252,8 +254,10 @@ Leave out "at" when no time was given. To suggest a web page use {"do":"open","u
       // hanya gambar terakhir yang ikut, dan 16 pesan terakhir, supaya kuota tidak boros
       const list = msgs.slice(0, -1).filter((x) => !x.err).slice(-16).map((x, i, l) => ({ role: x.role, text: x.text, ...(x.image && i >= l.length - 3 ? { image: x.image } : {}) }));
       while (list.length && list[0].role !== "user") list.shift();
-      await invoke("ai_chat", { req: mine, providerId: c.provider, model: c.model, system: SYSTEM(), messages: list, on: ch });
-      if (!a.text) a.text = L("(tidak ada jawaban)", "(no answer)");
+      const stopped = new Promise((r) => (halt = () => r("stop")));
+      const r = await Promise.race([invoke("ai_chat", { req: mine, providerId: c.provider, model: c.model, system: SYSTEM(), messages: list, on: ch }), stopped]);
+      ch.onmessage = () => {};
+      if (!a.text) a.text = r === "stop" ? L("(dihentikan)", "(stopped)") : L("(tidak ada jawaban)", "(no answer)");
     } catch (e) {
       if (a.text) msgs.push({ role: "assistant", text: "", err: SB.tr(String(e)) });
       else a.err = SB.tr(String(e));
@@ -261,6 +265,8 @@ Leave out "at" when no time was given. To suggest a web page use {"do":"open","u
     cancelAnimationFrame(raf);
     a.live = false;
     busy = false;
+    halt = null;
+    if (!msgs.includes(a)) return void (page === "chat" && drawChat()); // percakapan baru sudah dimulai
     msgs = msgs.filter((x) => x.role === "user" || x.text || x.err);
     Store.set("aiChat", msgs.filter((x) => !x.err).slice(-40).map(({ role, text, img }) => ({ role, text: text.slice(0, 16000), ...(img ? { img: true } : {}) })));
     if (page === "chat" && view() && view().children.length) drawChat();
@@ -277,7 +283,7 @@ Leave out "at" when no time was given. To suggest a web page use {"do":"open","u
     const g = el("div", "ai-prov");
     for (const [id, n, d] of PROV) {
       const x = el("button", "ai-pv" + (c.provider === id ? " on" : ""), `<b data-raw>${n}</b><small>${d}</small>${(status[id] || {}).key ? `<em>${L("Kunci tersimpan", "Key saved")}</em>` : ""}`);
-      x.addEventListener("click", () => { models = []; patchSettings({ ai: { provider: id, model: "" } }); drawSet(); });
+      x.addEventListener("click", () => { models = []; loading = 0; patchSettings({ ai: { provider: id, model: "" } }); drawSet(); });
       g.append(x);
     }
     b.append(g);
@@ -314,7 +320,8 @@ Leave out "at" when no time was given. To suggest a web page use {"do":"open","u
         s.addEventListener("change", () => { if (!s.value) return; patchSettings({ ai: { provider: c.provider, model: s.value } }); page = "chat"; render(); });
         mr.append(s);
       }
-      const f = el("button", "pill-btn", models.length ? "↻" : L("Muat model", "Load models"));
+      const f = el("button", "pill-btn", loading ? L("Memuat…", "Loading…") : models.length ? "↻" : L("Muat model", "Load models"));
+      f.disabled = !!loading;
       f.addEventListener("click", fetchModels);
       mr.append(f);
       box.append(mr);
@@ -328,9 +335,10 @@ Leave out "at" when no time was given. To suggest a web page use {"do":"open","u
     v.append(b);
   }
   async function fetchModels() {
-    const s = $("#ai-ms");
-    if (s) s.textContent = L("Memuat…", "Loading…");
-    try { models = (await invoke("ai_models", { providerId: cfg().provider })) || []; if (!models.length) toast(isLocal(cfg().provider) ? L("Belum ada model. Unduh satu dulu di aplikasinya.", "No models yet. Download one in the app first.") : L("Tidak ada model untuk akun ini", "No models for this account")); } catch (e) { models = []; toast(String(e)); }
+    if (loading) return; // satu permintaan saja, sekeras apa pun tombolnya ditekan
+    const mine = (loading = Date.now()), who = cfg().provider;
+    drawSet();
+    try { const l = (await invoke("ai_models", { providerId: who })) || []; if (loading !== mine) return; loading = 0; models = l; if (!models.length) toast(isLocal(cfg().provider) ? L("Belum ada model. Unduh satu dulu di aplikasinya.", "No models yet. Download one in the app first.") : L("Tidak ada model untuk akun ini", "No models for this account")); } catch (e) { if (loading !== mine) return; loading = 0; models = []; toast(String(e)); }
     if (page === "set") drawSet();
   }
 

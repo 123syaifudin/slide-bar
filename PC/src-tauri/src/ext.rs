@@ -458,7 +458,7 @@ pub fn ext_dev_add(app: AppHandle, path: String) -> Result<Value, String> {
 }
 
 /// Isi alat untuk dijalankan di kotak pasir. Sidik jari dicek ulang.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn ext_source(app: AppHandle, id: String) -> Result<String, String> {
     let meta = installed(&app)[&id].clone();
     if meta["dev"].as_bool() == Some(true) {
