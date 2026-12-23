@@ -399,8 +399,6 @@ fn start_idle_trim(app: AppHandle) {
                 trimmed = false;
             } else if !trimmed {
                 trimmed = true;
-                // Jendela tersembunyi sudah diturunkan oleh mem::hidden. Yang sedang tampil dibiarkan normal
-                // supaya tidak tersendat saat dipakai lagi.
                 mem::trim_pids(&own_pids(&app));
             }
         }
@@ -423,7 +421,6 @@ fn apply_dock(app: &AppHandle) {
         if !dock.visible {
             win::appbar_remove(raw);
             let _ = window.hide();
-            mem::set_low(&window, true);
             return;
         }
         let edge = match dock.side {
@@ -472,7 +469,6 @@ fn apply_dock(app: &AppHandle) {
     let was_visible = window.is_visible().unwrap_or(false);
     if !was_visible {
         let _ = window.show();
-        mem::set_low(&window, false);
     }
     if !was_visible {
         let _ = app.emit_to("main", "bar-show", ());
@@ -573,7 +569,13 @@ fn refresh_dock(app: AppHandle) {
         // bilah bergeser dari tempatnya (mis. taskbar baru siap setelah Windows menyala)?
         let want = *state.bar_rect.lock().unwrap_or_else(|e| e.into_inner());
         let moved = dockwin::rect(hwnd.0 as isize).is_some_and(|r| r != want);
-        if changed || moved {
+        // Windows bisa menolak kotak itu (mis. bilah lain di tepi yang sama): cukup dicoba 3 kali,
+        // jangan menata ulang layar tiap 4 detik selamanya
+        static TRIES: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        if changed || !moved {
+            TRIES.store(0, Ordering::SeqCst);
+        }
+        if changed || (moved && TRIES.fetch_add(1, Ordering::SeqCst) < 3) {
             apply_dock(&app);
         }
     }
@@ -687,7 +689,7 @@ fn hide_settings_now(app: &AppHandle) {
         if w.is_visible().unwrap_or(false) {
             let _ = w.hide();
             *app.state::<AppState>().settings_from.lock().unwrap_or_else(|e| e.into_inner()) = Some(Instant::now());
-            mem::hidden(app, "settings", Some(Duration::from_secs(10)));
+            mem::hidden(app, "settings", Some(Duration::from_secs(25)));
         }
     }
 }
@@ -861,7 +863,7 @@ fn hide_panel_now(app: &AppHandle) {
             app.state::<AppState>().panel.lock().unwrap_or_else(|e| e.into_inner()).hidden_at = Some(Instant::now());
             // alat yang diizinkan berjalan di latar hidup di jendela ini: jangan dihancurkan
             let keep = PANEL_HOLD.load(Ordering::SeqCst);
-            mem::hidden(app, "panel", (!keep).then_some(Duration::from_secs(20)));
+            mem::hidden(app, "panel", (!keep).then_some(Duration::from_secs(60)));
         }
     }
 }
@@ -874,7 +876,7 @@ fn panel_hold(app: AppHandle, on: bool) {
     let was = PANEL_HOLD.swap(on, Ordering::SeqCst);
     let hidden = app.get_webview_window("panel").is_some_and(|p| !p.is_visible().unwrap_or(true));
     if was != on && hidden {
-        mem::hidden(&app, "panel", (!on).then_some(Duration::from_secs(20)));
+        mem::hidden(&app, "panel", (!on).then_some(Duration::from_secs(60)));
     }
 }
 
@@ -891,6 +893,31 @@ fn hide_panel(app: AppHandle) {
 /// Buka panel alat. `ax`,`ay` = titik tombol yang diklik (piksel logis di dalam bar).
 #[tauri::command]
 async fn open_panel(app: AppHandle, tool: String, ax: f64, ay: f64) -> Result<(), String> {
+    open_panel_at(app, tool, ax, ay, true)
+}
+
+/// Nomor pembukaan panel terakhir, dan nomor yang sudah dijawab halamannya.
+static PANEL_SEQ: AtomicU64 = AtomicU64::new(0);
+static PANEL_ACK: AtomicU64 = AtomicU64::new(0);
+
+/// Halaman panel sudah menampilkan alat yang diminta.
+#[tauri::command]
+fn panel_ready() {
+    PANEL_ACK.store(PANEL_SEQ.load(Ordering::SeqCst), Ordering::SeqCst);
+}
+
+/// Jalankan `f` setelah `ms`, hanya bila panel tidak dibuka lagi sementara itu.
+fn panel_later(app: &AppHandle, ms: u64, f: impl FnOnce(&AppHandle) + Send + 'static) {
+    let (app, seq) = (app.clone(), PANEL_SEQ.load(Ordering::SeqCst));
+    let _ = std::thread::Builder::new().name("dc-panel".into()).stack_size(256 * 1024).spawn(move || {
+        std::thread::sleep(Duration::from_millis(ms));
+        if PANEL_SEQ.load(Ordering::SeqCst) == seq {
+            f(&app);
+        }
+    });
+}
+
+fn open_panel_at(app: AppHandle, tool: String, ax: f64, ay: f64, retry: bool) -> Result<(), String> {
     let state = app.state::<AppState>();
     let existing = app.get_webview_window("panel");
 
@@ -905,6 +932,8 @@ async fn open_panel(app: AppHandle, tool: String, ax: f64, ay: f64) -> Result<()
             drop(ps);
             if visible {
                 let _ = app.emit_to("panel", "panel-close", ());
+                // halamannya tidak menanggapi: tutup dari sini, jangan tinggalkan jendela kosong
+                panel_later(&app, 700, hide_panel_now);
             }
             return Ok(());
         }
@@ -928,6 +957,8 @@ async fn open_panel(app: AppHandle, tool: String, ax: f64, ay: f64) -> Result<()
         ps.wide = wide;
     }
 
+    PANEL_SEQ.fetch_add(1, Ordering::SeqCst);
+    let fresh = existing.is_none();
     let panel = match existing {
         Some(p) => {
             let _ = app.emit_to("panel", "panel-open", serde_json::json!({ "tool": tool, "from": from }));
@@ -952,6 +983,20 @@ async fn open_panel(app: AppHandle, tool: String, ax: f64, ay: f64) -> Result<()
     let _ = panel.show();
     let _ = panel.set_focus();
     mem::shown(&app, "panel");
+    // Halaman panel tidak menjawab (macet atau galat): buang jendelanya dan buka sekali lagi.
+    panel_later(&app, if fresh { 15_000 } else { 3_000 }, move |app| {
+        if PANEL_ACK.load(Ordering::SeqCst) >= PANEL_SEQ.load(Ordering::SeqCst) {
+            return;
+        }
+        diag::log(&format!("panel tidak menjawab saat membuka {tool}; jendelanya dibuat ulang"));
+        if let Some(p) = app.get_webview_window("panel") {
+            let _ = p.destroy();
+        }
+        std::thread::sleep(Duration::from_millis(400));
+        if retry {
+            let _ = open_panel_at(app.clone(), tool, ax, ay, false);
+        }
+    });
     Ok(())
 }
 
@@ -1202,7 +1247,7 @@ fn hide_search_now(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("search") {
         if w.is_visible().unwrap_or(false) {
             let _ = w.hide();
-            mem::hidden(app, "search", Some(Duration::from_secs(20)));
+            mem::hidden(app, "search", Some(Duration::from_secs(60)));
         }
     }
 }
@@ -1451,6 +1496,7 @@ fn start_runtime() {
 }
 
 fn main() {
+    diag::after_restart();
     start_runtime();
     let handler: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::generate_handler![
             store::state_get,
@@ -1546,6 +1592,7 @@ fn main() {
             hide_settings,
             open_panel,
             hide_panel,
+            panel_ready,
             panel_hold,
             schedule_alarm,
             dock::dock_config,
@@ -1629,6 +1676,7 @@ fn main() {
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             set_visible(app, Some(true));
         }))
+        .plugin(diag::guard())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, None))
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())

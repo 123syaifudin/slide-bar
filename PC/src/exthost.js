@@ -450,9 +450,14 @@ const ExtHost = (() => {
     await Store.load("ext:" + id);
     sec.innerHTML = `<div class="ext-load"><span class="ext-spin"></span>Memuat alat…</div>`;
     let html;
+    const turn = (sec._turn = (sec._turn || 0) + 1);
+    // sudah pindah alat, atau diklik lagi, selagi memuat: jangan membuat bingkai yang tidak terlihat
+    const stale = () => sec._turn !== turn || (!window.SB_FULL && !sec.classList.contains("on"));
     try {
       html = await invoke("ext_source", { id });
+      if (stale()) return;
     } catch (e) {
+      if (stale()) return;
       sec.innerHTML = `<div class="ext-err"><b>Alat tidak bisa dibuka</b><p>${esc(String(e))}</p></div>`;
       const b = el("button", "pill-btn primary", "Buka Toko Alat");
       b.addEventListener("click", () => window.dispatchEvent(new CustomEvent("open-tool", { detail: "store" })));
@@ -520,7 +525,7 @@ const ExtHost = (() => {
   /* Hemat memori: hanya KEEP alat terakhir yang tetap hidup; alat yang tidak
      dilihat selama IDLE ms ditutup. Data alat aman (tersimpan lewat SBX.set),
      dan alat dibuka ulang otomatis saat diklik lagi. */
-  const KEEP = 2, IDLE = 4 * 60 * 1000;
+  const KEEP = 1, IDLE = 4 * 60 * 1000;
   const used = new Map(); // id → terakhir dilihat
 
   /* Alat di latar: paling banyak 3, paling lama 12 jam, dan dihentikan bila memori DeckCraft
@@ -567,7 +572,7 @@ const ExtHost = (() => {
     return !!(sec && sec.classList.contains("on") && !document.hidden);
   };
   function trim(keep) {
-    const ids = [...frames.keys()].filter((x) => x !== keep && !isDev(x) && !bg.has(x));
+    const ids = [...frames.keys()].filter((x) => x !== keep && !bg.has(x));
     ids.sort((a, b) => (used.get(b) || 0) - (used.get(a) || 0));
     ids.slice(KEEP - 1).forEach((x) => !visible(x) && unmount(x));
   }
@@ -611,5 +616,5 @@ const ExtHost = (() => {
     f.contentWindow.postMessage({ sbxEvent: "drop", data: { key, count: paths.length, names: paths.slice(0, 50).map((p) => p.split(/[\\/]/).pop()) } }, "*");
   }
 
-  return { show, unmount, reload, build, bgStop, wantsDrop, drag, drop, setKeepOpen: (fn) => (keepOpen = fn), logs: (id) => logs.get(id) || [], ids: () => [...frames.keys()] };
+  return { show, trim, unmount, reload, build, bgStop, wantsDrop, drag, drop, setKeepOpen: (fn) => (keepOpen = fn), logs: (id) => logs.get(id) || [], ids: () => [...frames.keys()] };
 })();

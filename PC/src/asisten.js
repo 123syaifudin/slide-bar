@@ -19,7 +19,7 @@ const AsistenTool = (() => {
   const S = (p) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const IC = { set: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', neu: '<path d="M12 5v14M5 12h14"/>', clip: '<rect x="8" y="4" width="8" height="4" rx="1"/><path d="M16 6h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2"/>', scr: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 10h8M8 14h5"/>', img: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 16l4.500-4.500L20 20M15 9h.01"/>', send: '<path d="M12 19V5M6 11l6-6 6 6"/>', stop: '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>' };
   const cfg = () => ({ provider: "", model: "", ...(settings().ai || {}) });
-  let page = "chat", req = 0, busy = false, loading = 0, halt = null, attach = null, msgs = null, live = "", status = {}, models = [];
+  let adding = false, note = "", page = "chat", req = 0, busy = false, loading = 0, halt = null, attach = null, msgs = null, live = "", status = {}, models = [];
 
   const load = () => (msgs ||= (Store.get("aiChat", []) || []).slice(-40));
   const save = () => Store.set("aiChat", msgs.slice(-40).map(({ role, text, img }) => ({ role, text: text.slice(0, 16000), ...(img ? { img: true } : {}) })));
@@ -130,7 +130,7 @@ Leave out "at" when no time was given. To suggest a web page use {"do":"open","u
     hd.append(mb, nb);
     const log = el("div", "ai-log");
     if (!msgs.length) {
-      const e = el("div", "ai-hi", `<b>${L("Mau dibantu apa?", "What can I help with?")}</b>`);
+      const e = el("div", "ai-hi", `<b>${L("Mau dibantu apa?", "What can I help with?")}</b><p>${L("Ketik pertanyaan di kotak bawah lalu tekan Enter. Atau salin teks (Ctrl+C) di aplikasi mana pun, lalu pilih salah satu:", "Type a question below and press Enter. Or copy text (Ctrl+C) in any app, then pick one:")}</p>`);
       const g = el("div", "ai-q");
       for (const [t, p, clip] of [
         [L("Ringkas clipboard", "Summarise clipboard"), L("Ringkas teks ini menjadi poin penting.", "Summarise this text into key points."), 1],
@@ -273,72 +273,120 @@ Leave out "at" when no time was given. To suggest a web page use {"do":"open","u
   }
 
   /* ---------- Pengaturan ---------- */
+  /** Model bawaan yang wajar (cepat dan murah), supaya pengguna baru tidak harus memilih dari daftar panjang. */
+  function pickModel(p, l) {
+    const want = { gemini: [/^gemini-[\d.]+-flash$/, /flash(?!.*(lite|preview|exp|live))/, /flash/], anthropic: [/sonnet/, /haiku/], openai: [/^gpt-[\d.]+-mini$/, /^gpt.*mini$/, /^gpt/], groq: [/llama.*70b/, /gpt-oss/, /llama/], openrouter: [/:free$/, /flash/, /mini/] }[p] || [];
+    for (const r of want) { const m = l.filter((x) => r.test(x)); if (m.length) return m[m.length - 1]; } // daftar urut nama: yang terakhir = versi terbaru
+    return l[0] || "";
+  }
   async function drawSet() {
     const v = view();
     const c = cfg();
     try { status = (await invoke("ai_status")) || {}; } catch (_) {}
-    v.innerHTML = `<header class="vh"><h1>${L("Asisten", "Assistant")}</h1><span class="vh-meta">${L("Pilih mesinnya", "Choose its engine")}</span></header>`;
+    if (page !== "set") return;
+    const has = !!(status[c.provider] || {}).key, local = isLocal(c.provider);
+    v.innerHTML = `<header class="vh"><h1>${L("Asisten", "Assistant")}</h1><span class="vh-meta">${L("Sekali saja di awal", "One-time setup")}</span></header>`;
     const b = el("div", "tool-body");
-    b.append(el("p", "ln-note", L("Asisten memakai akun atau model Anda sendiri, tanpa server DeckCraft di tengahnya. Layanan internet biasanya menagih menurut pemakaian ke akun Anda.", "The assistant uses your own account or model, with no DeckCraft server in between. Internet services usually bill your account by usage.")));
+    const step = (n, t, ok) => el("div", "ai-step" + (ok ? " ok" : ""), `<i>${ok ? "✓" : n}</i><b>${t}</b>`);
+
+    b.append(step(1, L("Pilih layanan AI", "Choose an AI service"), !!c.provider));
     const g = el("div", "ai-prov");
     for (const [id, n, d] of PROV) {
       const x = el("button", "ai-pv" + (c.provider === id ? " on" : ""), `<b data-raw>${n}</b><small>${d}</small>${(status[id] || {}).key ? `<em>${L("Kunci tersimpan", "Key saved")}</em>` : ""}`);
-      x.addEventListener("click", () => { models = []; loading = 0; patchSettings({ ai: { provider: id, model: "" } }); drawSet(); });
+      x.addEventListener("click", () => {
+        if (c.provider === id) return;
+        models = []; loading = 0; note = ""; adding = false;
+        patchSettings({ ai: { provider: id, model: "" } });
+        if ((status[id] || {}).key) fetchModels(); else drawSet();
+      });
       g.append(x);
     }
     b.append(g);
+
     if (c.provider) {
       const p = PROV.find((x) => x[0] === c.provider);
+      const ready = local || has;
+      b.append(step(2, local ? L(`Nyalakan ${p[1]} di laptop ini`, `Start ${p[1]} on this PC`) : L("Tempel kunci API", "Paste the API key"), !local && has));
       const box = el("div", "opts");
-      if (!isLocal(c.provider)) {
-        const r = el("div", "opt", `<span class="opt-l">${L("Kunci API", "API key")}<small>${L("Dienkripsi di laptop ini. Tidak ikut sinkron atau cadangan.", "Encrypted on this PC. Not synced or backed up.")}</small></span>`);
+      if (!local && (!has || adding)) {
+        const r = el("div", "ai-key");
         const i = el("input", "txt");
         i.type = "password"; i.autocomplete = "off"; i.spellcheck = false;
-        i.placeholder = (status[c.provider] || {}).key ? "••••••••••••" : L("Tempel kunci di sini", "Paste the key here");
-        const sv = el("button", "pill-btn primary", L("Simpan", "Save"));
-        const put = async () => { try { await invoke("ai_key_set", { providerId: c.provider, key: i.value }); i.value = ""; toast(L("Kunci disimpan", "Key saved")); fetchModels(); } catch (e) { toast(String(e)); } };
-        sv.addEventListener("click", () => i.value.trim() && put());
-        i.addEventListener("keydown", (e) => e.key === "Enter" && i.value.trim() && put());
+        i.placeholder = L("Tempel kunci", "Paste key");
+        const sv = el("button", "pill-btn primary", L("Simpan & sambungkan", "Save & connect"));
+        const put = async () => {
+          if (!i.value.trim()) return i.focus();
+          sv.disabled = true;
+          try { await invoke("ai_key_set", { providerId: c.provider, key: i.value }); adding = false; fetchModels(); } catch (e) { note = SB.tr(String(e)); drawSet(); }
+        };
+        sv.addEventListener("click", put);
+        i.addEventListener("keydown", (e) => e.key === "Enter" && put());
         r.append(i, sv);
-        if ((status[c.provider] || {}).key) {
-          const rm = el("button", "pill-btn", L("Hapus kunci", "Remove key"));
-          rm.addEventListener("click", async () => { await invoke("ai_key_set", { providerId: c.provider, key: "" }).catch(() => {}); models = []; patchSettings({ ai: { provider: c.provider, model: "" } }); drawSet(); });
-          r.append(rm);
-        }
         box.append(r);
+        setTimeout(() => i.focus(), 60);
       }
-      const how = el("div", "opt", `<span class="opt-l">${isLocal(c.provider) ? L("Belum terpasang?", "Not installed yet?") : L("Belum punya kunci?", "No key yet?")}<small>${isLocal(c.provider) ? L("Pasang, unduh satu model, lalu nyalakan servernya", "Install it, download a model, then start its server") : L("Dibuat di situs resminya", "Created on the official site")}</small></span>`);
-      const hb = el("button", "pill-btn", L("Buka situs ↗", "Open site ↗"));
-      hb.addEventListener("click", () => invoke("open_url", { url: p[3] }).catch((e) => toast(String(e))));
-      how.append(hb);
-      box.append(how);
-      const mr = el("div", "opt", `<span class="opt-l">Model<small id="ai-ms">${models.length ? `<span data-raw>${models.length}</span> ${L("tersedia", "available")}` : L("Ambil daftar model dari layanan", "Get the model list from the service")}</small></span>`);
-      if (models.length) {
-        const s = el("select");
-        s.dataset.raw = "";
-        s.append(new Option(L("Pilih model…", "Choose a model…"), ""), ...models.map((m) => new Option(m, m, false, m === c.model)));
-        s.addEventListener("change", () => { if (!s.value) return; patchSettings({ ai: { provider: c.provider, model: s.value } }); page = "chat"; render(); });
-        mr.append(s);
+      const row = el("div", "opt", `<span class="opt-l">${local ? L("Belum terpasang?", "Not installed yet?") : has ? L("Kunci tersimpan", "Key saved") : L("Belum punya kunci?", "No key yet?")}<small>${local ? L("Pasang, unduh satu model, lalu nyalakan servernya", "Install it, download a model, then start its server") : has ? L("Dienkripsi di laptop ini, tidak ikut sinkron", "Encrypted on this PC, never synced") : L("Buat di situs resminya, salin, lalu tempel di atas", "Create one on the official site, copy it, then paste it above")}</small></span>`);
+      if (!local && has) {
+        const ch = el("button", "pill-btn", L("Ganti", "Change"));
+        ch.addEventListener("click", () => { adding = !adding; drawSet(); });
+        const rm = el("button", "pill-btn", L("Hapus", "Remove"));
+        rm.addEventListener("click", async () => { await invoke("ai_key_set", { providerId: c.provider, key: "" }).catch(() => {}); models = []; note = ""; patchSettings({ ai: { provider: c.provider, model: "" } }); drawSet(); });
+        row.append(ch, rm);
+      } else {
+        const hb = el("button", "pill-btn", L("Buka situs ↗", "Open site ↗"));
+        hb.addEventListener("click", () => invoke("open_url", { url: p[3] }).catch((e) => toast(String(e))));
+        row.append(hb);
       }
-      const f = el("button", "pill-btn", loading ? L("Memuat…", "Loading…") : models.length ? "↻" : L("Muat model", "Load models"));
-      f.disabled = !!loading;
-      f.addEventListener("click", fetchModels);
-      mr.append(f);
-      box.append(mr);
+      box.append(row);
       b.append(box);
+
+      if (ready) {
+        b.append(step(3, L("Mulai mengobrol", "Start chatting"), !!c.model));
+        const box2 = el("div", "opts");
+        const mr = el("div", "opt", `<span class="opt-l">Model<small>${loading ? L("Menghubungi layanan…", "Contacting the service…") : c.model ? `<span data-raw>${esc(c.model)}</span>` : L("Dipilihkan otomatis", "Picked automatically")}</small></span>`);
+        if (models.length) {
+          const s = el("select");
+          s.dataset.raw = "";
+          s.append(...models.map((m) => new Option(m, m, false, m === c.model)));
+          s.addEventListener("change", () => { patchSettings({ ai: { provider: c.provider, model: s.value } }); drawSet(); });
+          mr.append(s);
+        }
+        const f = el("button", "pill-btn", loading ? L("Menyambung…", "Connecting…") : models.length ? "↻" : c.model ? L("Ganti model", "Change model") : L("Sambungkan", "Connect"));
+        f.disabled = !!loading;
+        f.addEventListener("click", fetchModels);
+        mr.append(f);
+        box2.append(mr);
+        b.append(box2);
+      }
+      if (note) b.append(el("div", "ai-note", esc(note)));
+      if (ready && c.model) {
+        const ok = el("button", "pill-btn primary ai-go", L("Mulai mengobrol", "Start chatting"));
+        ok.addEventListener("click", () => ((page = "chat"), render()));
+        b.append(ok);
+      }
     }
-    if (c.provider && c.model) {
-      const ok = el("button", "pill-btn", L("Kembali ke percakapan", "Back to chat"));
-      ok.addEventListener("click", () => ((page = "chat"), render()));
-      b.append(ok);
-    }
+    b.append(el("p", "ln-note", L("Pesan dikirim langsung ke layanan yang Anda pilih, tidak lewat server DeckCraft. Layanan internet biasanya menagih ke akun Anda menurut pemakaian.", "Messages go straight to the service you choose, not through a DeckCraft server. Internet services usually bill your account by usage.")));
     v.append(b);
+    const see = $(".ai-go", v) || $(".ai-note", v); // hasil sambungan jangan tersembunyi di bawah
+    if (see) see.scrollIntoView({ block: "end" });
   }
+  /** Ambil daftar model. Berhasil pertama kali = model dipilihkan dan percakapan langsung dibuka. */
   async function fetchModels() {
     if (loading) return; // satu permintaan saja, sekeras apa pun tombolnya ditekan
-    const mine = (loading = Date.now()), who = cfg().provider;
+    const mine = (loading = Date.now()), who = cfg().provider, first = !cfg().model;
+    note = "";
     drawSet();
-    try { const l = (await invoke("ai_models", { providerId: who })) || []; if (loading !== mine) return; loading = 0; models = l; if (!models.length) toast(isLocal(cfg().provider) ? L("Belum ada model. Unduh satu dulu di aplikasinya.", "No models yet. Download one in the app first.") : L("Tidak ada model untuk akun ini", "No models for this account")); } catch (e) { if (loading !== mine) return; loading = 0; models = []; toast(String(e)); }
+    let l = [], err = "";
+    try { l = (await invoke("ai_models", { providerId: who })) || []; } catch (e) { err = SB.tr(String(e)); }
+    if (loading !== mine) return; // layanan lain sudah dipilih
+    loading = 0;
+    models = l;
+    if (!l.length) note = err || (isLocal(who) ? L("Belum ada model. Unduh satu dulu di aplikasinya.", "No models yet. Download one in the app first.") : L("Tidak ada model untuk akun ini", "No models for this account"));
+    else if (first) {
+      patchSettings({ ai: { provider: who, model: pickModel(who, l) } });
+      toast(L("Tersambung ✓ Silakan bertanya", "Connected ✓ Ask away"));
+      if (page === "set") { page = "chat"; return render(); }
+    }
     if (page === "set") drawSet();
   }
 
@@ -347,7 +395,9 @@ Leave out "at" when no time was given. To suggest a web page use {"do":"open","u
     const c = cfg();
     pending();
     if (!c.provider || !c.model) page = "set";
-    page === "set" ? drawSet() : drawChat();
+    if (page !== "set") return drawChat();
+    // kunci sudah ada tetapi belum pernah tersambung: sambungkan sendiri, tanpa menunggu tombol
+    drawSet().then(() => page === "set" && c.provider && !c.model && !note && !models.length && (status[c.provider] || {}).key && !isLocal(c.provider) && fetchModels());
   }
   document.addEventListener("click", (e) => {
     const v = e.target.closest('.view[data-view="asisten"]');

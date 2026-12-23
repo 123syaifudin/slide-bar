@@ -1,12 +1,11 @@
 //! Penghemat memori.
 //!
-//! Tiga lapis, dari yang paling murah:
-//! 1. Jendela yang disembunyikan diminta WebView2 memakai target memori RENDAH
-//!    (`MemoryUsageTargetLevel`): cache gambar, skrip, dan GPU-nya dilepas, tetapi halamannya
-//!    tetap berjalan sehingga sinkron dan pengingat di bilah tidak berhenti.
-//! 2. Jendela sementara (panel, pencarian, pengaturan, pengambil layar) DIHANCURKAN beberapa
-//!    detik setelah ditutup, bukan sekadar disembunyikan. Jendela dibuat ulang saat dibuka lagi.
-//! 3. Saat DeckCraft didiamkan, working set seluruh prosesnya dikembalikan ke Windows sekali.
+//! 1. Jendela sementara (panel, pencarian, pengaturan, pengambil layar) DIHANCURKAN beberapa
+//!    saat setelah ditutup, bukan sekadar disembunyikan. Jendela dibuat ulang saat dibuka lagi.
+//! 2. Saat DeckCraft didiamkan, working set seluruh prosesnya dikembalikan ke Windows sekali.
+//!
+//! Jangan memakai `MemoryUsageTargetLevel` WebView2: perintahnya berjalan di dalam panggilan balik
+//! halaman yang sedang menutup diri, dan jendela lain bisa ikut berhenti menanggapi.
 //!
 //! Semua penutupan tertunda dikerjakan satu thread saja (dulu satu thread per penutupan).
 
@@ -17,16 +16,17 @@ use std::{
 };
 
 use serde_json::{json, Value};
-use tauri::{AppHandle, Manager, WebviewWindow};
+use tauri::{AppHandle, Manager};
 
 /// Argumen WebView2 yang dipakai SEMUA jendela. Harus sama persis dengan `additionalBrowserArgs`
 /// di `tauri.conf.json`: argumen berbeda membuat WebView2 menolak membuat jendela (kosong/hitam).
 /// Kesamaannya dijaga tes `args_sama_dengan_tauri_conf`.
 ///
-/// `--renderer-process-limit=1`   satu proses tampilan untuk semua jendela
+/// Jangan tambahkan `--renderer-process-limit=1`: bilah, panel, dan alat Shop jadi satu proses, sehingga
+/// satu alat yang berat atau galat membekukan semuanya.
 /// `BackForwardCache` dkk. mati   fitur peramban yang tidak pernah dipakai aplikasi ini
 /// Jangan tambahkan `--js-flags=--optimize-for-size`: menghemat sedikit RAM, tetapi JavaScript jadi ±2,4× lebih lambat.
-pub const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Translate,MediaRouter,OptimizationHints,BackForwardCache,SpareRendererForSitePerProcess --renderer-process-limit=1 --disable-background-networking";
+pub const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,Translate,MediaRouter,OptimizationHints,BackForwardCache,SpareRendererForSitePerProcess --disable-background-networking";
 
 #[derive(Default)]
 struct Sched {
@@ -40,12 +40,9 @@ pub struct MemState {
     s: Arc<(Mutex<Sched>, Condvar)>,
 }
 
-/// Jendela `label` baru saja disembunyikan: turunkan memorinya, lalu tutup total setelah `after`
-/// bila tidak dibuka lagi. `None` = biarkan hidup (hanya hemat).
+/// Jendela `label` baru saja disembunyikan: tutup total setelah `after`
+/// bila tidak dibuka lagi. `None` = biarkan hidup .
 pub fn hidden(app: &AppHandle, label: &str, after: Option<Duration>) {
-    if let Some(w) = app.get_webview_window(label) {
-        set_low(&w, true);
-    }
     let st = app.state::<MemState>().s.clone();
     let mut g = st.0.lock().unwrap_or_else(|e| e.into_inner());
     match after {
@@ -93,31 +90,9 @@ fn reaper(app: AppHandle, st: Arc<(Mutex<Sched>, Condvar)>) {
     }
 }
 
-/// Jendela `label` ditampilkan: batalkan penutupan yang tertunda dan kembalikan performa normal.
+/// Jendela `label` ditampilkan: batalkan penutupan yang tertunda.
 pub fn shown(app: &AppHandle, label: &str) {
     app.state::<MemState>().s.0.lock().unwrap_or_else(|e| e.into_inner()).due.remove(label);
-    if let Some(w) = app.get_webview_window(label) {
-        set_low(&w, false);
-    }
-}
-
-/// Minta WebView2 menghemat memori jendela ini (`low`) atau kembali normal.
-/// Halaman tetap berjalan. Runtime WebView2 lama yang belum punya fungsi ini diabaikan diam-diam.
-pub fn set_low(window: &WebviewWindow, low: bool) {
-    #[cfg(windows)]
-    {
-        let _ = window.with_webview(move |wv| {
-            use webview2_com::Microsoft::Web::WebView2::Win32::{ICoreWebView2_19, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW, COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL};
-            use windows_core_62::Interface;
-            unsafe {
-                let Ok(core) = wv.controller().CoreWebView2() else { return };
-                let Ok(c19) = core.cast::<ICoreWebView2_19>() else { return };
-                let _ = c19.SetMemoryUsageTargetLevel(if low { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_LOW } else { COREWEBVIEW2_MEMORY_USAGE_TARGET_LEVEL_NORMAL });
-            }
-        });
-    }
-    #[cfg(not(windows))]
-    let _ = (window, low);
 }
 
 /// Memori pribadi (byte) satu proses, seperti kolom "Memory" di Task Manager.

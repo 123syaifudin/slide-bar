@@ -147,7 +147,6 @@ fn show(app: &AppHandle, st: &DockState, emit: bool) {
         i.shown = true;
         i.out_since = None;
     }
-    crate::mem::set_low(&w, false);
     let _ = w.show();
     let _ = w.set_always_on_top(true);
     if emit {
@@ -177,7 +176,6 @@ pub fn dock_hide(app: AppHandle, state: State<DockState>, force: bool, user: boo
         state.inner.lock().unwrap_or_else(|e| e.into_inner()).shown = false;
         if let Some(w) = app.get_webview_window(LABEL) {
             let _ = w.hide();
-            crate::mem::set_low(&w, true);
         }
     }
 }

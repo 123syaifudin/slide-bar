@@ -1036,3 +1036,9 @@ svg.ti { display: inline-block; vertical-align: -0.2em; flex: none; }
 .ul-bars { flex: 1; max-width: 320px; } .ul-bars div { display: flex; align-items: center; gap: 8px; height: 13px; } .ul-bars small { width: 8px; font-size: 10.5px; color: var(--text-3); } .ul-bars i { flex: 1; height: 5px; border-radius: 5px; background: rgba(128, 128, 128, 0.18); overflow: hidden; } .ul-bars em { display: block; height: 100%; background: #ff9f0a; border-radius: 5px; }
 .ul-ask { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; margin: 12px 0; font-size: 12.5px; } .ul-ask span { margin-right: 6px; } .ul-ask button { font-size: 21px; line-height: 1; color: rgba(128, 128, 128, 0.4); padding: 2px; } .ul-ask button.on { color: #ff9f0a; } .ul-ask small { flex-basis: 100%; }
 .ul-r { padding: 10px 0; border-top: 1px solid var(--stroke); } .ul-r div { display: flex; align-items: center; gap: 8px; font-size: 12px; } .ul-r p { margin: 5px 0 0; font-size: 12.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.ai-hi p { font-size: 12px; color: var(--text-3); line-height: 1.5; margin: 6px 22px 12px; }
+.ai-step { display: flex; align-items: center; gap: 9px; margin: 14px 2px 8px; font-size: 13.5px; } .ai-step:first-child { margin-top: 2px; }
+.ai-step i { flex: none; width: 21px; height: 21px; border-radius: 50%; display: grid; place-items: center; font: 700 11px var(--font); background: var(--accent); color: #fff; } .ai-step.ok i { background: var(--green); }
+.ai-key { display: flex; gap: 8px; padding: 10px 12px; } .ai-key .txt { flex: 1; min-width: 0; }
+.ai-note { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.45; background: rgba(255, 69, 58, 0.12); color: var(--text); }
+.ai-go { width: 100%; justify-content: center; margin: 12px 0 4px; }

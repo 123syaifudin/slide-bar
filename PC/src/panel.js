@@ -50,6 +50,7 @@ function close() {
 }
 
 function openTool(tool, from) {
+  invoke("panel_ready").catch(() => {}); // halaman ini hidup (lihat open_panel_at)
   if (!PANEL_TOOLS.some((t) => t.id === tool)) tool = "calc";
   if (!TOOLS.some((t) => t.id === tool)) renderTabs(tool);
   playIn(from);
@@ -286,6 +287,7 @@ function switchView(tool, animate) {
     }
   });
   VIEWS[tool].show();
+  ExtHost.trim(tool.startsWith("x-") ? tool.slice(2) : null); // satu alat saja yang hidup: yang lama ditutup
 }
 
 function focusView(tool) {

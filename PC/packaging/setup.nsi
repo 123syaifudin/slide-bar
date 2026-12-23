@@ -1,5 +1,5 @@
 Unicode true
-!define VER "0.25.1"
+!define VER "0.25.2"
 !include "MUI2.nsh"
 Name "Slide Bar"
 OutFile "Slide-Bar-Setup.exe"

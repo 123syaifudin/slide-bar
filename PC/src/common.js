@@ -1174,7 +1174,7 @@ const SB = (() => {
         window.__capDone = a;
         return a.save ? { path: "C:\\Users\\Ahmad\\Pictures\\DeckCraft\\contoh.png", w: a.w, h: a.h, copied: a.copy } : { w: a.w, h: a.h, copied: a.copy };
       case "diag_report":
-        return { version: "0.25.1", os: "Windows 11 24H2", arch: "x86_64", webview: "143.0", uptime: 5400, memTotal: 118e6, processes: [{ pid: 1, kind: "tampilan", mem: 61e6 }, { pid: 2, kind: "grafis", mem: 27e6 }, { pid: 3, kind: "inti Rust", mem: 11e6 }, { pid: 4, kind: "induk WebView2", mem: 12e6 }, { pid: 5, kind: "layanan", mem: 7e6 }], windows: [{ label: "main", visible: true, closing: false }, { label: "settings", visible: true, closing: false }], storeBytes: 220000, store: [["ext:catatan", 120000], ["clipHistory", 60000]], iconCache: 3e5, photoCache: 0, diskCache: 24e6, log: "" };
+        return { version: "0.25.2", os: "Windows 11 24H2", arch: "x86_64", webview: "143.0", uptime: 5400, memTotal: 118e6, processes: [{ pid: 1, kind: "tampilan", mem: 61e6 }, { pid: 2, kind: "grafis", mem: 27e6 }, { pid: 3, kind: "inti Rust", mem: 11e6 }, { pid: 4, kind: "induk WebView2", mem: 12e6 }, { pid: 5, kind: "layanan", mem: 7e6 }], windows: [{ label: "main", visible: true, closing: false }, { label: "settings", visible: true, closing: false }], storeBytes: 220000, store: [["ext:catatan", 120000], ["clipHistory", 60000]], iconCache: 3e5, photoCache: 0, diskCache: 24e6, log: "" };
       case "notify_show":
         (window.__notes ||= []).push(a);
         return false;
@@ -1401,7 +1401,7 @@ const SB = (() => {
     }
   }
 
-  const APP_INFO = { name: "DeckCraft", version: "0.25.1", maker: "XYZ Institut", links: { telegram: "", discord: "" }, site: "www.misterx.web.id", url: "https://www.misterx.web.id" };
+  const APP_INFO = { name: "DeckCraft", version: "0.25.2", maker: "XYZ Institut", links: { telegram: "", discord: "" }, site: "www.misterx.web.id", url: "https://www.misterx.web.id" };
 
   // beri tahu Rust bahwa pengguna aktif (dibatasi tiap 5 detik) — memori dikembalikan ke Windows saat diam
   if (!DEMO) {
